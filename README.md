@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.25.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.26.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
@@ -12,6 +12,15 @@
 Write a command-line tool, a web app or a native interface in Namak. The [playground](https://novatsingh.github.io/Namak/#code) runs the compiler locally in your browser. Pick Fibonacci, press **Run code** and change `20` to `21`. The output should change from `6765` to `10946`.
 
 [Language reference](LANGUAGE.md) · [VS Code](editor/README.md) · [Web tutorial](docs/web.md) · [Android tutorial](docs/android.md) · [Live Folio app](https://novatsingh.github.io/Namak/folio/)
+
+## Safety and diagnostics
+
+Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review program limits and verify compiler downloads. The [Folio app previews](https://github.com/novatsingh/Namak/releases/tag/v0.25.0) remain available separately.
+
+```sh
+python3 namak.py check --json examples/inventory_checked.namak
+python3 namak.py run --checked examples/inventory_checked.namak
+```
 
 ## Folio · one Namak app across five platforms
 
@@ -102,11 +111,11 @@ From a Bash shell with GCC installed, check the program, inspect the optimizatio
 ./lines examples/meter.csv
 ```
 
-The interpreter uses checked arithmetic for floating point. Unsigned integers wrap at 64 bits. Compile trusted code in a dedicated folder. A build can replace its chosen output.
+The interpreter checks floating-point arithmetic. Unsigned operations wrap by default. Use `--checked` or `build --safe` to stop on overflow. Compile trusted code in a dedicated folder. A build can replace its chosen output.
 
 | Build flag | When to use it |
 | --- | --- |
-| `--safe` | Conservative optimization and extra compiler protections |
+| `--safe` | Checked arithmetic and conservative optimization |
 | `--release` | Default checked native build |
 | `--turbo` | Host-specific optimization with relaxed floating-point behavior |
 | `--tiny` | Optimize the linked program for size |
@@ -152,7 +161,7 @@ The quick test covers native output, applications, local services and browser co
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.25.0/Namak-0.25.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.26.0/Namak-0.26.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

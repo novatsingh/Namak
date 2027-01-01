@@ -1,0 +1,8 @@
+// Stock counts cannot wrap below zero. Update the sale to try the error path.
+fn main() {
+    let stock = 12;
+    let sold = 3;
+    let remaining = checked_sub(stock, sold);
+    print(remaining);
+    print(checked_mul(remaining, 150));
+}

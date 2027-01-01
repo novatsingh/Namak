@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.25.0"
+NAME, VERSION = "Namak", "0.26.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -22,6 +22,11 @@ BUILTINS.update(dict(bits64=((F,),U),real64=((U,),F),sqrt64=((F,),F),
     textview=((S,),D),span=((D,U,U),D),pair=((U,U),U),mark=((),U),first=((U,),U),second=((U,),U)))
 FA,BB="farray","bytebuf"
 BUILTINS.update(dict(farray=((U,F),FA),bytebuf=((U,U),BB),load16le=((D,U),U),load24le=((D,U),U)))
+CHECKED={'+':'checked_add','-':'checked_sub','*':'checked_mul'}
+WRAPPING={'wrapping_'+fn[8:]:op for op,fn in CHECKED.items()}
+ARITH=set(CHECKED.values())|set(WRAPPING)
+BUILTINS.update({name:((U,U),U) for name in ARITH})
+
 class Program(dict):
     def __init__(self):
         super().__init__()
@@ -30,7 +35,7 @@ class Program(dict):
 RESERVED = set("struct str f64 fn let var return if else for while in print true false main count u64 bool bytes".split()) | set(BUILTINS)
 # Preserve previously valid field, variable and helper names.
 EXTENSIONS=set("span pair mark first second textview bits64 real64 sqrt64 load16le load24le".split())
-RESERVED-=EXTENSIONS
+RESERVED-=EXTENSIONS|ARITH
 LEX = re.compile(r'\s+|//[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_]\w*|0[xX][0-9a-fA-F]+|[0-9]+\.[0-9]+|[0-9]+|=>|->|\.\.|==|!=|<=|>=|&&|\|\||[.(){}\[\];,:=+*/%<>!&|^-]',re.ASCII)
 
 class Error(Exception): pass
@@ -61,7 +66,8 @@ def lex(s):
     yield ('<end>',line,col)
 
 class Parser:
-    def __init__(self, s):
+    def __init__(self, s, checked=False):
+        self.checked=checked
         self.it = lex(s)
         self.tok = next(self.it)
         self.env, self.funcs = {}, Program()
@@ -170,7 +176,10 @@ class Parser:
                     if j: self.take(',')
                     xs.append(self.need(self.expr(),tp))
                 self.take(')')
-                x=node('call',(v,*xs),t)
+                if v in ARITH and v not in self.funcs and v not in self.funcs.records:
+                    x=node(WRAPPING.get(v,v),tuple(xs),U)
+                else:
+                    x=node('call',(v,*xs),t)
         elif v in self.env: x=self.env[v]
         else: self.error(f"unknown name or expression {v!r}")
         while True:
@@ -188,6 +197,7 @@ class Parser:
                 continue
             op=self.tok[0]
             if OPS.get(op,0)<prec: break
+            op_pos=self.tok[1:]
             self.take()
             r=self.expr(OPS[op]+1)
             t=B if op in ('&&','||') else U
@@ -198,6 +208,9 @@ class Parser:
             if op in ('+','-','*','/','==','!=','<','>','<=','>=') and x.t==F:t=F
             self.need(x,t)
             self.need(r,t)
+            if self.checked and t==U and op in CHECKED:
+                x=Node(CHECKED[op],(x,r),U,*op_pos)
+                continue
             x=node(op,(x,r),B if op in ('<','>','<=','>=','==','!=','&&','||') else t)
         return x
     def block(self,ret=None,loop=None):
@@ -545,6 +558,10 @@ class Interpreter:
             result=l+r if op=='+' else l-r if op=='-' else l*r if op=='*' else l/r
             if not math.isfinite(result):x.fail('nonfinite result')
             return result
+        if op in CHECKED.values():
+            v=l+r if op=='checked_add' else l-r if op=='checked_sub' else l*r
+            if not 0<=v<=MASK:x.fail(op+': u64 overflow')
+            return v
         if op=='+' and x.t==S:return l+r
         if op=='+':return (l+r)&MASK
         if op=='-':return (l-r)&MASK
@@ -786,6 +803,8 @@ class Emitter:
             self.end()
             return v
         r=self.expr(a[1])
+        if op in CHECKED.values():
+            return self.local(U,f'namak_{op}({l},{r})')
         if op=='at':
             if profiles.proven(self,a[0],a[1]):
                 self.notes.append(f'line {x.line}: proven read index')
@@ -1279,6 +1298,9 @@ def main():
             q.add_argument('--match',default='',help='require a device name substring')
             q.add_argument('--profile',action='store_true')
             q.add_argument('--device',choices=['gpu','cpu'],default='gpu')
+        if cmd in ('check','run','emit','build'):
+            q.add_argument('--checked',action='store_true',help='check unsigned +, - and * for overflow')
+        if cmd=='check':q.add_argument('--json',action='store_true',help='print a machine-readable diagnostic')
         if cmd=='run':q.add_argument('arguments',nargs=argparse.REMAINDER)
         if cmd in ('build','emit','explain'):q.add_argument('--plain',action='store_true',help='disable NAMAK-specific optimizations')
         if cmd in ('build','emit'):
@@ -1317,7 +1339,8 @@ def main():
             add_package(ns.file,ns.project)
             return 0
         source=sources(ns.file,ns.cmd)
-        funcs=Parser(source).parse()
+        checked=getattr(ns,'checked',False) or getattr(ns,'mode','')=='safe'
+        funcs=Parser(source,checked=checked).parse()
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
         if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):
             import platforms
@@ -1339,7 +1362,7 @@ def main():
         if getattr(ns,'app',False):
             if not ns.o:raise Error("specify an output with -o")
             if ns.o.resolve()==ns.file.resolve():raise Error('output must differ from input')
-            apps.bundle(source,ns.o)
+            apps.bundle(source,ns.o,checked)
             return 0
         if funcs.hosted and ns.cmd not in ('lock','check','run'):
             raise Error('application functions require run or build --app -o app.pyz')
@@ -1349,7 +1372,8 @@ def main():
             import backends
             return backends.run(ns,funcs,Emitter(funcs),Error)
         if ns.cmd=='check':
-            print(f'OK · {len(funcs)} function(s)')
+            if ns.json:print(json.dumps(dict(ok=True,functions=len(funcs),checked=checked)))
+            else:print(f'OK · {len(funcs)} function(s)')
             return 0
         if ns.cmd=='run':
             Interpreter(funcs,ns.arguments).run()
@@ -1436,7 +1460,12 @@ def main():
                 incremental.save(cache,exe)
                 os.replace(exe,ns.o)
         return 0
-    except (Error,subprocess.CalledProcessError,OSError,UnicodeError,RecursionError,ValueError,ImportError) as e:
+    except (Error,subprocess.CalledProcessError,OSError,UnicodeError,RecursionError,ValueError,ImportError,OverflowError) as e:
+        if getattr(ns,'json',False):
+            loc=re.match(r'(\d+):(\d+): (.*)',str(e))
+            print(json.dumps(dict(ok=False,file=str(ns.file),line=int(loc[1]) if loc else None,
+                column=int(loc[2]) if loc else None,message=loc[3] if loc else str(e))))
+            return 1
         print(f'{ns.file}: {e}',file=sys.stderr)
         loc=re.match(r'(\d+):(\d+):',str(e))
         if loc:

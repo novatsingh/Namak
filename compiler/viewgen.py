@@ -30,6 +30,8 @@ def expr(x,funcs):
         ts=apps.SIG[name][0] if op=='app' else ['']*len(args)
         values=['fn_'+n.a[0].decode() if t=='handler' else expr(n,funcs) for n,t in zip(args,ts)]
         return fn+'('+','.join(values)+')'
+    if op in ('checked_add','checked_sub','checked_mul'):
+        return op+'('+expr(a[0],funcs)+','+expr(a[1],funcs)+')'
     if op in ('/','%'):
         return ('divide' if op=='/' else 'modulo')+'('+expr(a[0],funcs)+','+expr(a[1],funcs)+')'
     if op in ('+','-','*','==','!=','<','>','<=','>=','&&','||','&','|','^'):

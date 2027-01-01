@@ -82,6 +82,9 @@ class Module:
             if op=='||':self.expr(a[1])
             else:self.emit(0x41,0)
             self.emit(11)
+        elif op in ('checked_add','checked_sub','checked_mul'):
+            self.expr(a[0]);self.expr(a[1])
+            self.host_call(op,['u64','u64'],'u64')
         elif op in OPS:
             self.expr(a[0]);self.expr(a[1])
             if a[0].t=='str':

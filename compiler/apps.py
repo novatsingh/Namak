@@ -138,7 +138,7 @@ def invoke(vm,name,*args):
         return vm.services.invoke(vm,name,*args)
     raise ValueError('unavailable application function '+name)
 
-def bundle(source,out):
+def bundle(source,out,checked=False):
     """Zip an expanded source and its runtime without including user files."""
     base=Path(__file__).parent
     if out.suffix!='.pyz':raise ValueError('use a new .pyz output for --app')
@@ -147,11 +147,12 @@ def bundle(source,out):
             z.write(p,p.name)
         z.write(base.parent/'LICENSE','LICENSE')
         z.writestr('app.namak',source)
+        if checked:z.writestr('checked','1')
         z.writestr('__main__.py',"""import sys, zipfile, namak
 sys.stdout.reconfigure(encoding='utf-8')
 try:
     with zipfile.ZipFile(sys.argv[0]) as z:
-        program=namak.Parser(z.read('app.namak').decode()).parse()
+        program=namak.Parser(z.read('app.namak').decode(),checked='checked' in z.namelist()).parse()
     namak.Interpreter(program,sys.argv[1:]).run()
 except (namak.Error, OSError, ValueError, RecursionError) as e:
     sys.exit(str(e))

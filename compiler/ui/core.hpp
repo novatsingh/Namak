@@ -48,6 +48,18 @@ static U chars(Str s) {
 }
 static U minimum(U a,U b){return std::min(a,b);}
 static U maximum(U a,U b){return std::max(a,b);}
+static U checked_add(U a,U b){
+    if(a>UINT64_MAX-b)throw std::overflow_error("checked_add: u64 overflow");
+    return a+b;
+}
+static U checked_sub(U a,U b){
+    if(a<b)throw std::overflow_error("checked_sub: u64 overflow");
+    return a-b;
+}
+static U checked_mul(U a,U b){
+    if(b && a>UINT64_MAX/b)throw std::overflow_error("checked_mul: u64 overflow");
+    return a*b;
+}
 static U divide(U a,U b){if(!b)throw std::runtime_error("Division by zero");return a/b;}
 static U modulo(U a,U b){if(!b)throw std::runtime_error("Division by zero");return a%b;}
 static bool contains(Str s,Str part){return s.find(part)!=Str::npos;}

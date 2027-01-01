@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.0
+
+Add checked unsigned arithmetic, explicit wrapping operations and JSON diagnostics. The safe build checks unsigned operations by default.
+
 ## 0.25.0
 
 Build shared UI programs as Windows executables, universal macOS bundles and iOS Simulator or unprovisioned ARM64 device bundles.

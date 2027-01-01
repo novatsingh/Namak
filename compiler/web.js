@@ -60,7 +60,14 @@
   }
   const memory=new Map();
   const valid=s=>/^[0-9]+$/.test(s) && s.replace(/^0+/,'').length<=20 && BigInt(s)<(1n<<64n);
+  function checkedU64(v,op){
+    if(v<0n||v>0xffffffffffffffffn)throw Error(op+": u64 overflow");
+    return v;
+  }
   const host={
+    checked_add:(a,b)=>checkedU64(unsigned(a)+unsigned(b),"checked_add"),
+    checked_sub:(a,b)=>checkedU64(unsigned(a)-unsigned(b),"checked_sub"),
+    checked_mul:(a,b)=>checkedU64(unsigned(a)*unsigned(b),"checked_mul"),
     print_str:i=>output(get(i)), print_bool:b=>output(String(!!b)), print_u64:n=>output(String(unsigned(n))),
     decimal:n=>put(String(unsigned(n))),is_u64:a=>valid(get(a)),
     parse_u64:a=>{assert(valid(get(a)));return BigInt(get(a));},

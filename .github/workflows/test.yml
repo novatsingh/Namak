@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with:
           persist-credentials: false
       - name: Verify tracked files
@@ -15,9 +15,7 @@ jobs:
       - name: Run checks
         shell: bash
         run: |
-          make test
-          python3 tests/tests.py
-          python3 tests/test19.py
+          make full-test
   interpreter:
     strategy:
       fail-fast: false
@@ -25,10 +23,10 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Check application runtime
@@ -37,7 +35,66 @@ jobs:
         run: python tests/test21.py
       - name: Execute browser programs with Node
         run: python tests/test22.py
+      - name: Check arithmetic policies
+        run: python tests/test26.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter
         run: python namak.py run examples/hello.namak
+
+  bundle:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] Namak 0.')
+    needs: [smoke, interpreter]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
+        with: {persist-credentials: false}
+      - name: Package clean tracked sources and VS Code extension
+        run: |
+          version="$(cat VERSION)"
+          [[ "$version" =~ ^0\.[0-9]+\.0$ ]]
+          name="Namak-$version"
+          python3 editor/package.py
+          mkdir -p out "$RUNNER_TEMP/$name"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/$name"
+          cp "editor/$name.vsix" "$RUNNER_TEMP/$name/editor/"
+          cp "editor/$name.vsix" out/
+          (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/out/$name.zip" "$name")
+          unzip -tq "out/$name.zip"
+          unzip -tq "out/$name.vsix"
+          (cd out && sha256sum *.zip *.vsix > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
+        with:
+          name: compiler
+          path: out/*
+          if-no-files-found: error
+  publish:
+    runs-on: ubuntu-24.04
+    needs: bundle
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # actions/download-artifact@v4
+        with:
+          name: compiler
+          path: out
+      - name: Verify package contents
+        run: cd out && sha256sum -c SHA256SUMS.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # actions/attest@v4
+        with:
+          subject-path: 'out/*'
+      - name: Publish without replacing an existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version"; then
+            echo "Tag already exists"
+            exit 1
+          fi
+          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "Namak $version" --notes-file docs/compiler-release.md
