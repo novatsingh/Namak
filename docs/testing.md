@@ -1,4 +1,14 @@
-# Testing Namak 0.25.0
+# Testing Namak 0.28.0
+
+Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, binutils, libseccomp2, Node and development libraries for zlib and SQLite. Run `python3 tests/rust_agreement.py` with Rust installed to check 960 arithmetic outcomes against both engines. See [performance](performance.md) and [the current matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml).
+
+- `tests/test26.py` checks unsigned overflow, wrapping, short-circuit behavior, JSON errors, archives, Wasm, C and C++ generation.
+- `tests/test27.py` checks ownership restrictions and the Linux execution policy. On other systems the limited runner must reject the command.
+- `tests/test28.py` checks module locks, permission groups, ELF properties and conservative counter optimization.
+- The release workflow gates publication on Linux, Windows and macOS tests, browser behavior, native app launches, an Android emulator and an iOS simulator. The compiler and previews use GitHub build provenance. Separate checks exercise the public playground and speech service.
+
+## Earlier 0.25 release evidence
+
 
 ## Shared UI and packaging
 

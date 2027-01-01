@@ -102,3 +102,5 @@ See [platform packaging](docs/platforms.md) for Win32, macOS and iOS outputs.
 ## Optional strict policy
 
 Use `--strict` on check, run, build or emit to check unsigned arithmetic, restrict mutable handle copies and reject recursive functions. See the [safety guide](docs/safety.md) for exact scope and the separate Linux isolate command.
+
+From 0.28, strict programs with imports require a matching module lock. Declare host operations explicitly, for example `python3 namak.py run --strict --allow read examples/lines.namak examples/meter.csv`. The [permission table](docs/safety.md#strict-permissions-in-028) lists the available groups.

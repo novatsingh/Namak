@@ -2,14 +2,14 @@
 const $=id=>document.getElementById(id);
 const projects={
   code:{
-    name:'Namak',version:'0.27.0',color:'#96efb9',title:'Code to <br>Wasm.',
+    name:'Namak',version:'0.28.0',color:'#96efb9',title:'Code to <br>Wasm.',
     desc:'Edit a Namak program and run it in this browser. Change the loop limit to see the next Fibonacci number.',
     metric:'64 MiB, line by line.',
     scope:'Elapsed time and peak resident memory for a newline count. Nine warm-cache runs per tool on AMD EPYC 9V74. Namak maps the file. C and Python read chunks, using less memory.',
     bars:[['Namak · 66,000 KiB',12.39],['GCC C · 640 KiB',18.64],['CPython · 6,016 KiB',51.18]],unit:' ms',data:'lines.json',
     guide:'Start with a function.',
     help:'The playground compiles console programs with integers, strings, loops and JSON to WebAssembly. Download the compiler to work with local files, native apps or a web server.',
-    links:{'Language reference':'LANGUAGE.md','Build a web app':'docs/web.md','Build an Android APK':'docs/android.md','Share one UI across platforms':'docs/ui.md','Reproduce the line count':'bench/lines.py'}
+    links:{'Safety and permissions':'docs/safety.md','Language reference':'LANGUAGE.md','Build a web app':'docs/web.md','Build an Android APK':'docs/android.md','Share one UI across platforms':'docs/ui.md','Reproduce the line count':'bench/lines.py'}
   },
   voice:{
     name:'NamakTTS',version:'0.7.1',color:'#ffb985',title:'Give text <br>a voice.',
@@ -58,7 +58,7 @@ function render(){
   $('guideTitle').textContent=p.guide;
   $('guideText').textContent=p.help;
   $('guidesList').innerHTML=Object.entries(p.links).map(([label,url])=>'<a href="'+repo+'/blob/main/'+url+'">'+label+' <span>↗</span></a>').join('');
-  $('privacy').innerHTML=mode==='code'?'Your code runs locally. The first run downloads the compiler and its runtime.':'Only '+(mode==='voice'?'Generate WAV sends your text':'Transcribe sends your audio')+' to our public <a target="_blank" rel="noopener" href="https://huggingface.co/spaces/novatsingh9/namak-lab">Hugging Face Space ↗</a>. Avoid sensitive content. The free server may take a minute to wake up.';
+  $('privacy').innerHTML=mode==='code'?'Strict mode · code runs locally. The first run downloads the compiler and runtime. Use wrapping_add, wrapping_sub or wrapping_mul for deliberate wraparound.':'Only '+(mode==='voice'?'Generate WAV sends your text':'Transcribe sends your audio')+' to our public <a target="_blank" rel="noopener" href="https://huggingface.co/spaces/novatsingh9/namak-lab">Hugging Face Space ↗</a>. Avoid sensitive content. The free server may take a minute to wake up.';
   $('blind').hidden=mode!=='voice';
   $('showcase').hidden=mode!=='code';
   $('motif').innerHTML=Array.from({length:64},(_,i)=>{
@@ -89,6 +89,12 @@ const examples=[
 `fn main() {
     let row = json_parse("[2, 3, 5, 7]");
     print(json_stringify(row));
+}`,
+`fn main() {
+    let stock = 12;
+    let sold = 3;
+    print(stock - sold);
+    // Change sold to 13 to see the error.
 }`];
 const editor=$('editor');
 const numbers=()=>$('numbers').textContent=editor.value.split('\n').map((_,i)=>i+1).join('\n');

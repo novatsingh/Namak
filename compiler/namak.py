@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.27.0"
+NAME, VERSION = "Namak", "0.28.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -655,6 +655,7 @@ class Emitter:
     def __init__(self,funcs,opt=True):
         self.ieee=False
         self.funcs,self.opt=funcs,opt
+        self.unit_counts=set()
         self.lines=[RUNTIME]
         self.helpers=[]
         self.fixed={}
@@ -803,6 +804,9 @@ class Emitter:
             self.end()
             return v
         r=self.expr(a[1])
+        if op=='checked_add' and x in self.unit_counts:
+            self.notes.append(f'line {x.line}: proven bounded counter increment')
+            return self.local(U,f'{l} + {r}')
         if op in CHECKED.values():
             return self.local(U,f'namak_{op}({l},{r})')
         if op=='at':
@@ -1128,7 +1132,9 @@ class Emitter:
                 self.end()
     def render(self,batch=False):
         if batch and not passes.accepts_file_batch(self.funcs):raise Error("--batch needs a single-file program using only read(0) or read_view(0,...)")
-        if self.opt:self.funcs=passes.whole(self)
+        if self.opt:
+            self.funcs=passes.whole(self)
+            self.unit_counts=optimizer.bounded_increments(self.funcs)
         planner.prepare(self)
         self.projections={}
         for name,fields in self.funcs.records.items():
@@ -1201,7 +1207,7 @@ class Emitter:
             prefix+='#define NAMAK_LINEAR 1\n'
         return prefix+'\n'.join([self.lines[0],*self.helpers,*self.lines[1:]])+'\n'
 
-def sources(path,mode='read'):
+def sources(path,mode='read',locked=False):
     import hashlib
     root=path.resolve().parent
     done,stack,hashes=set(),set(),{}
@@ -1226,6 +1232,8 @@ def sources(path,mode='read'):
         return '\n'.join(chunks)+'\n'
     code=load(path.resolve())
     lock=path.with_suffix(path.suffix+'.lock')
+    if locked and hashes and not lock.is_file():
+        raise Error('imports require a reviewed .namak.lock file, run namak lock after review')
     if mode=='lock':
         Parser(code).parse()
         lock.write_text(json.dumps(hashes,indent=2,sort_keys=True)+'\n',encoding='utf8')
@@ -1303,6 +1311,10 @@ def main():
             q.add_argument('--profile',action='store_true')
             q.add_argument('--device',choices=['gpu','cpu'],default='gpu')
         if cmd in ('check','run','emit','build'):
+            import policy
+            q.add_argument('--allow',choices=sorted(policy.GROUPS),action='append',default=[],
+                           help='allow a host capability with --strict, repeat per group')
+            q.add_argument('--locked',action='store_true',help='require a matching module lock when importing')
             q.add_argument('--strict',action='store_true',help='check arithmetic and restrict mutable handles and recursion')
             q.add_argument('--checked',action='store_true',help='check unsigned +, - and * for overflow')
         if cmd=='check':q.add_argument('--json',action='store_true',help='print a machine-readable diagnostic')
@@ -1349,12 +1361,17 @@ def main():
         if ns.cmd=='add':
             add_package(ns.file,ns.project)
             return 0
-        source=sources(ns.file,ns.cmd)
+        if getattr(ns,'allow',[]) and not strict:
+            raise Error('--allow requires --strict')
+        if strict and (getattr(ns,'train',None) or getattr(ns,'incremental',False)):
+            raise Error('strict builds exclude profile training and incremental binary caches')
+        source=sources(ns.file,ns.cmd,locked=strict or getattr(ns,'locked',False))
         checked=strict or getattr(ns,'checked',False) or getattr(ns,'mode','')=='safe'
         funcs=Parser(source,checked=checked).parse()
         if strict:
             import ownership
             ownership.check(funcs)
+            policy.review(funcs,set(ns.allow))
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
         if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):
             import platforms
@@ -1420,13 +1437,19 @@ def main():
             cc=shutil.which(ns.cc)
             if not cc:raise Error(f"missing C compiler {ns.cc!r}. The run command needs only Python.")
             flags=profiles.tune(ns,cc,code)
+            if strict and sys.platform=='linux':
+                if ns.link not in ('dynamic','auto') or Path(cc).stem=='zig':
+                    raise Error('strict native builds on Linux require dynamic GCC or Clang')
+                ns.link='dynamic'
+                flags.extend(['-fstack-protector-strong','-D_FORTIFY_SOURCE=2','-fPIE','-pie',
+                              '-Wl,-z,relro,-z,now,-z,noexecstack'])
             if os.name!='nt':flags.append('-pthread')
             if Path(cc).stem=='zig':
                 flags.append('-DNAMAK_ZIG')
                 flags.append('-mcpu='+{'portable':'baseline','native':'native','x86-64-v3':'x86_64_v3','x86-64-v4':'x86_64_v4'}[ns.cpu])
             elif ns.cpu!='portable':flags.append('-march='+ns.cpu)
             if ns.show_plan:
-                print(json.dumps(dict(mode=ns.mode,fp=ns.fp,cpu=ns.cpu,cc=cc,flags=flags,pairs=ns.pairs,link=ns.link,
+                print(json.dumps(dict(mode=ns.mode,strict=strict,checked=checked,allow=ns.allow,fp=ns.fp,cpu=ns.cpu,cc=cc,flags=flags,pairs=ns.pairs,link=ns.link,
                     musl_attempt=bool(use_light),regions=emitter.ir,notes=emitter.notes)),file=sys.stderr)
             with tempfile.TemporaryDirectory(dir=ns.o.resolve().parent) as tmp:
                 src=Path(tmp)/'unit.c'

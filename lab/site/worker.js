@@ -6,9 +6,11 @@ async function prepare(){
   if(!source.ok)throw Error('Compiler unavailable');
   py.unpackArchive(await source.arrayBuffer(),'zip');
   py.runPython(`
-import namak,web,base64,json
+import namak,web,base64,json,ownership,policy
 def compile_program(s):
-    program=namak.Parser(s).parse()
+    program=namak.Parser(s,checked=True).parse()
+    ownership.check(program)
+    policy.review(program,set())
     if getattr(program,"browser",False) or getattr(program,"ui",False):
         raise ValueError("Use console programs here. For UI projects, see the UI guide.")
     module=web.Module(program)

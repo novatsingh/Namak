@@ -21,11 +21,18 @@ with sync_playwright() as pw:
     def fits():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     fits()
-    for i, expected in enumerate(['6765','3','नमक\n3\n9','[2,3,5,7]']):
+    for i, expected in enumerate(['6765','3','नमक\n3\n9','[2,3,5,7]','9']):
         page.select_option('#example',index=i)
         page.click('#run')
         expect(page.locator('#output')).to_have_text(expected,timeout=45000)
         print('Wasm',i,expected)
+    page.fill('#editor','fn main(){print(0-1);}')
+    page.click('#run')
+    expect(page.locator('#output')).to_contain_text('overflow',timeout=45000)
+    page.fill('#editor','fn main(){print(wrapping_add(18446744073709551615,1));}')
+    page.click('#run')
+    expect(page.locator('#output')).to_have_text('0',timeout=45000)
+    page.click('#reset')
     page.set_viewport_size({'width':360,'height':810})
     fits()
     page.click('a[href="#voice"]')

@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.27.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.28.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
@@ -15,7 +15,7 @@ Write a command-line tool, a web app or a native interface in Namak. The [playgr
 
 ## Safety and diagnostics
 
-Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review program limits and verify compiler downloads. The [Folio app previews](https://github.com/novatsingh/Namak/releases/tag/v0.25.0) remain available separately.
+Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review program limits and verify compiler downloads. The [0.28 release](https://github.com/novatsingh/Namak/releases/tag/v0.28.0) includes a compiler archive, VS Code extension and tested Folio previews.
 
 ```sh
 python3 namak.py check --json examples/inventory_checked.namak
@@ -23,19 +23,23 @@ python3 namak.py run --checked examples/inventory_checked.namak
 python3 namak.py check --strict examples/borrow.namak
 ```
 
+Choose `--strict` for new programs. It checks arithmetic, mutable array access, imported module locks and declared host permissions. A file reader needs `--allow read`. The [playground](https://novatsingh.github.io/Namak/#code) runs in strict mode. On Linux, try `python3 namak.py isolate examples/hello.namak` for a separate restricted interpreter. These protections have different scopes.
+
+[See the 0.25 through 0.28 speed comparison](docs/performance.md) · [Read the 960-case Rust arithmetic test](tests/rust_agreement.py)
+
 ## Folio · one Namak app across five platforms
 
 <p align="center"><a href="https://novatsingh.github.io/Namak/folio/"><img src="https://novatsingh.github.io/Namak/android.png" width="220" alt="Folio on Android"> &nbsp; <img src="https://novatsingh.github.io/Namak/ios.png" width="220" alt="Folio in iOS Simulator"></a></p>
 
-[Shared UI tutorial](docs/ui.md) · [Open the release](https://github.com/novatsingh/Namak/releases/tag/v0.25.0) · [Download Folio.html](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio.html)
+[Shared UI tutorial](docs/ui.md) · [Open the release](https://github.com/novatsingh/Namak/releases/tag/v0.28.0) · [Download Folio.html](https://github.com/novatsingh/Namak/releases/download/v0.28.0/Folio.html)
 
-[**Download Folio.apk**](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio.apk) · [Android guide](docs/android.md) · [Read the Namak source](examples/ui/folio.namak)
+[**Download Folio.apk**](https://github.com/novatsingh/Namak/releases/download/v0.28.0/Folio.apk) · [Android guide](docs/android.md) · [Read the Namak source](examples/ui/folio.namak)
 
 Track pages as you read, undo a tap and pick up where you left off. Folio uses native Android controls and local storage. The preview supports Android 8+ on ARM64 and x86-64.
 
-[Windows x64](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-Windows-x64.zip) · [macOS Universal](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-macOS-Universal.zip) · [iOS Simulator and build guide](docs/platforms.md)
+[Windows x64](https://github.com/novatsingh/Namak/releases/download/v0.28.0/Folio-Windows-x64.zip) · [macOS Universal](https://github.com/novatsingh/Namak/releases/download/v0.28.0/Folio-macOS-Universal.zip) · [iOS Simulator and build guide](docs/platforms.md)
 
-[Android screenshot](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-Android.png) · [iOS Simulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-iOS.png) · [Release checks](https://github.com/novatsingh/Namak/actions/runs/53114786573)
+[Android screenshot](https://github.com/novatsingh/Namak/releases/download/v0.28.0/Folio-Android.png) · [iOS Simulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.28.0/Folio-iOS.png) · [Release checks](https://github.com/novatsingh/Namak/actions/workflows/test.yml)
 
 These are development previews. Windows is unsigned, the Mac app is ad hoc signed and the iOS ZIP is for Simulator only.
 
@@ -82,7 +86,7 @@ Hello from Namak!
 6765
 ```
 
-The [0.25 application test matrix](https://github.com/novatsingh/namak/actions/runs/53114786625) covers Windows, macOS and Ubuntu with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
+The [application test matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml) covers Windows, macOS and Ubuntu with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
 
 ## Read a file in four lines
 
@@ -162,7 +166,7 @@ The quick test covers native output, applications, local services and browser co
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.27.0/Namak-0.27.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.28.0/Namak-0.28.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

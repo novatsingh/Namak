@@ -2,7 +2,7 @@
 
 [Compiler](https://novatsingh.github.io/Namak/#code) · [Speech synthesis](https://novatsingh.github.io/Namak/#voice) · [Transcription](https://novatsingh.github.io/Namak/#listen) · [Folio](https://novatsingh.github.io/Namak/folio/)
 
-The page runs the Namak parser and WebAssembly emitter inside a dedicated browser worker with Pyodide 0.27.7. Each run gets a fresh worker. Console examples can use integers, strings and JSON. The editor allows 8,000 characters, the console limits output and computation stops after four seconds once the compiler is ready. Use the local toolchain for filesystem, UI and service projects.
+The page runs the Namak parser and WebAssembly emitter inside a dedicated browser worker with Pyodide 0.27.7. Each run gets a fresh worker using strict checks and no host capability grants. Console examples can use integers, strings and JSON. The editor allows 8,000 characters, the console limits output and computation stops after four seconds once the compiler is ready. Use the local toolchain for filesystem, UI and service projects.
 
 ## Build a local copy
 

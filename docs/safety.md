@@ -25,11 +25,11 @@ Expected output is 9 and 1350. Set the sold quantity to 13 to see an underflow e
 Install the GitHub CLI and download the compiler archive or VSIX from [releases](https://github.com/novatsingh/Namak/releases). Match the exact filename and version you downloaded.
 
 ```sh
-gh attestation verify Namak-0.27.0.zip --repo novatsingh/Namak
-gh attestation verify Namak-0.27.0.vsix --repo novatsingh/Namak
+gh attestation verify Namak-0.28.0.zip --repo novatsingh/Namak
+gh attestation verify Namak-0.28.0.vsix --repo novatsingh/Namak
 ```
 
-Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow only publishes from main after tests pass. The 0.25 mobile and desktop previews have a separate release process.
+Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow only publishes from main after tests pass. The 0.28 release includes individually attested Folio previews. The earlier 0.25 previews used a separate release process.
 
 ## Trust boundaries
 
@@ -55,3 +55,32 @@ python3 namak.py isolate examples/hello.namak --seconds 3 --memory-mib 128
 The parent reads a regular source file of up to 64 KiB. The isolated Python interpreter starts with an empty temporary working directory and a minimal environment. It applies CPU and address-space limits, loads a default-deny seccomp policy and parses the source in the restricted process. It allows basic arithmetic, control flow, pure helpers, bounded array operations and up to 32 KiB of printed output. The worker disallows imports, file operations, network requests, native builds and hosted services. A CPU limit between 1 and 30 seconds is available with one additional second of wall time for startup. Address space is configurable from 64 to 1024 MiB.
 
 Failure to set the limits or load the filter stops execution. There is no automatic fallback to normal execution. On Windows and macOS use a Linux VM for this mode. Other commands do not install this policy. This feature is for local testing. Running untrusted programs for multiple users requires independent isolation, review and monitoring.
+
+## Strict permissions in 0.28
+
+A strict check, run, emit or build reviews every function in the expanded source, including callbacks and unused helpers. Add one flag per group. An empty permission set is the default for strict programs.
+
+| Grant | Operations covered |
+| --- | --- |
+| `--allow read` | Read CLI input files, text, file existence or a static page |
+| `--allow write` | Write or append text files |
+| `--allow database` | SQLite calls and native archive, lookup or report operations |
+| `--allow network` | Outbound HTTP and browser web requests |
+| `--allow listen` | Register routes or pages, start a listener |
+| `--allow storage` | UI state and browser persistence |
+
+A static page requires both read and listen. A database can write its backing file. These checks authorize categories of source operations. They do not filter individual paths, SQL statements or destinations. They do not constrain the compiler itself, custom templates, generated app frameworks or native libraries. Review those separately. Commands such as `llvm`, `library` and `tensor` do not use this policy.
+
+```sh
+python3 namak.py check --strict --allow read examples/lines.namak
+python3 namak.py build --strict --allow read examples/lines.namak -o lines
+python3 namak.py build --strict --allow storage examples/ui/folio.namak --web -o folio
+```
+
+Review imports before creating an entry-specific module lock with `python3 namak.py lock path/to/main.namak`. Strict mode requires the lock for imports and checks module contents against it. The independent `--locked` option requests only lock enforcement. The lock records module hashes, not publisher identities. Review the entry point and lock together.
+
+On Linux strict native builds use dynamic linking, stack protection, fortified libc calls, PIE, full RELRO and a non-executable stack. Strict builds exclude profile training, incremental binary caches and relaxed floating-point modes. See [test coverage](testing.md) and [the performance run](performance.md).
+
+### Remaining limits
+
+Ownership restrictions cover specific mutable array bindings. They do not implement Rust lifetimes, borrowing for arbitrary containers, general data-race prevention or a verified native memory model. Application-specific limits on amounts, balances and user actions remain the developer's responsibility. Review crash handling before deployment. No independent security audit has been completed.

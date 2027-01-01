@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as tmp:
 import services
 base=root/'compiler'
 with zipfile.ZipFile(out/'compiler.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for n in ['optimizer','streams','profiles','passes','apps','web']:
+    for n in ['optimizer','streams','profiles','passes','apps','web','ownership','policy']:
         z.write(base/(n+'.py'),n+'.py')
     z.writestr('services.py','SIG='+repr(services.SIG))
     z.writestr('namak.py',(base/'namak.py').read_text().split('class Interpreter:')[0])
@@ -45,6 +45,6 @@ if len(list(samples.glob('*.wav')))!=10:raise ValueError('Missing speech example
 for name in ['hello','lines']:
     shutil.copy(root/f'examples/{name}.namak',out/(name+'.namak'))
 if (out/'folio'/'app.wasm').exists():shutil.rmtree(out/'folio')
-subprocess.run([sys.executable,root/'namak.py','build',root/'examples/ui/folio.namak','--web','-o',out/'folio'],check=True)
+subprocess.run([sys.executable,root/'namak.py','build',root/'examples/ui/folio.namak','--strict','--allow','storage','--web','-o',out/'folio'],check=True)
 shutil.copy(root/'LICENSE',out/'LICENSE.txt')
 print('Built',out)

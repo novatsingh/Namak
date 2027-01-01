@@ -16,6 +16,7 @@ jobs:
         shell: bash
         run: |
           make full-test
+          python3 tests/rust_agreement.py
   interpreter:
     strategy:
       fail-fast: false
@@ -39,18 +40,25 @@ jobs:
         run: |
           python tests/test26.py
           python tests/test27.py
+          python tests/test28.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter
         run: python namak.py run examples/hello.namak
 
+  platforms:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] Namak 0.')
+    uses: ./.github/workflows/release.yml
   bundle:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] Namak 0.')
-    needs: [smoke, interpreter]
+    needs: [smoke, interpreter, platforms]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with: {persist-credentials: false}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # actions/download-artifact@v4
+        with:
+          path: previews
       - name: Package clean tracked sources and VS Code extension
         run: |
           version="$(cat VERSION)"
@@ -64,7 +72,12 @@ jobs:
           (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/out/$name.zip" "$name")
           unzip -tq "out/$name.zip"
           unzip -tq "out/$name.vsix"
-          (cd out && sha256sum *.zip *.vsix > SHA256SUMS.txt)
+          cp previews/android/Folio.apk previews/android/Folio-Android.png out/
+          cp previews/windows/Folio-Windows-x64.zip previews/apple/Folio-macOS-Universal.zip out/
+          cp previews/simulator/Folio-iOS-Simulator-*.zip previews/simulator/Folio-iOS.png out/
+          python3 namak.py build --strict --allow storage examples/ui/folio.namak --web -o dist/Folio
+          cp dist/Folio/index.html out/Folio.html
+          (cd out && sha256sum * > SHA256SUMS.txt)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # actions/upload-artifact@v4
         with:
           name: compiler

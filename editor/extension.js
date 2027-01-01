@@ -17,9 +17,15 @@ exports.activate = ctx => {
     const python = tool.endsWith('.py');
     const args = [...(python ? [tool] : []), mode, doc.fileName];
     if (mode==='build') {
-      const choice=await vs.window.showQuickPick(['release','safe','turbo','tiny'],
-        {title:'Namak build mode',placeHolder:'Turbo targets this CPU and relaxes floating-point error checks'});
+      const choice=await vs.window.showQuickPick(['strict','release','safe','turbo','tiny'],
+        {title:'Namak build mode',placeHolder:'Strict checks arithmetic, ownership and permissions. Turbo relaxes floating-point checks.'});
       if (!choice) return;
+      if (choice==='strict') {
+        const grants=await vs.window.showQuickPick(['read','write','database','network','listen','storage'],
+          {title:'Allow only operations this program needs',canPickMany:true,placeHolder:'Leave empty for no host permissions'});
+        if (!grants) return;
+        for (const group of grants) args.push('--allow',group);
+      }
       const target=doc.fileName.replace(/\.namak$/i,'')+'-'+choice+(process.platform==='win32'?'.exe':'');
       const uri=await vs.window.showSaveDialog({defaultUri:vs.Uri.file(target),saveLabel:'Build program'});
       if (!uri || uri.scheme!=='file' || doc.isDirty || !vs.workspace.isTrusted) return;

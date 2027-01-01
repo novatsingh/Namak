@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.0
+
+Add a locked build policy for reviewed dependencies, stronger native build settings, and reproducible Rust agreement and performance checks.
+
 ## 0.27.0
 
 Add strict ownership checks for managed array bindings and a resource-limited, capability-restricted runner for local console programs.

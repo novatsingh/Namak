@@ -1,10 +1,15 @@
 # Namak roadmap
 
-[Current release · 0.27.0](https://github.com/novatsingh/Namak/releases/tag/v0.27.0) · [Open issues](https://github.com/novatsingh/Namak/issues)
+[Current release · 0.28.0](https://github.com/novatsingh/Namak/releases/tag/v0.28.0) · [Open issues](https://github.com/novatsingh/Namak/issues)
 
 These are proposed next steps. Dates and release numbers are open.
 
-- [ ] Add a diagnostics example for each playground error category.
+- [x] Add checked arithmetic and structured diagnostics.
+- [x] Restrict mutable array aliases, host capabilities and imported modules in strict mode.
+- [x] Compare unsigned arithmetic with Rust and benchmark standard and strict builds.
+- [ ] Extend ownership analysis to mutable JSON containers.
+- [ ] Obtain an independent review of the compiler and restricted worker.
+- [ ] Evaluate a restricted worker on Windows and macOS.
 - [ ] Measure a streaming line counter alongside the mapped implementation.
 - [ ] Verify Folio persistence on physical ARM64 Android devices.
 
