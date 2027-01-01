@@ -4,6 +4,8 @@
 <p align="center"><a href="https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb"><b>Open in Colab</b></a> · <a href="#quick-start">Quick start</a> · <a href="LANGUAGE.md">Language guide</a> · <a href="editor/README.md">VS Code</a> · <a href="https://github.com/novatsingh/namak/releases">Downloads</a> · <a href="LICENSE">License</a></p>
 
 ## Build an application
+ 
+Run the [notes API](examples/notes.namak) with `python3 namak.py run examples/notes.namak 8080`. Open [your local notes](http://127.0.0.1:8080/api/notes) to see the saved JSON. [Add a note from a second terminal](docs/services.md).
 
 Try the [contacts program](examples/contacts.namak) to clean Unicode names and save a JSON file. [Read the application guide](docs/applications.md) for lists, dictionaries, files and portable Python packages.
 
@@ -80,7 +82,7 @@ The quick test checks interpretation, module imports and native output. The full
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.20.0/Namak-0.20.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.21.0/Namak-0.21.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

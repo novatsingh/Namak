@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0
+
+Add HTTP clients, loopback JSON routes, background tasks and SQLite queries with positional parameters. Include a notes service and packaged client.
+
 ## 0.20.0
 
 Added hosted UTF-8 string operations, mutable JSON lists and objects, file handling and portable application archives.

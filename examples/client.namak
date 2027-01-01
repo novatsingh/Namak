@@ -1,0 +1,12 @@
+fn fetch(url: str) -> str {
+    return http_get(url);
+}
+
+fn main() {
+    let url = arg(0) + "/api/notes";
+    let saved = http_post(url, arg(1));
+    let first = spawn(fetch, url);
+    let second = spawn(fetch, url);
+    print(await_task(second));
+    print(await_task(first));
+}

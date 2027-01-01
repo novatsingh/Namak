@@ -23,6 +23,9 @@ SIG = {
     'write_text':((S,S),None),'append_text':((S,S),None),
 }
 
+import services
+SIG.update(services.SIG)
+
 def check_kind(value,kind):
     if type(value) is not kind:
         raise ValueError('expected '+{str:'a string',int:'an integer',bool:'a boolean',
@@ -60,7 +63,7 @@ def check_insert(dst,v):
 
 def call(vm,name,raw):
     types,result=SIG[name]
-    args=[v.decode() if t==S else v for t,v in zip(types,raw)]
+    args=[v.decode() if t in (S,"handler") else v for t,v in zip(types,raw)]
     answer=invoke(vm,name,*args)
     return answer.encode() if result==S else answer
 
@@ -130,6 +133,9 @@ def invoke(vm,name,*args):
     if name in ('write_text','append_text'):
         with open(a,'xb' if name=='write_text' else 'ab') as f:f.write(b.encode())
         return
+    if name in services.SIG:
+        if not hasattr(vm,'services'):vm.services=services.Services()
+        return vm.services.invoke(vm,name,*args)
     raise ValueError('unavailable application function '+name)
 
 def bundle(source,out):

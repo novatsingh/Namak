@@ -88,3 +88,5 @@ OpenCL requires a separate Python environment with numpy, pyopencl, and a workin
 The service is Linux loopback only, on trusted inputs. One POST /count per connection requires Host and Content-Length with at most 4 KiB of headers and 1 MiB of body. No TLS, chunked requests, persistent HTTP connections, authentication or general-purpose server hardening. Handler execution has no time limit. The input deadline does not interrupt an active computation.
 
 The storage API is deliberately narrow. It imports one gzip member containing LF-terminated CSV with three unsigned 32-bit integer columns for group, units and unit price. Both compressed and expanded data are bounded at 64 MiB. Totals must fit signed 64 bits. Choose a new output path. The bulk report is a JSON array. The lookup statement writes a single JSON object. The backend relies on SQLite and zlib. These services and database operations are Linux native only. The Windows kit is for the core examples.
+
+See [local web services](docs/services.md) for callbacks, tasks, HTTP and SQLite.

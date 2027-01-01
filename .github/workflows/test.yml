@@ -33,6 +33,8 @@ jobs:
           python-version: "3.12"
       - name: Check application runtime
         run: python tests/test20.py
+      - name: Check local server and SQLite
+        run: python tests/test21.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter

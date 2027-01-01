@@ -1,9 +1,9 @@
-## Hosted applications
+## Local web services
 
-Process Unicode text, create lists and dictionaries, round-trip JSON and package applications with Python 3.11+. Try the contacts example from the extracted folder.
+Build a JSON API with SQLite, call it over HTTP and run independent requests concurrently. Run the included example with Python 3.11+ and SQLite.
 
 ```sh
-python3 namak.py run examples/contacts.namak
+python3 namak.py run examples/notes.namak 8080
 ```
 
-[Application guide](https://github.com/novatsingh/Namak/blob/v0.20.0/docs/applications.md)
+[Try the client and API guide](https://github.com/novatsingh/namak/blob/v0.21.0/docs/services.md). The server is intended for local development.

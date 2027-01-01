@@ -1,0 +1,24 @@
+fn notes(query: str) -> str {
+    let rows = sql_query("notes.db", "SELECT id, body FROM notes ORDER BY id DESC LIMIT 50", list_new());
+    return json_stringify(rows);
+}
+
+fn save(body: str) -> str {
+    let text = trim(body);
+    if chars(text) > 0 && chars(text) <= 500 {
+        let values = list_new();
+        push(values, json_text(text));
+        sql_exec("notes.db", "INSERT INTO notes(body) VALUES (?)", values);
+    }
+    return notes("");
+}
+
+fn main() {
+    sql_exec("notes.db", "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, body TEXT NOT NULL)", list_new());
+    route("GET", "/api/notes", notes);
+    route("POST", "/api/notes", save);
+    if argc() > 1 {
+        page("/", arg(1));
+    }
+    listen(number(0));
+}

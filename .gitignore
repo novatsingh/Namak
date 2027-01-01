@@ -21,3 +21,5 @@ __pycache__/
 /*.mp3
 /*.jsonl
 /.cache/
+*.pyz
+/notes.db*

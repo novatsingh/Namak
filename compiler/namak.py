@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.20.0"
+NAME, VERSION = "Namak", "0.21.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -100,7 +100,13 @@ class Parser:
         args=[]
         for i,tp in enumerate(types):
             if i:self.take(',')
-            args.append(self.need(self.expr(),tp))
+            if tp=='handler':
+                handler=self.name()
+                params,ret,_=self.funcs.get(handler,([],None,None))
+                if [p.t for p in params]!=[S] or ret!=S:
+                    self.error('define callback fn name(value: str) -> str before use')
+                args.append(Node('lit',(handler.encode(),),S,*pos))
+            else:args.append(self.need(self.expr(),tp))
         self.take(')')
         return Node('app',(name,*args),result,*pos)
     def expr(self,prec=1):
@@ -615,7 +621,10 @@ class Interpreter:
             if op=='archive':s.fail('archive requires a Linux native build')
             if op=='serve':s.fail('serve needs a Linux native build')
             if op=='return':return ev(a[0])
-    def run(self):self.execute(self.funcs['main'][2],{})
+    def run(self):
+        try:self.execute(self.funcs['main'][2],{})
+        finally:
+            if hasattr(self,'services'):self.services.close()
 
 RUNTIME='' if hasattr(__loader__,'archive') else ''.join(Path(__file__).with_name(f).read_text(encoding='utf8') for f in ['runtime.h','fast.h','advanced.h','kernels.h','streams.h','release17.h','release18.h'])
 def ct(t):return {U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
