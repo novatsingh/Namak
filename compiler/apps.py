@@ -167,3 +167,11 @@ WEB={
     'recall':((S,),S),'remember':((S,S),None),
 }
 SIG.update(WEB)
+
+# A view is rebuilt from a persisted string after each action.
+UI={
+    'ui_state':((),S),'ui_title':((S,),None),'ui_text':((S,),None),
+    'ui_metric':((S,S),None),'ui_progress':((U,U),None),
+    'ui_action':((S,S,'handler'),None),'ui_button':((S,S,'handler'),None),
+}
+SIG.update(UI)

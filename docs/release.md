@@ -1,13 +1,7 @@
-## Try a browser app built with Namak
+## Native Android preview
 
-Download **Namak-Inkpad.html** and open it in a modern browser. The file contains the WebAssembly and JavaScript needed for offline use. The separate Wasm file is for inspection.
+Download **Folio.apk** on an Android 8+ ARM64 or x86-64 device. Open it to install the offline reading tracker. The APK is test-signed. No developer tools are needed on the phone.
 
-**Namak-0.22.0.zip** contains the compiler, examples, Inkpad and VS Code extension. Use Python 3.11+ with SQLite to build another app or run the API.
+[Source](https://github.com/novatsingh/Namak/blob/v0.23.0/examples/ui/folio.namak) · [Build guide](https://github.com/novatsingh/Namak/blob/v0.23.0/docs/android.md) · [Emulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.23.0/Folio-Android.png)
 
-```sh
-python3 namak.py run examples/notes.namak 8080 Inkpad/index.html
-```
-
-Visit http://127.0.0.1:8080/ to save notes in SQLite. The offline and SQLite stores are independent.
-
-[Browser guide and limits](https://github.com/novatsingh/namak/blob/v0.22.0/docs/web.md) · [API guide](https://github.com/novatsingh/namak/blob/v0.22.0/docs/services.md) · [Application guide](https://github.com/novatsingh/namak/blob/v0.22.0/docs/applications.md)
+Download the versioned compiler ZIP to create your own apps. The VS Code extension, browser demo and file checksums are separate assets.

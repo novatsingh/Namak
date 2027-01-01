@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0
+
+Generate signed Android preview APKs with ARM64 and x86-64 native libraries. Introduce typed UI actions, persisted state and the Folio reading tracker.
+
 ## 0.22.0
 
 Compile a subset of Namak directly to WebAssembly. Build self-contained HTML with typed callbacks, DOM updates, local storage and same-origin requests. Includes Inkpad, a notes app that works offline and with the SQLite API.

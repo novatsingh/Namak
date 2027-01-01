@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.22.0"
+NAME, VERSION = "Namak", "0.23.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -96,6 +96,7 @@ class Parser:
         return x
     def application(self,name,pos):
         self.funcs.hosted=True
+        if name in apps.UI:self.funcs.ui=True
         if name in apps.WEB:self.funcs.browser=True
         types,result=apps.SIG[name]
         args=[]
@@ -1288,6 +1289,9 @@ def main():
         if cmd=='build':
             q.add_argument('-o',type=Path)
             target=q.add_mutually_exclusive_group()
+            target.add_argument('--android',action='store_true',help='build a signed native APK')
+            q.add_argument('--app-id',help='reverse domain application ID')
+            q.add_argument('--title',help='launcher name')
             target.add_argument('--web',action='store_true',help='compile a browser program into a new directory')
             q.add_argument('--template',type=Path,help='HTML shell for --web')
             target.add_argument('--app',action='store_true',help='package a Python 3.11+ application as a .pyz file')
@@ -1310,6 +1314,12 @@ def main():
             return 0
         source=sources(ns.file,ns.cmd)
         funcs=Parser(source).parse()
+        if getattr(ns,'android',False):
+            import mobile
+            mobile.build(funcs,ns,VERSION)
+            return 0
+        if getattr(funcs,'ui',False) and ns.cmd not in ('check','lock'):
+            raise Error('UI programs require build --android')
         if getattr(ns,'web',False):
             import web
             if not ns.o:raise Error('specify a new output directory with -o')

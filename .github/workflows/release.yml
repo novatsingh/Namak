@@ -1,5 +1,9 @@
 name: Publish release
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['VERSION', '.github/release-request']
 permissions:
   contents: read
 jobs:
@@ -18,8 +22,43 @@ jobs:
           python -m pip install playwright==1.55.0
           export CHROME_BIN="$(command -v google-chrome)"
           python tests/browser.py
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate and verify signed ARM64 and x86-64 APK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          python3 tests/test23.py
+          minor=$(cut -d. -f2 VERSION)
+          python3 namak.py build examples/ui/folio.namak --android --app-id "org.namak.folio.v$minor" -o dist/Folio.apk
+          unzip -Z1 dist/Folio.apk | grep -Fx lib/arm64-v8a/libnamak.so
+          unzip -Z1 dist/Folio.apk | grep -Fx lib/x86_64/libnamak.so
+          ls -l dist/Folio.apk
+      - name: Enable hardware acceleration
+        run: sudo chmod 666 /dev/kvm
+      - name: Install, launch, tap controls and verify persistence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: python3 tests/android.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/*
+          if-no-files-found: error
   package:
-    needs: browser
+    needs: [browser, android]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -29,6 +68,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: dist
       - name: Verify files and run the example
         run: |
           sha256sum --quiet -c SHA256SUMS
@@ -42,6 +85,7 @@ jobs:
           out="$RUNNER_TEMP/assets"
           folder="$RUNNER_TEMP/$name"
           mkdir "$out" "$folder"
+          cp dist/Folio.apk dist/Folio-Android.png "$out/"
           git archive HEAD | tar -x -C "$folder"
           cp "editor/Namak-$version.vsix" "$folder/editor/"
           cp "editor/Namak-$version.vsix" "$out/"

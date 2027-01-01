@@ -4,6 +4,7 @@ test:
 	python3 tests/test20.py
 	python3 tests/test21.py
 	python3 tests/test22.py
+	python3 tests/test23.py
 full-test: test
 	python3 tests/tests.py
 	python3 tests/test17.py
