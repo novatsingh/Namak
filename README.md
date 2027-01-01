@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.34.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.35.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>

@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.34.0"
+NAME, VERSION = "Namak", "0.35.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -766,6 +766,8 @@ class Emitter:
         self.native=funcs.native
         if self.native:
             self.lines[0]='#define NAMAK_UTF8_ARGS 1\n'+RUNTIME+Path(__file__).with_name('native32.h').read_text()
+        if self.native & native32.BYTES35.keys():
+            self.lines[0]+=Path(__file__).with_name('bytes35.h').read_text()
         self.helpers=[]
         self.fixed={}
         self.bits=set()

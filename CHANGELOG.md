@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.0
+
+Add bounded SIMD byte masks, common-prefix length, bit counting and unaligned little-endian loads.
+
 ## 0.34.0
 
 Add parallel_sum, worker effect checks, CPU limits and sequentially consistent atomic counters. Build NamakZip and NamakSearch as pure Namak programs. Include independent verification and [same-machine measurements](bench/native34/README.md).

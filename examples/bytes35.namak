@@ -1,0 +1,10 @@
+fn main() {
+    let d=read(0);
+    var p=0;
+    var lines=0;
+    while p<len(d) {
+        lines=lines+popcount64(byte_mask(d,p,10));
+        p=p+64;
+    }
+    print(lines);
+}

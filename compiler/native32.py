@@ -10,6 +10,11 @@ SIG = dict(path_kind=((D,),U), exit_with=((U,),U), bytes_equal=((D,D),'bool'), c
            buf_view=((M,U,U),D), buf_move=((M,U,U,U),U), find_byte=((D,U,U),U))
 
 
+BYTES35 = dict(load32le=((D,U),U), load64le=((D,U),U), prefix_len=((D,U,D,U,U),U),
+               byte_mask=((D,U,U),U), trailing_zeros=((U,),U), popcount64=((U,),U))
+SIG.update(BYTES35)
+
+
 def walk(path, depth=0):
     if depth >= 128:
         raise ValueError('directory too deep')
@@ -47,6 +52,21 @@ def call(vm, name, args):
             raise ValueError('bad exit code')
         print(args[1].decode(),file=sys.stderr)
         raise SystemExit(i)
+    if name == 'trailing_zeros':return (i&-i).bit_length()-1 if i else 64
+    if name == 'popcount64':return i.bit_count()
+    if name in ('load32le','load64le'):
+        width=4 if name=='load32le' else 8
+        at=args[1]
+        if at+width>len(i):raise ValueError('invalid byte span')
+        return int.from_bytes(i[at:at+width],'little')
+    if name == 'prefix_len':
+        a,x,b,y,n=args
+        if x+n>len(a) or y+n>len(b):raise ValueError('invalid byte span')
+        return next((j for j in range(n) if a[x+j]!=b[y+j]),n)
+    if name == 'byte_mask':
+        data,at,ch=args
+        if at>len(data) or ch>255:raise ValueError('invalid byte mask')
+        return sum(1<<j for j,c in enumerate(data[at:at+64]) if c==ch)
     if name == 'find_byte':
         d,start,ch = args
         if ch > 255 or start > len(d):

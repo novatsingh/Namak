@@ -24,3 +24,9 @@ See [numbers33.namak](../examples/numbers33.namak). Use explicit casts between i
 Workers can use local scalars, byte indexing and approved helpers. Nested dispatch, allocation, I/O and array mutation are rejected transitively. Each process has 64 sequentially consistent u64 counters, initially zero. `atomic_load(i)`, `atomic_swap(i,value)` and `atomic_add(i,delta)` return the previous value. Atomic addition wraps. Concurrent execution order is unspecified. Avoid making deterministic output depend on which job sees a counter first. This API implements structured parallel reduction, without exposing detached threads.
 
 The 0.34 CLI also adds `bytes_equal(a,b)`, `exit_with(status)` for a silent exit, `write_bytes(data)` for byte views and `path_kind(path)`. The last requires read permission under strict checking. It returns 1 for a regular file, 2 for a directory, 3 for a link or other special entry and 0 for an unavailable path.
+
+## 0.35.0
+
+The [byte scan](../examples/bytes35.namak) counts up to 64 positions at a time. `byte_mask(data,start,value)` returns a u64 whose bit i means the byte at start+i equals value. Missing lanes are zero, including at EOF. `trailing_zeros(0)` is 64. `popcount64(x)` counts set bits. `prefix_len(a,i,b,j,n)` compares two complete n-byte spans and returns their shared prefix length. `load32le` and `load64le` read unaligned integers with explicit byte order. All inputs are bounds checked. These operations can be called in parallel workers.
+
+Native code selects SSE2, AVX2 or AVX-512BW masks according to the build target. Prefix comparison uses SSE2 or AVX2 where enabled. Other targets use portable code. Use the portable CPU target for distribution. Native tuning may require instructions unavailable on another machine.
