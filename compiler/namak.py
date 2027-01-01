@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.39.0"
+NAME, VERSION = "Namak", "0.40.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -1501,11 +1501,11 @@ def main():
             target.add_argument('--app',action='store_true',help='package a Python 3.11+ application as a .pyz file')
             q.add_argument('--train-arg',action='append',help='single argument for a trusted PGO training run')
             q.add_argument('--show-plan',action='store_true')
-            q.add_argument('--cc',default=os.getenv('CC','auto'))
+            q.add_argument('--cc',default=os.getenv('CC','auto'),help='auto, compiler path or best (compare trained GCC and Clang)')
             q.add_argument('--cache-objects',action='store_true',help='force per-function caching for eligible helpers, even in small programs')
             q.add_argument('--incremental',action='store_true',help='cache native compilation with --link dynamic')
             q.add_argument('--link' ,choices=['auto','dynamic','static-pie','musl'],default='auto')
-            q.add_argument('--train',type=Path,action='append',help='GCC PGO input (repeatable)')
+            q.add_argument('--train',type=Path,action='append',help='trusted GCC or Clang profile input (repeatable)')
             q.add_argument('--cpu',choices=['portable','native','x86-64-v3','x86-64-v4'])
     ns=p.parse_args()
     try:
@@ -1543,6 +1543,13 @@ def main():
             raise Error('fixed-width numbers require the native backend or interpreter')
         if (funcs.native or funcs.parallel) and (funcs.hosted or any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
             raise Error('native CLI operations require a standalone native program')
+        if ns.cmd=='build' and (ns.train or ns.cc=='best'):
+            if any((ns.android,ns.windows,ns.ios,ns.ios_device,ns.macos,ns.web,ns.app,ns.batch,ns.incremental)):
+                raise Error('training requires a standalone native build without caches')
+            if ns.cc=='best' and (not ns.train or ns.mode!='release' or ns.link!='dynamic' or os.name!='posix'):
+                raise Error('--cc best requires --train or --train-arg and a dynamic POSIX release build')
+            if funcs.hosted or funcs.native.intersection({'file_write','file_create'}):
+                raise Error('training requires a read-only program')
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
         if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):
             import platforms
@@ -1598,6 +1605,16 @@ def main():
             if not ns.o:raise Error("specify an output with -o")
             if ns.o.resolve()==ns.file.resolve() or ns.o.resolve() in (Path(__file__).resolve(),Path(__file__).resolve().parents[1]/"namak.py"):
                 raise Error('output must differ from input and compiler')
+            if ns.train:
+                import training
+                if emitter.storage or emitter.needs_network:
+                    raise Error('training requires a pure file program')
+                for sample in ns.train:
+                    if Path(sample).resolve()==ns.o.resolve() or (isinstance(sample,Path) and not sample.is_file()):
+                        raise Error('choose a separate training file')
+                if ns.cc=='best':
+                    training.select(ns,code)
+                    return 0
             bundled=Path(__file__).resolve().parent/'zig'/'zig.exe'
             import platform
             light=(ns.mode=='release' and sys.platform=='linux' and platform.machine()=='x86_64' and ns.cpu in ('native','x86-64-v4') and
@@ -1639,14 +1656,9 @@ def main():
                     incremental.save(cache,exe)
                     os.replace(exe,ns.o)
                     return 0
-                if ns.train and (emitter.storage or emitter.needs_network):raise Error('training requires a pure file program')
                 if ns.train:
-                    if any(isinstance(file,Path) and (not file.is_file() or file.resolve()==ns.o.resolve()) for file in ns.train):raise Error('choose a separate training file')
-                    if 'gcc' not in Path(cc).stem:raise Error('training requires GCC')
-                    if subprocess.run([cc,*flags,'-fprofile-generate','-fprofile-update=atomic',str(src),'-lm','-o',str(exe)]).returncode:return 1
-                    for file in ns.train:
-                        if subprocess.run([str(exe),str(file)],stdout=subprocess.DEVNULL).returncode:raise Error('training execution failed')
-                    flags+=['-fprofile-use','-fprofile-correction','-Werror=missing-profile']
+                    use,expected=training.profile_flags(cc,flags,src,exe,ns.train)
+                    flags+=use
                 auto_link=(ns.link=='auto' and sys.platform=='linux' and ns.cpu!='portable' and
                            not emitter.storage and not emitter.needs_network and not ns.train and
                            Path(cc).stem.startswith(('clang','gcc')))
@@ -1670,6 +1682,10 @@ def main():
                     elif status:sys.stderr.buffer.write(link.stderr)
                 else:status=subprocess.run(cmd).returncode
                 if status:return status
+                if ns.train:
+                    for sample,digest in zip(ns.train,expected):
+                        if training.run_sample(exe,sample)[1]!=digest:
+                            raise Error('profiled output mismatch')
                 incremental.save(cache,exe)
                 os.replace(exe,ns.o)
         return 0

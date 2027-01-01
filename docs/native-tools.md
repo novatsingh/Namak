@@ -67,3 +67,16 @@ The export uses static inline linkage and uint64_t for every argument and the re
 ## CPU selection
 
 On Linux x86-64 the default portable GCC and Clang builds contain a baseline loop and two faster implementations for interval counts and word transitions. For at least 64 bytes the runtime checks processor support for AVX2, POPCNT and AVX-512F/BW. Set `NAMAK_SIMD=avx2` to cap dispatch or `NAMAK_SIMD=scalar` to run the baseline. Neither option enables missing CPU features. Fixed-target builds such as `--cpu x86-64-v3` and `--cpu native` can require newer instructions throughout the executable. AArch64 targets with NEON use a 16-byte kernel. Each parallel partition reads the preceding byte, when present, to handle a word spanning two partitions.
+
+## Profile training
+
+Use representative inputs separate from the evaluation set. These options compile and run your program with your account's permissions. Use trusted, deterministic programs and data only.
+
+~~~sh
+python3 namak.py build examples/lines.namak --cc best --train examples/meter.csv -o lines
+python3 namak.py build examples/primes.namak --cc clang --train-arg 10000 -o primes
+~~~
+
+Each training argument runs as a separate invocation. GCC collects counters and Clang merges instrumentation profiles with llvm-profdata. Clang needs its profiling runtime and a compatible LLVM toolchain. The compiler compares each final program's output with its instrumented run. A failed build leaves the previous executable in place.
+
+The best selector requires GCC and Clang, a POSIX dynamic release build and one or more samples. It rejects differing stdout across candidates, warms both, then alternates order for six rounds. It reports the sum of sample times per round in nanoseconds on stderr as JSON. To avoid switching on small differences, GCC wins unless Clang's median is more than 3% lower. This measures the provided samples, so check new inputs independently. The default auto choice uses static program features and never runs a training workload unless you request it.

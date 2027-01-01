@@ -21,6 +21,7 @@ test:
 	python3 tests/test37.py
 	python3 tests/test_header.py
 	python3 tests/test39.py
+	python3 tests/test40.py
 full-test: test test-apps
 	python3 tests/tests.py
 	python3 tests/test17.py
