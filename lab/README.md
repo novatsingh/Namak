@@ -10,15 +10,20 @@ Open [the voice demo](https://novatsingh.github.io/Namak/#voice). Choose one of 
 
 The published throughput numbers describe the warm Linux benchmark. Each interactive request includes startup time. Download the [offline apps](https://github.com/novatsingh/NamakTTS/releases/tag/v0.8.1) to run without the hosted server.
 
-## Try NamakSSR 2.3 Fast
+## Try NamakSSR 2.4 Live
+
+[Live dictation](https://novatsingh.github.io/Namak/#listen) runs locally with WebAssembly SIMD, a worker and an AudioWorklet. Choose **Live sample** to load the 70 MB checkpoint without granting microphone access. **Start live** captures microphone audio until you stop, switch tools or hide the page. **Stop live** commits the last phrase. Underlined words can change. The browser checks the model hash against the pinned release before decoding. The browser selects a SIMD dot-product module when supported and uses the standard SIMD reactor otherwise. The worker warms up on synthetic data before requesting the microphone and resets the stream. It coalesces pending draft requests and stops if more than eight seconds of audio accumulate.
+
+### Recorded clips on NamakSSR 2.3 Fast
 
 [Transcribe English speech](https://novatsingh.github.io/Namak/#listen) from the sample, a recording or a file. You can also send a generated WAV up to 30 seconds to the preview with **Try in NamakSSR**. Press **Transcribe** to submit the audio. The result includes the verified recognizer version. See the [2.3 comparison](https://github.com/novatsingh/NamakSSR/blob/v2.3.0/docs/fast23.md) for the speed and accuracy trade-offs on Linux.
 
 ## Build a local copy
 
-Start in the Namak repository with Python 3.12, curl and sibling checkouts named `namaktts` (0.8.1) and `namakssr` (2.3.0). If needed, set `NAMAKTTS_DIR` and `NAMAKSSR_DIR` to their absolute paths.
+Start in the Namak repository with Python 3.12, curl and sibling checkouts named `namaktts` (0.8.1) and `namakssr` (2.4.0). If needed, set `NAMAKTTS_DIR` and `NAMAKSSR_DIR` to their absolute paths.
 
 ```sh
+python3 -m pip install ziglang==0.13.0
 python3 lab/build.py
 python3 -m http.server --directory dist/lab 8000 --bind 127.0.0.1
 ```
@@ -33,6 +38,6 @@ With `google-chrome` or `chromium` available, install `playwright==1.55.0` in a 
 
 [The Space](https://huggingface.co/spaces/novatsingh9/namak-lab) runs the CPU engines. [Service source](space/app.py) pins the dependencies from both projects by commit and verifies engine and model hashes. The optional spectrum viewer on the Space uses a GPU. Service changes are deployed separately from Pages.
 
-The page sends text only after **Generate WAV** and audio only after **Transcribe**. The microphone stops at 29.5 seconds or when you leave the recording panel. Supported files depend on the browser decoder and must be at most 12 MiB and 30 seconds. Audio is converted to mono 16 kHz signed 16-bit PCM before sending. Avoid confidential content on this public service. The [offline TTS](https://github.com/novatsingh/NamakTTS/releases) and [offline SSR](https://github.com/novatsingh/NamakSSR/releases) apps process input locally.
+The page sends text only after **Generate WAV** and audio only after **Transcribe**. For recorded clips, capture stops at 29.5 seconds or when you leave the recording panel. Supported files depend on the browser decoder and must be at most 12 MiB and 30 seconds. Audio is converted to mono 16 kHz signed 16-bit PCM before sending. Avoid confidential content on this public service. The [offline TTS](https://github.com/novatsingh/NamakTTS/releases) and [offline SSR](https://github.com/novatsingh/NamakSSR/releases) apps process input locally.
 
-If the free server is waking up, try again in a minute. The compiler, Folio and prepared WAV samples work independently of the speech service.
+If the free server is waking up, try again in a minute. The compiler, Folio, live dictation and prepared WAV samples work independently of the speech service.

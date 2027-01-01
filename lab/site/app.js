@@ -23,14 +23,14 @@ const projects={
     links:{'Choose your device':'README.md#quick-start','Evaluate the voice':'docs/quality.md','Benchmark the worker':'docs/testing.md','Build a native app':'native/README.md'}
   },
   listen:{
-    name:'NamakSSR',version:'2.3.0',edition:' Fast',color:'#cbbdff',title:'Speech <br>to text.',
-    desc:'Record a phrase, upload a clip or try a sample. Preview up to 30 seconds of English speech, then transcribe it with NamakSSR 2.3 Fast.',
-    metric:'Word error rate.',
-    scope:'Both Linux builds used the same 2,620 LibriSpeech test-clean clips. Lower is better. Version 2.3 made seven more word errors but reduced median warm latency from 57.2 to 50.7 ms on an 11-second clip. Hosted requests include startup.',
-    bars:[['2.2 Fast',2.5855],['2.3 Fast',2.5987]],unit:'%',data:'full23.json',
-    guide:'Check a transcript.',
-    help:'Try Use sample, then Transcribe. The recording says “The train leaves at seven in the morning. Please meet me at the station.” The demo processes a complete clip. For longer recordings, use a local build.',
-    links:{'Choose your device':'README.md#quick-start','Compare 2.3 and 2.2':'docs/fast23.md','Inspect the model':'models/README.md','Build a native app':'docs/portable.md'}
+    name:'NamakSSR',version:'2.4.0',edition:' Live',color:'#cbbdff',title:'Speech <br>to text.',
+    desc:'Speak in English and watch the transcript change as you talk. Underlined words are provisional. Pause or stop to finish a phrase.',
+    metric:'Time to first draft.',
+    scope:'Warm Linux replay, one recording per speaker for 40 speakers. The first word was correct in 21 of 40 drafts. The browser and mobile apps run on your device and can take longer.',
+    bars:[['From detected speech',256.8],['From recording start',530.5]],unit:' ms',data:'live24.json',
+    guide:'Try live dictation.',
+    help:'Use Live sample to hear a recorded example or Start live to use your microphone. Stop live finishes the last phrase. Live recognition runs locally. Recorded clips use the separate 2.3 Fast server after you press Transcribe.',
+    links:{'Choose your device':'README.md#quick-start','Live input and latency tests':'docs/streaming.md','Inspect the model':'models/README.md','Build a native app':'docs/portable.md'}
   }
 };
 function render(){
@@ -275,7 +275,7 @@ $('train').onclick=async()=>{
   }catch{$('asrStatus').textContent='Sample unavailable. Choose a local file.'}
   finally{lockAudio(false);$('transcribe').disabled=!clip}
 };
-function lockAudio(b){for(const id of ['file','train','transcribe','record'])$(id).disabled=b}
+function lockAudio(b){for(const id of ['file','train','transcribe','record','liveToggle','liveExample'])$(id).disabled=b}
 $('record').onclick=async()=>{
   if(recorder?.state==='recording')return stopMic();
   let stream;
@@ -321,7 +321,7 @@ $('transcribe').onclick=async()=>{
     const payload=await convert(clip),start=performance.now();
     $('asrStatus').textContent='Transcribing…';
     const [text,ms,engine]=await call('listen23',[payload]);
-    if(engine!=='NamakSSR '+projects.listen.version+projects.listen.edition)
+    if(engine!=='NamakSSR 2.3.0 Fast')
       throw Error('The recognition service version changed. Reload Namak Lab to try again.');
     $('transcript').textContent=text||'No words detected.';
     $('copy').disabled=!text;

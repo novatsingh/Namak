@@ -94,3 +94,18 @@ button,.picker,select{font-size:14px;padding:10px}
 #downloads{flex-wrap:wrap;gap:10px 18px;margin-top:16px}
 #downloads[hidden]{display:none}
 #voicepanel select:disabled{cursor:wait;opacity:.75}
+
+#liveText{min-height:100px;max-height:230px;color:white;line-height:1.65;font-family:inherit;font-size:18px}
+#liveText:has(#liveSaved:empty + #liveDraft:empty)::before{content:"Your words will appear here.";color:#a6bab0}
+#liveDraft{color:var(--accent);text-decoration:underline dotted;text-underline-offset:4px}
+#liveState{color:#c6d5cd;font-size:14px;line-height:1.5}
+.capturing #liveState{color:var(--accent)}
+.fileTitle{border-top:1px solid #42594f;padding-top:20px;margin-top:22px}
+#asrStatus{overflow-wrap:anywhere}
+#listenpanel .upload{margin-top:12px}
+#listenpanel #filename{font-size:14px;margin-bottom:0;overflow-wrap:anywhere}
+#listenpanel .readout{margin:12px 0}
+@media(max-width:480px){
+  #listenpanel .upload button,#listenpanel .picker{font-size:13px;padding:10px 8px}
+  #liveCopy{flex:1}
+}

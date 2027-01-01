@@ -6,8 +6,9 @@
 <meta name="description" content="Compile Namak in your browser, compare nine English voice styles, and transcribe a file or microphone recording with NamakSSR.">
 <title>Namak Lab · Code and speech</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=0.8.1">
-<script src="app.js?v=0.8.1" defer></script>
+<link rel="stylesheet" href="style.css?v=2.4.0">
+<script src="app.js?v=2.4.0" defer></script>
+<script src="dictation.js?v=2.4.0" defer></script>
 </head>
 <body>
 <header><div class="wrap rail">
@@ -41,7 +42,11 @@
 <p class="readout" id="voiceStatus" aria-live="polite">Generate speech from the text above or hear a prepared train announcement.</p>
 </section>
 <section id="listenpanel" hidden>
-<div class="bar"><strong>English audio</strong><small>30 seconds max</small></div>
+<div class="bar"><strong>Live dictation</strong><small>On this device</small></div>
+<div class="upload"><button class="go" id="liveToggle">Start live</button><button id="liveExample">Live sample</button><button id="liveCopy" disabled>Copy</button></div>
+<div id="liveText" class="readout" role="status" aria-label="Live transcript"><span id="liveSaved"></span><span id="liveDraft" aria-label="Provisional words"></span></div>
+<div id="liveState" role="status">First use downloads a 70 MB English model. Live audio stays in this browser.</div>
+<div class="bar fileTitle"><strong>Recorded clips</strong><small>Server · 30 seconds max</small></div>
 <div class="upload"><button id="record">● Record</button><label class="picker">Choose file<input type="file" accept="audio/*" id="file"></label><button id="train">Use sample</button></div>
 <p id="filename">Choose a recording or try the train announcement.</p>
 <audio controls id="recording" preload="none"></audio>

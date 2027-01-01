@@ -1,5 +1,6 @@
 """Build self-contained GitHub Pages assets from the checked-out compiler and speech examples."""
 from pathlib import Path
+from web_simd import build_dot
 import hashlib,json,os,shutil,subprocess,sys,tarfile,tempfile,zipfile
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'compiler'))
@@ -56,11 +57,21 @@ for kind in ('namaktts','namakssr'):
             if hashlib.sha256(data).hexdigest()!=sums[name]:raise ValueError('Bad sample '+name)
             (dest/(style+'.wav')).write_bytes(data)
     else:
-        if (project/'VERSION').read_text().strip()!='2.3.0':raise ValueError('Use the NamakSSR 2.3.0 checkout')
+        if (project/'VERSION').read_text().strip()!='2.4.0':raise ValueError('Use the NamakSSR 2.4.0 checkout')
         train=(project/'examples/train.wav').read_bytes()
         if hashlib.sha256(train).hexdigest()+'  examples/train.wav' not in (project/'SHA256SUMS').read_text().splitlines():
             raise ValueError('Bad transcription sample')
         (samples/'train.wav').write_bytes(train)
+        subprocess.run([sys.executable,'model.py'],cwd=project,check=True)
+        subprocess.run([sys.executable,'native/web.py'],cwd=project,check=True)
+        live=out/'live-2.4'
+        live.mkdir(exist_ok=True)
+        build_dot(project)
+        shutil.copy(project/'build/web/dot.wasm',live/'dot.wasm')
+        shutil.copy(project/'build/web/namakssr.wasm',live/'namakssr.wasm')
+        shutil.copy(project/'models/namakssr-65m.q8',live/'english.q8')
+        shutil.copy(project/'licenses/SpeedASR.txt',live)
+        shutil.copy(project/'LICENSES.txt',live)
     for name in ['LICENSE','NOTICE']:shutil.copy(project/name,out/(kind+'-'+name+'.txt'))
 for name in ['hello','lines']:
     shutil.copy(root/f'examples/{name}.namak',out/(name+'.namak'))

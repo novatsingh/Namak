@@ -26,21 +26,25 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with:
           repository: novatsingh/NamakSSR
-          ref: 19db63932bfc4bb0550a88df2cdc7eea0f798cb1
+          ref: 33b341ef932d090946a9d7e6f188d1eb5f539530
           path: inputs/ssr
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Install pinned WebAssembly compiler
+        run: python -m pip install -q ziglang==0.13.0
       - name: Build playground and Folio
         run: NAMAKTTS_DIR=inputs/tts NAMAKSSR_DIR=inputs/ssr python lab/build.py
+      - name: Compare on-device speech kernels
+        run: node lab/check_live.cjs
       - name: Collect screenshots from the published previews
         run: |
           fetch() { curl -fsSL --retry 3 "https://github.com/novatsingh/$1/releases/download/$2/$3" -o "dist/lab/$4.png"; }
           fetch Namak v0.25.0 Folio-Android.png android
           fetch Namak v0.25.0 Folio-iOS.png ios
           fetch NamakTTS v0.8.1 preview.png tts
-          fetch NamakSSR v2.3.0 preview.png ssr
+          fetch NamakSSR v2.4.0 preview.png ssr
           file dist/lab/*.png
       - name: Exercise all four programs and check mobile layout
         run: |

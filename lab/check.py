@@ -1,5 +1,8 @@
 """Run against a local Pages build, optionally exercising the external CPU service."""
 import argparse, functools, http.server, shutil, threading, wave, hashlib
+from urllib.request import urlopen
+from pathlib import Path
+import tempfile
 from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -12,11 +15,17 @@ if not args.url:
     threading.Thread(target=server.serve_forever,daemon=True).start()
     args.url = f'http://127.0.0.1:{server.server_port}/'
 
-with sync_playwright() as pw:
+with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
+    mic=Path(tmp)/'mic.wav'
+    with urlopen(args.url+'samples/train.wav',timeout=45) as r:
+        mic.write_bytes(r.read())
+    assert hashlib.sha256(mic.read_bytes()).hexdigest()=='c4703596fddacd4cfc0528f9f45eab5a6334dd55433039c347b6161995714d69'
     browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),
-        args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+        args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+str(mic)])
     page = browser.new_page(viewport={'width':1280,'height':900})
     page.on('pageerror',lambda e: print(e))
+    posts=[]
+    page.on('request',lambda r: posts.append(r.url) if r.method=='POST' else None)
     page.goto(args.url)
     def fits():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -94,8 +103,35 @@ with sync_playwright() as pw:
         print('Round trip',page.inner_text('#transcript'))
     else:
         page.click('a[href="#listen"]')
-    expect(page.locator('#version')).to_have_text('NamakSSR / v2.3.0 Fast')
+    expect(page.locator('#version')).to_have_text('NamakSSR / v2.4.0 Live')
     expect(page.locator('#downloads a')).to_have_count(4)
+    fits()
+    # Exercise paced PCM, browser microphone conversion, and final capture
+    # with the same verified train recording. Live mode must never POST audio.
+    before=posts.copy()
+    page.click('#liveExample')
+    page.wait_for_function('''document.querySelector("#liveDraft").textContent.length>0 ||
+        document.querySelector("#liveToggle").textContent==="Start live"''',timeout=170000)
+    print('Local engine status',page.inner_text('#liveState'))
+    expect(page.locator('#liveDraft')).not_to_be_empty()
+    print('Live sample',page.inner_text('#liveState'),page.inner_text('#liveDraft'))
+    expect(page.locator('#liveSaved')).to_have_text('The train leaves at seven in the morning. Please meet me at the station.',timeout=30000)
+    expect(page.locator('#liveCopy')).to_be_enabled(timeout=12000)
+    expect(page.locator('#liveDraft')).to_be_empty()
+    page.click('#liveToggle')
+    expect(page.locator('#liveDraft')).not_to_be_empty(timeout=25000)
+    print('Simulated microphone',page.inner_text('#liveState'),page.inner_text('#liveDraft'))
+    expect(page.locator('#liveSaved')).to_contain_text('train leaves',timeout=18000)
+    page.click('#liveToggle')
+    expect(page.locator('#liveToggle')).to_have_text('Start live',timeout=15000)
+    expect(page.locator('#liveDraft')).to_be_empty()
+    print('Mic stopped',page.inner_text('#liveSaved'))
+    page.click('#liveToggle')
+    expect(page.locator('#liveToggle')).to_have_text('Stop live',timeout=15000)
+    page.click('a[href="#voice"]')
+    expect(page.locator('#liveToggle')).to_have_text('Start live',timeout=15000)
+    page.click('a[href="#listen"]')
+    assert posts==before, 'Live dictation must stay local'
     fits()
     page.click('#record')
     expect(page.locator('#record')).to_contain_text('Stop')
