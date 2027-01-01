@@ -1,0 +1,51 @@
+namespace sixbench
+
+@overflow(wrap)
+fn prime(n: u64) -> bool {
+    let d: u64 = 2
+    while d <= n / d {
+        if n % d == 0 { return false }
+        d += 1
+    }
+    n >= 2
+}
+
+@overflow(wrap)
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.os.Libc } fails { std.os.Errno, std.sys.IoError } {
+    let args = std.os.args()
+    let task = args[args.len()-2]
+    let arg = args[args.len()-1]
+    if task == "primes" {
+        let limit = arg.parse_u64() ?? return 2
+        let total: u64 = 0
+        for n in 0..limit {
+            if prime(n) { total += 1 }
+        }
+        std.sys.Stdio.write_out("$total\n")?
+        return 0
+    }
+    let m = std.os.mmap_ro(arg)?
+    let data = m.view_of()
+    let size = data.len()
+    let lines: u64 = 0
+    if task == "lines" {
+        for i in 0..size {
+            if data[i] == 10 { lines += 1 }
+        }
+        m.close()?
+        std.sys.Stdio.write_out("$lines\n")?
+    } else {
+        let gap = true
+        let words: u64 = 0
+        for i in 0..size {
+            let c = data[i]
+            if c == 10 { lines += 1 }
+            let ws = (c >= 9 && c <= 13) || c == 32
+            if !ws && gap { words += 1 }
+            gap = ws
+        }
+        m.close()?
+        std.sys.Stdio.write_out("$lines\n$words\n$size\n")?
+    }
+    0
+}
