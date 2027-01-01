@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0
+
+Add bounded bit lookahead, overlap-safe copies and repeating back-references. NamakZip 0.4 uses prefix comparisons and buffer operations. NamakSearch 0.4 adds streaming literal counts. See [the same-machine measurements](bench/native37/README.md).
+
 ## 0.36.0
 
 Specialize explicitly typed generic functions before the normal type and permission checks.

@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.36.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.37.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
@@ -13,9 +13,9 @@ Write a command-line tool, a web app or a native interface in Namak. The [playgr
 
 [Language reference](LANGUAGE.md) · [VS Code](editor/README.md) · [Web tutorial](docs/web.md) · [Android tutorial](docs/android.md) · [Live Folio app](https://novatsingh.github.io/Namak/folio/)
 
-## Native tools in the 0.34 source preview
+## Native tools in the 0.37 source preview
 
-Build [NamakZip and NamakSearch](apps/README.md) from Namak source. The [native guide](docs/native-tools.md) covers streaming files, fixed-width numbers, packed records and parallel reductions. See the [0.31 comparison and raw measurements](bench/native34/README.md). The download links below still point to their published releases.
+Build [NamakZip and NamakSearch 0.4](apps/README.md) from Namak source. The [native guide](docs/native-tools.md) explains SIMD byte scans, generic functions and overlapping buffer operations. See [the 0.34 comparison](bench/native37/README.md) for the latest measurements and [the original 0.31 baseline](bench/native34/README.md) for the earlier changes. The download links below refer to published releases.
 
 ## Safety and diagnostics
 
