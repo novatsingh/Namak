@@ -43,7 +43,7 @@ Hello from Namak!
 6765
 ```
 
-The [interpreter example passed on Windows, macOS and Ubuntu](https://github.com/novatsingh/namak/actions/runs/53109199512) with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
+The [0.22 application test matrix](https://github.com/novatsingh/namak/actions/runs/53112327332) covers Windows, macOS and Ubuntu with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
 
 ## Read a file in four lines
 
@@ -89,7 +89,7 @@ make test
 make full-test
 ```
 
-The quick test checks interpretation, module imports and native output. The full suite needs Linux x86-64-v3 or newer, GCC, Make and access to a local loopback socket. [Test notes](docs/testing.md) include the recorded checks and the optional tensor test.
+The quick test covers native output, applications, local services and browser compilation. Install Node to include WebAssembly execution. The full suite needs Linux x86-64-v3 or newer, GCC, Make and access to a local loopback socket. [Test notes](docs/testing.md) include the recorded checks and the optional tensor test.
 
 ## Explore
 
