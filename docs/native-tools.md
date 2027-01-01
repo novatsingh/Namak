@@ -63,3 +63,7 @@ fn main() { print(cap(101)); }
 Save this as `cap.namak` and run `python3 namak.py emit --strict --header cap cap.namak > cap.h`. Include the header and call `namak_cap(101)` from C11. It returns 100.
 
 The export uses static inline linkage and uint64_t for every argument and the return value. It accepts only functions the scalar optimizer can lower to a closed expression graph. Comparisons and conditional assignments work. Loops, runtime calls, checked arithmetic that requires a trap, and the main entry point are rejected. Check the command status before replacing an existing header. Normal executable builds are unaffected.
+
+## CPU selection
+
+On Linux x86-64 the default portable GCC and Clang builds contain a baseline loop and two faster implementations for interval counts and word transitions. For at least 64 bytes the runtime checks processor support for AVX2, POPCNT and AVX-512F/BW. Set `NAMAK_SIMD=avx2` to cap dispatch or `NAMAK_SIMD=scalar` to run the baseline. Neither option enables missing CPU features. Fixed-target builds such as `--cpu x86-64-v3` and `--cpu native` can require newer instructions throughout the executable. AArch64 targets with NEON use a 16-byte kernel. Each parallel partition reads the preceding byte, when present, to handle a word spanning two partitions.

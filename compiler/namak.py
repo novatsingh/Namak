@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.38.0"
+NAME, VERSION = "Namak", "0.39.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -1350,6 +1350,9 @@ class Emitter:
             prefix+='#define NAMAK_SHORT_LINEAR 1\n'
         if len(jobs)==1 and jobs[0] in ('rolling_sum','group_by_byte','private_histogram'):
             prefix+='#define NAMAK_BOUNDED_READ 1\n'
+        if any('interval(' in line or 'transitions(' in line or 'batch(' in line
+               for line in self.lines[1:]+self.helpers):
+            prefix+='#define NAMAK_BYTE_KERNELS 1\n'
         if any(r['op']=='pointwise_f64' for r in self.ir):
             self.lines[0]+=Path(__file__).with_name("release19.h").read_text()
         if self.storage:self.lines[0]+=Path(__file__).with_name("storage.h").read_text()

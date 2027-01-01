@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.0
+
+Portable Linux x86-64 builds now select AVX2 or AVX-512BW for byte counts and word boundaries when the CPU supports them. Older processors use the baseline loop. AArch64 builds with NEON use 16-byte vectors. See [CPU selection](docs/native-tools.md#cpu-selection) for controls and supported targets.
+
 ## 0.38.0
 
 - Export standalone unsigned functions with `emit --header`.

@@ -26,8 +26,28 @@
 #include <fcntl.h>
 #include <unistd.h>
 #endif
-#if defined(__AVX512BW__) || defined(__AVX2__)
+/* Portable objects may contain faster functions, never faster baseline code. */
+#if defined(NAMAK_BYTE_KERNELS) && defined(__linux__) && defined(__x86_64__) && \
+    (defined(__GNUC__) || defined(__clang__)) && !defined(__AVX2__) && !defined(NAMAK_ZIG)
+#define NAMAK_MULTI_X86 1
+#endif
+#if defined(NAMAK_BYTE_KERNELS) && defined(__aarch64__) && defined(__ARM_NEON)
+#include <arm_neon.h>
+#define NAMAK_NEON 1
+#endif
+#if defined(NAMAK_MULTI_X86) || defined(__AVX512BW__) || defined(__AVX2__)
 #include <immintrin.h>
+#endif
+#ifdef NAMAK_MULTI_X86
+/* The environment can cap the selected ISA, never enable unsupported instructions. */
+static int namak_vector_width(void){
+    const char *cap=getenv("NAMAK_SIMD");
+    if(cap && strcmp(cap,"scalar")==0)return 0;
+    if(!__builtin_cpu_supports("popcnt") || !__builtin_cpu_supports("avx2"))return 0;
+    if((!cap || strcmp(cap,"avx2")!=0) && __builtin_cpu_supports("avx512f")
+       && __builtin_cpu_supports("avx512bw"))return 64;
+    return 32;
+}
 #endif
 #ifdef __AVX512BW__
 #include <cpuid.h>
@@ -151,12 +171,15 @@ static inline size_t render_u64(char *dst,U n){
     memcpy(dst,cur,(size_t)(end-cur));return (size_t)(end-cur);
 }
 static void output(U n){char dst[21];size_t count=render_u64(dst,n);fwrite(dst,1,count,stdout);}
-static U scan(D d,U lo,U hi){
+#if defined(__AVX512BW__) || defined(NAMAK_MULTI_X86)
+#ifdef NAMAK_MULTI_X86
+__attribute__((target("avx512f,avx512bw,popcnt")))
+#endif
+static U scan512(D d,U lo,U hi){
     if(lo>255 || hi<lo)return 0;
     if(hi>255)hi=255;
     if(lo==0 && hi==255)return d.n;
     U i=0, s=0;
-#ifdef __AVX512BW__
     __m512i l=_mm512_set1_epi8((char)lo),h=_mm512_set1_epi8((char)hi);
     if(hi==lo){
         for(;i+64<=d.n;i+=64){
@@ -174,7 +197,19 @@ static U scan(D d,U lo,U hi){
             s+=__builtin_popcountll(_mm512_cmpge_epu8_mask(v,l)&_mm512_cmple_epu8_mask(v,h));
         }
     }
-#elif defined(__AVX2__)
+    for(;i<d.n;i++)s+=(d.p[i]>=lo && d.p[i]<=hi);
+    return s;
+}
+#endif
+#if defined(__AVX2__) || defined(NAMAK_MULTI_X86)
+#ifdef NAMAK_MULTI_X86
+__attribute__((target("avx2,popcnt")))
+#endif
+static U scan256(D d,U lo,U hi){
+    if(lo>255 || hi<lo)return 0;
+    if(hi>255)hi=255;
+    if(lo==0 && hi==255)return d.n;
+    U i=0, s=0;
     /* An unsigned range becomes one wrapped subtraction and an unsigned min. */
     const __m256i base=_mm256_set1_epi8((char)lo);
     const __m256i width=_mm256_set1_epi8((char)(hi-lo));
@@ -185,7 +220,44 @@ static U scan(D d,U lo,U hi){
             _mm256_cmpeq_epi8(_mm256_min_epu8(x,width),x);
         s+=__builtin_popcount((unsigned)_mm256_movemask_epi8(hits));
     }
+    for(;i<d.n;i++)s+=(d.p[i]>=lo && d.p[i]<=hi);
+    return s;
+}
 #endif
+#if defined(NAMAK_NEON)
+static U scan128(D d,U lo,U hi){
+    if(lo>255 || hi<lo)return 0;
+    if(hi>255)hi=255;
+    if(lo==0 && hi==255)return d.n;
+    U i=0, s=0;
+    uint8x16_t a=vdupq_n_u8(lo),b=vdupq_n_u8(hi);
+    for(;i+16<=d.n;i+=16){
+        uint8x16_t v=vld1q_u8(d.p+i);
+        uint8x16_t match=vandq_u8(vcgeq_u8(v,a),vcleq_u8(v,b));
+        s+=vaddvq_u8(vshrq_n_u8(match,7));
+    }
+    for(;i<d.n;i++)s+=(d.p[i]>=lo && d.p[i]<=hi);
+    return s;
+}
+#endif
+static U scan(D d,U lo,U hi){
+#ifdef NAMAK_MULTI_X86
+    if(d.n >= 64){
+        int width=namak_vector_width();
+        if(width==64)return scan512(d,lo,hi);
+        if(width==32)return scan256(d,lo,hi);
+    }
+#elif defined(__AVX512BW__)
+    return scan512(d,lo,hi);
+#elif defined(__AVX2__)
+    return scan256(d,lo,hi);
+#elif defined(NAMAK_NEON)
+    return scan128(d,lo,hi);
+#endif
+    if(lo>255 || hi<lo)return 0;
+    if(hi>255)hi=255;
+    if(lo==0 && hi==255)return d.n;
+    U i=0, s=0;
     for(;i<d.n;i++)s+=(d.p[i]>=lo && d.p[i]<=hi);
     return s;
 }
@@ -879,10 +951,13 @@ typedef struct {D d;unsigned char needle,lo,hi,extra;bool initial;
 #endif
 } Runs;
 static inline bool inside(Runs *j,unsigned char c){return (c>=j->lo && c<=j->hi)||c==j->extra;}
-static void run_chunk(void *ptr,U l,U h,int k){
+#if defined(__AVX512BW__) || defined(NAMAK_MULTI_X86)
+#ifdef NAMAK_MULTI_X86
+__attribute__((target("avx512f,avx512bw,popcnt")))
+#endif
+static void run_chunk512(void *ptr,U l,U h,int k){
     Runs *j=ptr; const unsigned char *p=j->d.p;
     U hits=0,edges=0,prev=l?inside(j,p[l-1]):j->initial;
-#ifdef __AVX512BW__
     __m512i a=_mm512_set1_epi8(j->lo),b=_mm512_set1_epi8(j->hi-j->lo);
     __m512i c=_mm512_set1_epi8(j->extra),d=_mm512_set1_epi8(j->needle);
 #pragma GCC unroll 8
@@ -894,7 +969,17 @@ static void run_chunk(void *ptr,U l,U h,int k){
         edges+=__builtin_popcountll(~mask&((mask<<1)|prev));
         prev=mask>>63;
     }
-#elif defined(__AVX2__)
+    for(;l<h;l++){bool curr=inside(j,p[l]);hits+=p[l]==j->needle;edges+=prev&&!curr;prev=curr;}
+    j->part[k][0]=hits;j->part[k][1]=edges;
+}
+#endif
+#if defined(__AVX2__) || defined(NAMAK_MULTI_X86)
+#ifdef NAMAK_MULTI_X86
+__attribute__((target("avx2,popcnt")))
+#endif
+static void run_chunk256(void *ptr,U l,U h,int k){
+    Runs *j=ptr; const unsigned char *p=j->d.p;
+    U hits=0,edges=0,prev=l?inside(j,p[l-1]):j->initial;
     __m256i a=_mm256_set1_epi8(j->lo),b=_mm256_set1_epi8(j->hi);
     __m256i c=_mm256_set1_epi8(j->extra),d=_mm256_set1_epi8(j->needle);
     for(;l+32<=h;l+=32){
@@ -905,7 +990,46 @@ static void run_chunk(void *ptr,U l,U h,int k){
         edges+=__builtin_popcount(~mask&((mask<<1)|(uint32_t)prev));
         prev=mask>>31;
     }
+    for(;l<h;l++){bool curr=inside(j,p[l]);hits+=p[l]==j->needle;edges+=prev&&!curr;prev=curr;}
+    j->part[k][0]=hits;j->part[k][1]=edges;
+}
 #endif
+#if defined(NAMAK_NEON)
+static void run_chunk128(void *ptr,U l,U h,int k){
+    Runs *j=ptr; const unsigned char *p=j->d.p;
+    U hits=0,edges=0,prev=l?inside(j,p[l-1]):j->initial;
+    uint8x16_t a=vdupq_n_u8(j->lo),b=vdupq_n_u8(j->hi);
+    uint8x16_t c=vdupq_n_u8(j->extra),d=vdupq_n_u8(j->needle);
+    uint8x16_t last=vdupq_n_u8(prev?255:0);
+    for(;l+16<=h;l+=16){
+        uint8x16_t v=vld1q_u8(p+l);
+        uint8x16_t ws=vorrq_u8(vandq_u8(vcgeq_u8(v,a),vcleq_u8(v,b)),vceqq_u8(v,c));
+        uint8x16_t before=vextq_u8(last,ws,15);
+        edges+=vaddvq_u8(vshrq_n_u8(vbicq_u8(before,ws),7));
+        hits+=vaddvq_u8(vshrq_n_u8(vceqq_u8(v,d),7));
+        last=ws;
+    }
+    prev=vgetq_lane_u8(last,15)!=0;
+    for(;l<h;l++){bool curr=inside(j,p[l]);hits+=p[l]==j->needle;edges+=prev&&!curr;prev=curr;}
+    j->part[k][0]=hits;j->part[k][1]=edges;
+}
+#endif
+static void run_chunk(void *ptr,U l,U h,int k){
+#ifdef NAMAK_MULTI_X86
+    if(h-l >= 64){
+        int width=namak_vector_width();
+        if(width==64){ run_chunk512(ptr,l,h,k); return; }
+        if(width==32){ run_chunk256(ptr,l,h,k); return; }
+    }
+#elif defined(__AVX512BW__)
+    { run_chunk512(ptr,l,h,k); return; }
+#elif defined(__AVX2__)
+    { run_chunk256(ptr,l,h,k); return; }
+#elif defined(NAMAK_NEON)
+    { run_chunk128(ptr,l,h,k); return; }
+#endif
+    Runs *j=ptr; const unsigned char *p=j->d.p;
+    U hits=0,edges=0,prev=l?inside(j,p[l-1]):j->initial;
     for(;l<h;l++){bool curr=inside(j,p[l]);hits+=p[l]==j->needle;edges+=prev&&!curr;prev=curr;}
     j->part[k][0]=hits;j->part[k][1]=edges;
 }
