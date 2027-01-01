@@ -106,6 +106,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     else:
         page.click('a[href="#listen"]')
     expect(page.locator('#version')).to_have_text('NamakASR / v2.4.1 Live')
+    assert 'ssr' not in page.locator('body').inner_text().lower()
+    expect(page.locator('#source')).to_have_attribute('href','https://github.com/novatsingh/NamakASR')
     expect(page.locator('#downloads a')).to_have_count(4)
     for a in page.locator('#downloads a').all():
         assert a.get_attribute('href').startswith('https://github.com/novatsingh/NamakASR/releases/download/v2.4.1/NamakASR-2.4.1-')
@@ -129,7 +131,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     except Exception:
         print('Capture failed',page.inner_text('#liveToggle'),page.inner_text('#liveState'))
         raise
-    print('Simulated microphone',page.inner_text('#liveState'),page.inner_text('#liveDraft'))
+    print('Simulated microphone',page.get_attribute('#liveText','data-capture'),page.inner_text('#liveState'),page.inner_text('#liveDraft'))
     expect(page.locator('#liveSaved')).to_contain_text('train leaves',timeout=18000)
     page.click('#liveToggle')
     expect(page.locator('#liveToggle')).to_have_text('Start live',timeout=15000)

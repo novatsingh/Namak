@@ -12,7 +12,7 @@ The published throughput numbers describe the warm Linux benchmark. Each interac
 
 ## Try NamakASR 2.4 Live
 
-[Live dictation](https://novatsingh.github.io/Namak/#listen) runs locally with WebAssembly SIMD, a worker and an AudioWorklet. Choose **Live sample** to load the 70 MB checkpoint without granting microphone access. **Start live** captures microphone audio until you stop, switch tools or hide the page. **Stop live** commits the last phrase. Underlined words can change. The browser checks the model hash against the pinned release before decoding. The browser selects a SIMD dot-product module when supported and uses the standard SIMD reactor otherwise. The worker warms up on synthetic data before requesting the microphone and resets the stream. It coalesces pending draft requests and stops if more than eight seconds of audio accumulate.
+[Live dictation](https://novatsingh.github.io/Namak/#listen) runs locally with WebAssembly SIMD, a worker and an AudioWorklet. If the worklet cannot start, the page uses a local Web Audio callback with the same 16 kHz conversion. Choose **Live sample** to load the 70 MB checkpoint without granting microphone access. **Start live** captures microphone audio until you stop, switch tools or hide the page. **Stop live** commits the last phrase. Underlined words can change. The browser checks the model hash against the pinned release before decoding. The browser selects a SIMD dot-product module when supported and uses the standard SIMD reactor otherwise. The worker warms up on synthetic data before requesting the microphone and resets the stream. It coalesces pending draft requests and stops if more than eight seconds of audio accumulate.
 
 ### Recorded clips on NamakASR 2.3 Fast
 

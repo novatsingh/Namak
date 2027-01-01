@@ -8,7 +8,11 @@
     clearInterval(s.timer);
     s.stream?.getTracks().forEach(track=>track.stop());
     if(s.source){s.source.disconnect();s.source=null}
-    if(s.node){s.node.port.onmessage=null;s.node.disconnect();s.node=null}
+    if(s.node){
+      if(s.node.port)s.node.port.onmessage=null;
+      else s.node.onaudioprocess=null;
+      s.node.disconnect();s.node=null;
+    }
     if(s.ctx.state!=='closed')s.ctx.close().catch(()=>{});
   }
   function timing(s){
@@ -65,10 +69,10 @@
     if(!s.started)return finish(s,'Live setup cancelled.');
     toggle.disabled=true;status.textContent='Finishing the last phrase…';
     s.stream?.getTracks().forEach(t=>t.stop());
-    if(s.node){
+    if(s.node?.port){
       s.node.port.postMessage('stop');
       s.flushTimer=setTimeout(()=>drain(s),150);
-    }else drain(s);
+    }else{if(s.pcm)s.pcm.flush();drain(s)}
     s.timeout=setTimeout(()=>finish(s,'The recognizer timed out.'),30000);
   }
   async function capture(s){
@@ -94,19 +98,35 @@
         if(offset>=pcm.length)stop();
       },5);
     }else{
-      if(!ctx.audioWorklet||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone capture requires a current browser and HTTPS.');
+      if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone capture requires a current browser and HTTPS.');
+      // Load the capture module while the user grants permission. A stalled
+      // worklet should never prevent access to a working microphone.
+      let timer;
+      const worklet=ctx.audioWorklet&&typeof AudioWorkletNode==='function'
+        ?Promise.race([
+          ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1').then(()=>true,()=>false),
+          new Promise(resolve=>{timer=setTimeout(()=>resolve(false),900)})
+        ]).finally(()=>clearTimeout(timer)):false;
       status.textContent='Allow microphone access to begin.';
       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}});
       if(active!==s){stream.getTracks().forEach(t=>t.stop());return}
       s.stream=stream;
       status.textContent='Connecting microphone…';
       s.firstFrameTimer=setTimeout(()=>finish(s,'No microphone audio received. Check your input device and try again.'),10000);
-      await ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1');
+      const useWorklet=await worklet;
       if(active!==s)return;
       s.source=ctx.createMediaStreamSource(stream);
-      s.node=new AudioWorkletNode(ctx,'dictation-audio');
-      s.node.onprocessorerror=()=>finish(s,'Audio capture stopped. Try again.');
-      s.node.port.onmessage=({data})=>data?accept(s,data):drain(s);
+      if(useWorklet){
+        s.node=new AudioWorkletNode(ctx,'dictation-audio');
+        s.node.onprocessorerror=()=>finish(s,'Audio capture stopped. Try again.');
+        s.node.port.onmessage=({data})=>data?accept(s,data):drain(s);
+      }else{
+        if(!ctx.createScriptProcessor)throw Error('This browser cannot capture live audio. Try a current browser.');
+        s.pcm=new DictationFrames(ctx.sampleRate,f=>accept(s,f));
+        s.node=ctx.createScriptProcessor(512,1,1);
+        s.node.onaudioprocess=e=>s.pcm.process(e.inputBuffer.getChannelData(0));
+      }
+      view.dataset.capture=useWorklet?'worklet':'compatibility';
       stream.getAudioTracks()[0].onended=stop;
       s.started=performance.now();
       s.source.connect(s.node);s.node.connect(ctx.destination);
