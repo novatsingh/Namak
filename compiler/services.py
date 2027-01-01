@@ -50,8 +50,10 @@ def request(url,body=None):
             return data.decode()
     except http.client.HTTPException as exc:raise ValueError(str(exc)) from exc
 
-def callback(vm,name,text):
-    child=type(vm)(vm.funcs,vm.argv)
+def callback(vm_type,program,argv,name,text):
+    # No reference to the parent interpreter, mutable arguments or task map
+    # crosses a worker boundary. Program metadata is read-only after parsing.
+    child=vm_type(program,argv)
     child.in_callback=True
     params,_,body=child.funcs[name]
     try:return child.execute(body,{params[0]:text.encode()}).decode()
@@ -75,7 +77,7 @@ class Services:
         if name=='spawn':
             if len(self.tasks)>=64:raise ValueError('await a pending task first')
             self.next+=1
-            self.tasks[self.next]=self.pool.submit(callback,vm,*args)
+            self.tasks[self.next]=self.pool.submit(callback,type(vm),vm.funcs,tuple(vm.argv),*args)
             return self.next
         if name=='await_task':
             job=self.tasks.pop(args[0],None)
@@ -148,7 +150,7 @@ class Services:
         if kind=='page':return '200 OK','text/html',target
         try:
             text=await asyncio.get_running_loop().run_in_executor(
-                self.pool,callback,vm,target,query_string if method=='GET' else body)
+                self.pool,callback,type(vm),vm.funcs,tuple(vm.argv),target,query_string if method=='GET' else body)
             json.loads(text,parse_constant=reject_constant)
             return '200 OK','application/json',text.encode()
         except Exception as exc:raise RuntimeError('handler failed') from exc

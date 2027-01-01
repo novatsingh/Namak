@@ -40,3 +40,26 @@ python3 tests/test29.py
 ```
 
 The example prints 7 and 42. The suite includes accepted and rejected programs and compares generated outputs. See [safety policies](safety.md) for arithmetic, permissions and module locks.
+
+## Thread safety and task lifetimes · 0.30
+
+Strict programs use structured tasks with immutable string inputs and outputs. See [the runnable example](../examples/tasks.namak).
+
+```rust
+fn label(input: str) -> str { return upper(input); }
+fn main() {
+    let left = spawn(label, "north");
+    let right = spawn(label, "south");
+    let result = await_task(right);
+    print(await_task(left));
+    print(result);
+}
+```
+
+Declare each task directly with `let` in main. Join it exactly once in its scope. Task handles cannot be copied, used as numbers, sent to helpers or skipped on one branch. Loops may create local tasks and must join them on each trip. A parent can have up to 64 pending tasks. The pool has four workers.
+
+Each callback gets a fresh interpreter, a tuple of arguments and its own local values. The parsed program is shared read-only. The strict checker follows helpers called by spawned tasks and route handlers. It rejects nested spawning, handler registration, console output, file writes, HTTP POST and shared UI or browser state in workers. Join pending tasks before a parent writes a file or starts a server.
+
+Strict mode still requires permission for database queries and network requests. SQLite operations use separate connections and individual transactions. Whole sequences of queries, remote requests and external processes do not have a guaranteed order. Nothing here proves race freedom in foreign libraries, native compiler-generated code or user-supplied external resources.
+
+Run `python3 tests/test30.py` to exercise accepted and rejected joins, transitive effects and 512 worker results. The Linux test repeats a native line count with requested thread limits of 1, 2, 4 and 8. The scheduler may select fewer workers.

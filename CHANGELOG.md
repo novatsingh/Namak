@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.0
+
+Require exactly one await per task and check worker effects across helper calls in strict mode.
+
 ## 0.29.0
 
 Track JSON moves, scoped loans, array transfers and arena handle lifetimes in strict mode.

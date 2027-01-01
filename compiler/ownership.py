@@ -1,5 +1,6 @@
 """Optional compile-time restrictions for Namak's mutable array handles."""
 
+import tasks
 MANAGED = frozenset(('array', 'bytebuf', 'farray'))
 
 
@@ -41,6 +42,7 @@ def check(program):
                 recursion(value.a)
         recursion(body)
         Lifetimes(program).block(body)
+    tasks.check(program)
 
 
 class Lifetimes:

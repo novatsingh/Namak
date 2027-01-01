@@ -42,6 +42,7 @@ jobs:
           python tests/test27.py
           python tests/test28.py
           python tests/test29.py
+          python tests/test30.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter

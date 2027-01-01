@@ -1,6 +1,6 @@
 # Namak roadmap
 
-[Current release · 0.29.0](https://github.com/novatsingh/Namak/releases/tag/v0.29.0) · [Open issues](https://github.com/novatsingh/Namak/issues)
+[Current release · 0.30.0](https://github.com/novatsingh/Namak/releases/tag/v0.30.0) · [Open issues](https://github.com/novatsingh/Namak/issues)
 
 These are proposed next steps. Dates and release numbers are open.
 

@@ -1,12 +1,12 @@
-## Namak 0.29.0
+## Namak 0.30.0
 
-Track JSON moves, scoped loans, array transfers and arena handle lifetimes in strict mode.
+Require exactly one await per task and check worker effects across helper calls in strict mode.
 
-Download **Namak-0.29.0.zip**, extract the folder and run `python3 namak.py --version` or `py -3 namak.py --version` on Windows. Python 3.11 or newer is required. The VS Code extension is also available separately.
+Download **Namak-0.30.0.zip**, extract the folder and run `python3 namak.py --version` or `py -3 namak.py --version` on Windows. Python 3.11 or newer is required. The VS Code extension is also available separately.
 
-Check the source archive with `gh attestation verify Namak-0.29.0.zip --repo novatsingh/Namak`. Use the same command with the VSIX filename for the extension.
+Check the source archive with `gh attestation verify Namak-0.30.0.zip --repo novatsingh/Namak`. Use the same command with the VSIX filename for the extension.
 
-[Safety guide](https://github.com/novatsingh/Namak/blob/v0.29.0/docs/safety.md) · [Performance and correctness](https://github.com/novatsingh/Namak/blob/v0.29.0/docs/performance.md)
+[Safety guide](https://github.com/novatsingh/Namak/blob/v0.30.0/docs/safety.md) · [Performance and correctness](https://github.com/novatsingh/Namak/blob/v0.30.0/docs/performance.md)
 
 These are compiler previews. Use trusted projects and review changes before deploying. The safety checks cover defined features and do not guarantee memory safety or eliminate application bugs.
 

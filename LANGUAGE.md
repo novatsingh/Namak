@@ -108,3 +108,7 @@ From 0.28, strict programs with imports require a matching module lock. Declare 
 ## Ownership in 0.29
 
 [Transfers, lifetime rules and JSON cloning](docs/guarantees.md) cover the strict checker. Use the [ownership example](examples/ownership.namak) to try it locally.
+
+## Structured tasks in 0.30
+
+See [the strict task rules](docs/guarantees.md) and [the task example](examples/tasks.namak).

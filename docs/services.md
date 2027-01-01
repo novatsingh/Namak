@@ -23,3 +23,5 @@ You'll see two copies of the latest list. The client saves once and launches two
 - `listen(port)` starts an asynchronous HTTP/1.1 loopback server. Requests allow a 16 KiB header and 1 MiB body, with no chunked uploads. A 10-second request timeout does not cancel worker side effects.
 
 For local development only. Other processes on your machine can access the service. There is no login, TLS listener or production isolation. Use only trusted programs, paths and data.
+
+Use [strict concurrency checks](guarantees.md) for new code. Try `python3 namak.py run --strict examples/tasks.namak`.

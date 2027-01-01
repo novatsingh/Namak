@@ -1,0 +1,11 @@
+fn label(input: str) -> str {
+    let words = split(input, " ");
+    return upper(as_str(item(words, 0)));
+}
+fn main() {
+    let first_job = spawn(label, "gwalior");
+    let second_job = spawn(label, "delhi");
+    let second_result = await_task(second_job);
+    print(await_task(first_job));
+    print(second_result);
+}
