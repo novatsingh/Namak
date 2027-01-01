@@ -6,8 +6,8 @@
 <meta name="description" content="Compile Namak in your browser, compare nine English voice styles, and transcribe a file or microphone recording with NamakSSR.">
 <title>Namak Lab · Code and speech</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=0.8.1">
+<script src="app.js?v=0.8.1" defer></script>
 </head>
 <body>
 <header><div class="wrap rail">
@@ -32,12 +32,13 @@
 <pre class="readout" id="output" aria-live="polite">Run your program to see the output.</pre>
 </section>
 <section id="voicepanel" hidden>
+<div class="bar scripts"><label for="script">Script</label><select id="script"><option value="custom">Your own text</option><option value="train" selected>Train announcement</option></select></div>
 <div class="bar"><label for="prompt">English text</label><small id="length"></small></div>
-<textarea maxlength="240" id="prompt">The train leaves at seven in the morning. Please meet me at the station.</textarea>
+<textarea maxlength="240" id="prompt" placeholder="Type a sentence in English…"></textarea>
 <div class="bar"><label for="style">Style</label><select id="style"></select><button id="speak" class="go">Generate WAV</button></div>
 <audio controls id="player" preload="none"></audio>
-<div class="bar"><button id="demo">Hear sample</button><button id="save" disabled>Save WAV ↓</button></div>
-<p class="readout" id="voiceStatus" aria-live="polite">Listen to the same sentence in each style, or enter your own.</p>
+<div class="bar"><button id="demo">Hear sample</button><button id="save" disabled>Save WAV ↓</button><button id="trySSR" hidden>Try in NamakSSR →</button></div>
+<p class="readout" id="voiceStatus" aria-live="polite">Generate speech from the text above or hear a prepared train announcement.</p>
 </section>
 <section id="listenpanel" hidden>
 <div class="bar"><strong>English audio</strong><small>30 seconds max</small></div>
@@ -59,7 +60,7 @@
 <section class="band" id="guides">
 <div class="kicker">02 / Documentation</div>
 <h2 id="guideTitle"></h2>
-<div class="two"><div id="guideText"></div><div id="guidesList"></div></div>
+<div class="two"><div><div id="guideText"></div><div class="links" id="downloads" hidden></div></div><div id="guidesList"></div></div>
 </section>
 <section class="band" id="showcase">
 <div class="kicker">03 / Showcase</div>

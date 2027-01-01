@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const voiceData=__VOICE_DATA__;
 const projects={
   code:{
     name:'Namak',version:'0.31.0',color:'#96efb9',title:'Code to <br>Wasm.',
@@ -12,24 +13,24 @@ const projects={
     links:{'Safety and permissions':'docs/safety.md','Language reference':'LANGUAGE.md','Build a web app':'docs/web.md','Build an Android APK':'docs/android.md','Share one UI across platforms':'docs/ui.md','Reproduce the line count':'bench/lines.py'}
   },
   voice:{
-    name:'NamakTTS',version:'0.7.1',color:'#ffb985',title:'Give text <br>a voice.',
-    desc:'Hear one English voice read the same line nine ways. Choose a style, type a sentence and save a 24 kHz WAV.',
-    metric:'Warm synthesis.',
-    scope:'Audio seconds per second of processing on AMD EPYC 9V74. Each batch produces 131 seconds of speech from 21 prompts. Medians of seven rounds exclude startup and saving the file.',
-    bars:[['One worker',1418.2],['Four workers',4065.3]],unit:'×',data:'throughput.json',
+    name:'NamakTTS',version:voiceData.version,color:'#ffb985',title:'Give text <br>a voice.',
+    desc:'Try one of 21 test scripts or type your own English text. Choose from nine styles and save a 24 kHz WAV.',
+    metric:'Warm synthesis on Linux.',
+    scope:'NamakTTS 0.8.0 on AMD EPYC 9V74. The figures show audio seconds generated per second of processing. Each batch produces 131 seconds of speech from 21 prompts. Medians of seven rounds exclude startup and saving the file.',
+    bars:[['One worker',1535.9],['Four workers',5103.1],['Nine workers',6651.8]],unit:'×',data:'throughput.json',
     guide:'Make a voice sample.',
-    help:'Use Hear sample for a prepared recording. Generate WAV sends your current text for synthesis. The server timer includes worker startup. Download the native app to work offline.',
+    help:'Hear sample plays the train announcement. Generate WAV reads the current text. The server time includes startup. Total time also includes the queue and network. For private text, use a 0.8.1 offline app.',
     links:{'Choose your device':'README.md#quick-start','Evaluate the voice':'docs/quality.md','Benchmark the worker':'docs/testing.md','Build a native app':'native/README.md'}
   },
   listen:{
-    name:'NamakSSR',version:'2.2.1',color:'#cbbdff',title:'Speech <br>to text.',
-    desc:'Record a phrase or choose a short audio file. Preview it, then transcribe English speech with a 65M-parameter model.',
+    name:'NamakSSR',version:'2.3.0',edition:' Fast',color:'#cbbdff',title:'Speech <br>to text.',
+    desc:'Record a phrase, upload a clip or try a sample. Preview up to 30 seconds of English speech, then transcribe it with NamakSSR 2.3 Fast.',
     metric:'Word error rate.',
-    scope:'Word error rate counts substitutions, insertions and deletions per reference word. Lower is better. The full LibriSpeech test-clean run covers 40 speakers. The earlier five recordings used a different segmentation method.',
-    bars:[['All 2,620 clips',2.586],['Other 35 speakers',2.619],['Earlier five recordings',2.315]],unit:'%',data:'corpus.json',
+    scope:'Both Linux builds used the same 2,620 LibriSpeech test-clean clips. Lower is better. Version 2.3 made seven more word errors but reduced median warm latency from 57.2 to 50.7 ms on an 11-second clip. Hosted requests include startup.',
+    bars:[['2.2 Fast',2.5855],['2.3 Fast',2.5987]],unit:'%',data:'full23.json',
     guide:'Check a transcript.',
     help:'Try Use sample, then Transcribe. The recording says “The train leaves at seven in the morning. Please meet me at the station.” The demo processes a complete clip. For longer recordings, use a local build.',
-    links:{'Choose your device':'README.md#quick-start','Read the test protocol':'docs/benchmark.md','Inspect the model':'models/README.md','Build a native app':'docs/portable.md'}
+    links:{'Choose your device':'README.md#quick-start','Compare 2.3 and 2.2':'docs/fast23.md','Inspect the model':'models/README.md','Build a native app':'docs/portable.md'}
   }
 };
 function render(){
@@ -47,10 +48,23 @@ function render(){
   document.documentElement.style.setProperty('--accent',p.color);
   document.title=p.name+' · Namak Lab';
   $('title').innerHTML=p.title;
-  $('version').textContent=p.name+' / v'+p.version;
+  $('version').textContent=p.name+' / v'+p.version+(p.edition||'');
   $('desc').textContent=p.desc;
   $('source').href=repo;
-  $('download').href=repo+'/releases/latest';
+  $('download').href=repo+'/releases/'+(mode!=='code'?'tag/v'+p.version:'latest');
+  const downloads=$('downloads');
+  downloads.replaceChildren();
+  downloads.hidden=mode==='code';
+  if(!downloads.hidden){
+    const packages=[['Windows x64','Windows-x64.zip'],['Mac Universal','macOS-Universal.zip'],['Android APK','Android.apk']];
+    if(mode==='listen')packages.push(['Linux x64','Linux-x64.tar.gz']);
+    for(const [label,file] of packages){
+      const a=document.createElement('a');
+      a.href=repo+'/releases/download/v'+p.version+'/'+p.name+'-'+p.version+'-'+file;
+      a.textContent=label+' ↓';
+      downloads.append(a);
+    }
+  }
   $('measure').textContent=p.metric;
   $('scope').innerHTML=p.scope+' <a href="'+repo+'/blob/main/docs/'+p.data+'">Raw data ↗</a>';
   const peak=Math.max(...p.bars.map(b=>b[1]));
@@ -142,39 +156,88 @@ async function call(name,data){
   finally{clearTimeout(timeout)}
 }
 const styles='natural calm happy serious excited sad angry afraid disgusted'.split(' ');
-const sample=s=>'samples/'+(s==='natural'?'hello':s)+'.wav';
+const sample=s=>'samples/'+voiceData.version+'/'+(s==='natural'?'hello':s)+'.wav';
+const scriptMenu=$('script'),promptField=$('prompt');
 for(const style of styles)$('style').add(new Option(style[0].toUpperCase()+style.slice(1),style));
-$('prompt').oninput=()=>$('length').textContent=$('prompt').value.length+' / 240';
-$('prompt').oninput();
-function play(src,label){
-  const player=$('player');
+for(const [i,line] of voiceData.prompts.entries()){
+  const excerpt=line.length>50?line.slice(0,49)+'…':line;
+  scriptMenu.add(new Option(String(i+1).padStart(2,'0')+' · '+excerpt,String(i)));
+}
+const player=$('player');
+function clearVoice(){
+  player.pause();
   if(player.src.startsWith('blob:'))URL.revokeObjectURL(player.src);
+  player.removeAttribute('src');
+  player.load();
+  $('save').disabled=true;
+  $('save').onclick=null;
+  $('trySSR').hidden=true;
+  $('trySSR').onclick=null;
+  $('length').textContent=promptField.value.length+' / 240';
+  $('voiceStatus').textContent='Press Generate WAV to hear your text in the selected style.';
+}
+let draft='';
+scriptMenu.onchange=()=>{
+  const choice=scriptMenu.value;
+  promptField.value=choice==='custom'?draft:choice==='train'?voiceData.announcement:voiceData.prompts[Number(choice)];
+  clearVoice();
+  if(choice==='custom')promptField.focus();
+};
+promptField.oninput=()=>{
+  scriptMenu.value='custom';
+  draft=promptField.value;
+  clearVoice();
+};
+$('style').onchange=clearVoice;
+promptField.value=voiceData.announcement;
+$('length').textContent=promptField.value.length+' / 240';
+function play(src,label){
+  $('compare').pause();
   player.src=src;
   $('save').disabled=false;
   $('save').onclick=()=>{
-    const a=document.createElement('a');a.href=src;a.download='namak-'+label+'.wav';a.click();
+    const a=document.createElement('a');
+    a.href=src;a.download='NamakTTS-'+voiceData.version+'-'+label+'.wav';a.click();
   };
   player.play().catch(()=>{});
 }
 $('demo').onclick=()=>{
   const s=$('style').value;
-  play(sample(s),s);
-  $('voiceStatus').textContent='Prepared sample · '+s+' · train announcement';
+  clearVoice();
+  play(sample(s),'example-'+s);
+  $('voiceStatus').textContent='Prepared train announcement · '+s+' · 0.8 voice';
 };
 $('speak').onclick=async()=>{
-  const s=$('style').value,text=$('prompt').value.trim();
+  const s=$('style').value,text=promptField.value.trim();
+  clearVoice();
   if(!text)return $('voiceStatus').textContent='Enter a sentence first.';
-  for(const id of ['speak','demo','save'])$(id).disabled=true;
-  $('player').pause();
+  const controls=['speak','demo','prompt','script','style'];
+  for(const id of controls)$(id).disabled=true;
   const start=performance.now();
   $('voiceStatus').textContent='Generating speech…';
   try{
-    const [encoded,ms]=await call('voice',[text,s]);
+    const [encoded,ms,engine]=await call('voice08',[text,s]);
+    if(engine!=='NamakTTS '+voiceData.version)throw Error('The speech service version changed. Reload Namak Lab to try again.');
     const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-    play(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),s);
-    $('voiceStatus').textContent=s+' · '+Math.round(ms)+' ms on server · '+((performance.now()-start)/1000).toFixed(2)+' s total · '+((bytes.length-44)/48000).toFixed(2)+' s audio';
+    const wav=new DataView(bytes.buffer);
+    if(bytes.length<=44||wav.getUint32(0)!==0x52494646||wav.getUint32(8)!==0x57415645||
+      wav.getUint16(20,true)!==1||wav.getUint16(22,true)!==1||wav.getUint32(24,true)!==24000||
+      wav.getUint16(34,true)!==16||wav.getUint32(36)!==0x64617461||wav.getUint32(40,true)!==bytes.length-44)
+      throw Error('The server returned an incomplete WAV. Please try again.');
+    const blob=new Blob([bytes],{type:'audio/wav'});
+    play(URL.createObjectURL(blob),s);
+    $('trySSR').hidden=true;
+    if((bytes.length-44)/48000<=30){
+      $('trySSR').hidden=false;
+      $('trySSR').onclick=()=>{
+        if($('train').disabled)return;
+        choose(blob,'NamakTTS '+voiceData.version+' · '+s);
+        location.hash='listen';
+      };
+    }
+    $('voiceStatus').textContent=engine+' · '+s+' · '+Math.round(ms)+' ms on server · '+((performance.now()-start)/1000).toFixed(2)+' s total · '+((bytes.length-44)/48000).toFixed(2)+' s audio';
   }catch(e){$('voiceStatus').textContent=e.message}
-  finally{$('speak').disabled=$('demo').disabled=false;$('save').disabled=!$('player').src}
+  finally{for(const id of controls)$(id).disabled=false}
 };
 let pair;
 function shuffle(){
@@ -205,10 +268,12 @@ $('file').onchange=e=>{
   e.target.value='';
 };
 $('train').onclick=async()=>{
+  lockAudio(true);
   try{
     const f=await fetch('samples/train.wav');if(!f.ok)throw Error();
     choose(await f.blob(),'Train announcement · 4.6 s');
   }catch{$('asrStatus').textContent='Sample unavailable. Choose a local file.'}
+  finally{lockAudio(false);$('transcribe').disabled=!clip}
 };
 function lockAudio(b){for(const id of ['file','train','transcribe','record'])$(id).disabled=b}
 $('record').onclick=async()=>{
@@ -255,10 +320,12 @@ $('transcribe').onclick=async()=>{
   try{
     const payload=await convert(clip),start=performance.now();
     $('asrStatus').textContent='Transcribing…';
-    const [text,ms]=await call('listen',[payload]);
+    const [text,ms,engine]=await call('listen23',[payload]);
+    if(engine!=='NamakSSR '+projects.listen.version+projects.listen.edition)
+      throw Error('The recognition service version changed. Reload Namak Lab to try again.');
     $('transcript').textContent=text||'No words detected.';
     $('copy').disabled=!text;
-    $('asrStatus').textContent=Math.round(ms)+' ms on server · '+((performance.now()-start)/1000).toFixed(2)+' s including network';
+    $('asrStatus').textContent=engine+' · '+Math.round(ms)+' ms on server · '+((performance.now()-start)/1000).toFixed(2)+' s including network';
   }catch(e){$('asrStatus').textContent=e.message}
   finally{lockAudio(false)}
 };

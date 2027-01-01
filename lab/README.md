@@ -4,9 +4,19 @@
 
 The page runs the Namak parser and WebAssembly emitter inside a dedicated browser worker with Pyodide 0.27.7. Each run gets a fresh worker using strict checks and no host capability grants. Console examples can use integers, strings and JSON. The editor allows 8,000 characters, the console limits output and computation stops after four seconds once the compiler is ready. Use the local toolchain for filesystem, UI and service projects.
 
+## Try NamakTTS 0.8.1
+
+Open [the voice demo](https://novatsingh.github.io/Namak/#voice). Choose one of 21 test scripts or enter up to 240 characters. Pick a style and press **Generate WAV**. The player shows the version reported by the service, processing time, total wait and audio duration. Save the result before changing the script or style. **Hear sample** and the blind comparison use the prepared train announcement.
+
+The published throughput numbers describe the warm Linux benchmark. Each interactive request includes startup time. Download the [offline apps](https://github.com/novatsingh/NamakTTS/releases/tag/v0.8.1) to run without the hosted server.
+
+## Try NamakSSR 2.3 Fast
+
+[Transcribe English speech](https://novatsingh.github.io/Namak/#listen) from the sample, a recording or a file. You can also send a generated WAV up to 30 seconds to the preview with **Try in NamakSSR**. Press **Transcribe** to submit the audio. The result includes the verified recognizer version. See the [2.3 comparison](https://github.com/novatsingh/NamakSSR/blob/v2.3.0/docs/fast23.md) for the speed and accuracy trade-offs on Linux.
+
 ## Build a local copy
 
-Start in the Namak repository with Python 3.12, curl and sibling checkouts named `namaktts` and `namakssr`. If needed, set `NAMAKTTS_DIR` and `NAMAKSSR_DIR` to their absolute paths.
+Start in the Namak repository with Python 3.12, curl and sibling checkouts named `namaktts` (0.8.1) and `namakssr` (2.3.0). If needed, set `NAMAKTTS_DIR` and `NAMAKSSR_DIR` to their absolute paths.
 
 ```sh
 python3 lab/build.py
@@ -17,7 +27,7 @@ Open [the local server](http://127.0.0.1:8000/). The build verifies the Pyodide 
 
 ## Check changes
 
-With Google Chrome available as `google-chrome`, install `playwright==1.55.0` in a virtual environment and run `python3 lab/check.py`. This starts a temporary static server, exercises the four programs, compares styles, uses a simulated microphone, checks small-screen layout and loads Folio. Add `--live` to send the public sample and a short text to the hosted service. A physical phone still needs separate testing.
+With `google-chrome` or `chromium` available, install `playwright==1.55.0` in a virtual environment and run `python3 lab/check.py`. This starts a temporary static server, exercises the four programs, compares styles, uses a simulated microphone, checks small-screen layout and loads Folio. Add `--live` to send the public sample, one test script and a short phrase in two styles to the hosted service. A physical phone still needs separate testing.
 
 ## Speech service and privacy
 

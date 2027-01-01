@@ -39,9 +39,29 @@ samples=out/'samples'
 samples.mkdir(exist_ok=True)
 for kind in ('namaktts','namakssr'):
     project=Path(os.environ.get(kind.upper()+'_DIR',root.parent/kind))
-    for f in (project/'examples').glob('*.wav'):shutil.copy(f,samples/f.name)
+    if kind=='namaktts':
+        version=(project/'VERSION').read_text().strip()
+        if version!='0.8.1':raise ValueError('Use the NamakTTS 0.8.1 checkout')
+        prompts=[p.strip() for p in (project/'tests/21.txt').read_text().splitlines() if p.strip()]
+        if len(prompts)!=21 or max(map(len,prompts))>240:raise ValueError('Invalid voice test scripts')
+        voice={'version':version,'prompts':prompts,'announcement':(project/'examples/hello.txt').read_text().strip()}
+        script=out/'app.js'
+        script.write_text(script.read_text().replace('__VOICE_DATA__',json.dumps(voice)))
+        dest=samples/version
+        dest.mkdir(exist_ok=True)
+        sums={p:h for h,p in (line.split() for line in (project/'SHA256SUMS').read_text().splitlines())}
+        for style in 'hello calm happy serious excited sad angry afraid disgusted'.split():
+            name=f'examples/{style}.wav'
+            data=(project/name).read_bytes()
+            if hashlib.sha256(data).hexdigest()!=sums[name]:raise ValueError('Bad sample '+name)
+            (dest/(style+'.wav')).write_bytes(data)
+    else:
+        if (project/'VERSION').read_text().strip()!='2.3.0':raise ValueError('Use the NamakSSR 2.3.0 checkout')
+        train=(project/'examples/train.wav').read_bytes()
+        if hashlib.sha256(train).hexdigest()+'  examples/train.wav' not in (project/'SHA256SUMS').read_text().splitlines():
+            raise ValueError('Bad transcription sample')
+        (samples/'train.wav').write_bytes(train)
     for name in ['LICENSE','NOTICE']:shutil.copy(project/name,out/(kind+'-'+name+'.txt'))
-if len(list(samples.glob('*.wav')))!=10:raise ValueError('Missing speech examples')
 for name in ['hello','lines']:
     shutil.copy(root/f'examples/{name}.namak',out/(name+'.namak'))
 if (out/'folio'/'app.wasm').exists():shutil.rmtree(out/'folio')

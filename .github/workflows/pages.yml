@@ -20,13 +20,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with:
           repository: novatsingh/NamakTTS
-          ref: 888c917ee92a4b2a770c15b570b7a8eda6719f26
+          ref: 314ef4c2452b84e66350b86807ae39f809288db3
           path: inputs/tts
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with:
           repository: novatsingh/NamakSSR
-          ref: 8a145471b1b8fc380b6ed03d0f0d8c7da3f582be
+          ref: 19db63932bfc4bb0550a88df2cdc7eea0f798cb1
           path: inputs/ssr
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # actions/setup-python@v6
@@ -39,8 +39,8 @@ jobs:
           fetch() { curl -fsSL --retry 3 "https://github.com/novatsingh/$1/releases/download/$2/$3" -o "dist/lab/$4.png"; }
           fetch Namak v0.25.0 Folio-Android.png android
           fetch Namak v0.25.0 Folio-iOS.png ios
-          fetch NamakTTS v0.7.1 preview.png tts
-          fetch NamakSSR v2.2.1 preview.png ssr
+          fetch NamakTTS v0.8.1 preview.png tts
+          fetch NamakSSR v2.3.0 preview.png ssr
           file dist/lab/*.png
       - name: Exercise all four programs and check mobile layout
         run: |
