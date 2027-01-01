@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0
+
+Added hosted UTF-8 string operations, mutable JSON lists and objects, file handling and portable application archives.
+
 ## 0.19.0
 
 - Introduced the Namak CLI, `.namak` sources, import locks, runtime options and editor language ID.

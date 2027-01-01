@@ -1,0 +1,25 @@
+fn contacts(raw: str) -> jsonval {
+    let names = split(raw, ",");
+    let out = list_new();
+    for i in 0..size(names) {
+        let name = trim(as_str(item(names, i)));
+        if chars(name) > 0 {
+            let person = dict_new();
+            put(person, "name", json_text(name));
+            put(person, "id", json_u64(size(out) + 1));
+            push(out, person);
+        }
+    }
+    return out;
+}
+
+fn main() {
+    let people = contacts(" Asha, Ravi, दीया ");
+    let data = json_stringify(people);
+    if argc() > 0 {
+        write_text(arg(0), data + "\n");
+        print("Saved " + decimal(size(json_parse(read_text(arg(0))))) + " contacts");
+    } else {
+        print(data);
+    }
+}

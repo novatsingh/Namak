@@ -6,7 +6,7 @@ os.chdir(root)
 cli=[sys.executable,"namak.py"]
 def read(*cmd):
     return sp.check_output(cmd,text=True).splitlines()
-assert read(*cli,"--version")==["Namak 0.19.0"]
+assert read(*cli,"--version")==["Namak "+Path("VERSION").read_text().strip()]
 assert read(*cli,"run","examples/hello.namak")==["Hello from Namak!","6765"]
 assert read(*cli,"run","examples/meter.namak","examples/meter.csv")==["2","1","5015","4215"]
 with tempfile.TemporaryDirectory() as folder:

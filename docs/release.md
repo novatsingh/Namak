@@ -1,5 +1,9 @@
-Run the included examples with Python 3.11 or newer. The Python 3.12 interpreter example passed on Windows, macOS and Ubuntu.
+## Hosted applications
 
-Download **Namak-0.19.0.zip** and extract it. Run `python namak.py run examples/hello.namak` in the project folder. Use `python3` on macOS or Linux. The optional VSIX adds syntax highlighting and compiler commands to VS Code. Native builds require a C toolchain.
+Process Unicode text, create lists and dictionaries, round-trip JSON and package applications with Python 3.11+. Try the contacts example from the extracted folder.
 
-[Quick start](https://github.com/novatsingh/namak#quick-start) · [Browser demo](https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb) · [Test results](https://github.com/novatsingh/namak/actions/runs/53109199512)
+```sh
+python3 namak.py run examples/contacts.namak
+```
+
+[Application guide](https://github.com/novatsingh/Namak/blob/v0.20.0/docs/applications.md)

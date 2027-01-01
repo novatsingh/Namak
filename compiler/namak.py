@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """NAMAK prototype. Standard-library front end, interpreter and C11 emitter."""
-import streams, profiles
+import streams, profiles, apps
 import math
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.19.0"
+NAME, VERSION = "Namak", "0.20.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -26,6 +26,7 @@ class Program(dict):
     def __init__(self):
         super().__init__()
         self.records={}
+        self.hosted=False
 RESERVED = set("struct str f64 fn let var return if else for while in print true false main count u64 bool bytes".split()) | set(BUILTINS)
 # Preserve previously valid field, variable and helper names.
 EXTENSIONS=set("span pair mark first second textview bits64 real64 sqrt64 load16le load24le".split())
@@ -93,6 +94,15 @@ class Parser:
     def need(x,t):
         if x.t!=t: x.fail(f"expected {t}, got {x.t}")
         return x
+    def application(self,name,pos):
+        self.funcs.hosted=True
+        types,result=apps.SIG[name]
+        args=[]
+        for i,tp in enumerate(types):
+            if i:self.take(',')
+            args.append(self.need(self.expr(),tp))
+        self.take(')')
+        return Node('app',(name,*args),result,*pos)
     def expr(self,prec=1):
         pos=self.tok[1:]
         v=self.take()
@@ -118,7 +128,10 @@ class Parser:
             if n>MASK: self.error('integer outside u64 range')
             x=node('lit',(n,),U)
         elif self.eat('('):
-            if v=='len':
+            if v in apps.SIG and v not in self.funcs and v not in self.funcs.records:
+                x=self.application(v,pos)
+                if x.t is None:self.error(v+' is a statement')
+            elif v=='len':
                 target=self.expr()
                 if target.t not in (A,D,S,FA,BB):self.error('len requires bytes, array or str')
                 self.take(')')
@@ -170,6 +183,9 @@ class Parser:
             self.take()
             r=self.expr(OPS[op]+1)
             t=B if op in ('&&','||') else U
+            if op=='+' and x.t==S:
+                t=S
+                self.funcs.hosted=True
             if op in ('==','!=') and x.t in (B,S): t=x.t
             if op in ('+','-','*','/','==','!=','<','>','<=','>=') and x.t==F:t=F
             self.need(x,t)
@@ -327,6 +343,10 @@ class Parser:
                     check(self.funcs[handler][2])
                 args=(handler,port,limit,op!='serve',op=='async_http')
                 op='serve'
+            elif op in apps.SIG and op not in self.env and op not in self.funcs and self.tok[0]=='(':
+                self.take('(')
+                args=(self.application(op,pos),)
+                op='invoke'
             elif op in self.env:
                 lhs=self.env[op]
                 if self.eat('['):
@@ -379,7 +399,8 @@ class Parser:
                 while True:
                     p=self.name()
                     self.take(':')
-                    if self.tok[0] not in (B,D,U,A,FA,BB,F,S,*self.funcs.records):self.error('invalid parameter type')
+                    if self.tok[0] not in (B,D,U,A,FA,BB,F,S,apps.J,*self.funcs.records):self.error('invalid parameter type')
+                    if self.tok[0]==apps.J:self.funcs.hosted=True
                     args.append(self.bind(p,self.take()))
                     if not self.eat(','):break
             self.take(')')
@@ -388,7 +409,7 @@ class Parser:
                 ret=None
             else:
                 self.take('->')
-                if self.tok[0] not in (B,U,S,F,*self.funcs.records):self.error('expected scalar, string or struct result')
+                if self.tok[0] not in (B,U,S,F,apps.J,*self.funcs.records):self.error('expected scalar, string or struct result')
                 ret=self.take()
             if ret:self.funcs[name]=(args,ret,[])
             body=self.block(ret)
@@ -412,6 +433,10 @@ class Interpreter:
     def eval(self,x,env):
         op,a=x.op,x.a
         ev=lambda n:self.eval(n,env)
+        if op=='app':
+            values=[ev(j) for j in a[1:]]
+            try:return apps.call(self,a[0],values)
+            except (TypeError,ValueError,OverflowError,OSError,RecursionError) as e:x.fail(f'{a[0]}: {e}')
         if op=='lit':return a[0]
         if op=='id':return env[x]
         if op=='!':return not ev(a[0])
@@ -512,6 +537,7 @@ class Interpreter:
             result=l+r if op=='+' else l-r if op=='-' else l*r if op=='*' else l/r
             if not math.isfinite(result):x.fail('nonfinite result')
             return result
+        if op=='+' and x.t==S:return l+r
         if op=='+':return (l+r)&MASK
         if op=='-':return (l-r)&MASK
         if op=='*':return (l*r)&MASK
@@ -531,6 +557,7 @@ class Interpreter:
         ev=lambda n:self.eval(n,env)
         for s in body:
             op,a=s.op,s.a
+            if op=='invoke':ev(a[0])
             if op in ('let','var','set'):env[a[0]]=ev(a[1])
             if op=='store':
                 arr,i,v=map(ev,a)
@@ -590,7 +617,7 @@ class Interpreter:
             if op=='return':return ev(a[0])
     def run(self):self.execute(self.funcs['main'][2],{})
 
-RUNTIME=''.join(Path(__file__).with_name(f).read_text(encoding='utf8') for f in ['runtime.h','fast.h','advanced.h','kernels.h','streams.h','release17.h','release18.h'])
+RUNTIME='' if hasattr(__loader__,'archive') else ''.join(Path(__file__).with_name(f).read_text(encoding='utf8') for f in ['runtime.h','fast.h','advanced.h','kernels.h','streams.h','release17.h','release18.h'])
 def ct(t):return {U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
 def sym(x):return 'local'+str(x.a[0])
 
@@ -1208,7 +1235,7 @@ def main():
     if sys.argv[1:2]==["tensor"]:
         from tensor.gen import main as tensors
         return tensors(sys.argv[2:])
-    p=argparse.ArgumentParser(prog=NAME.lower(),description=f"{NAME} {VERSION} • byte analytics and integer programs")
+    p=argparse.ArgumentParser(prog=NAME.lower(),description=f"{NAME} {VERSION} • native programs and hosted applications")
     p.add_argument('--version',action='version',version=f'{NAME} {VERSION}')
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('tensor',help='emit native tensor kernels for x86 or SM89')
@@ -1250,6 +1277,7 @@ def main():
             q.add_argument('--batch',action='store_true',help='process one file per argument in order, reusing workers')
         if cmd=='build':
             q.add_argument('-o',type=Path)
+            q.add_argument('--app',action='store_true',help='package a Python 3.11+ application as a .pyz file')
             q.add_argument('--train-arg',action='append',help='single argument for a trusted PGO training run')
             q.add_argument('--show-plan',action='store_true')
             q.add_argument('--cc',default=os.getenv('CC','auto'))
@@ -1267,7 +1295,15 @@ def main():
         if ns.cmd=='add':
             add_package(ns.file,ns.project)
             return 0
-        funcs=Parser(sources(ns.file,ns.cmd)).parse()
+        source=sources(ns.file,ns.cmd)
+        funcs=Parser(source).parse()
+        if getattr(ns,'app',False):
+            if not ns.o:raise Error("specify an output with -o")
+            if ns.o.resolve()==ns.file.resolve():raise Error('output must differ from input')
+            apps.bundle(source,ns.o)
+            return 0
+        if funcs.hosted and ns.cmd not in ('lock','check','run'):
+            raise Error('application functions require run or build --app -o app.pyz')
         if ns.cmd=='lock':return 0
         if ns.cmd in ('llvm','opencl','library'):
             sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -1289,6 +1325,7 @@ def main():
         elif ns.cmd=='emit':sys.stdout.write(code)
         elif ns.cmd=='explain':print('\n'.join(emitter.notes) or 'No specialized rewrite')
         elif ns.cmd=='build':
+            if not ns.o:raise Error("specify an output with -o")
             if ns.o.resolve()==ns.file.resolve() or ns.o.resolve() in (Path(__file__).resolve(),Path(__file__).resolve().parents[1]/"namak.py"):
                 raise Error('output must differ from input and compiler')
             bundled=Path(__file__).resolve().parent/'zig'/'zig.exe'

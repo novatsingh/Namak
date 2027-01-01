@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Check application runtime
+        run: python tests/test20.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter

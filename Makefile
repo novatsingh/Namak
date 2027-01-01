@@ -1,6 +1,7 @@
 .PHONY: test full-test
 test:
 	python3 tests/smoke.py
+	python3 tests/test20.py
 full-test: test
 	python3 tests/tests.py
 	python3 tests/test17.py
