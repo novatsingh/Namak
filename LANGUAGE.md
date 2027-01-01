@@ -1,5 +1,7 @@
 # Namak language reference
 
+See [native CLI, numeric types and concurrency](docs/native-tools.md) for the 0.32 through 0.34 native extensions.
+
 ## Types by example
 
 ```

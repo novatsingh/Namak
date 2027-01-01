@@ -1,0 +1,11 @@
+fn work(data:bytes, key:bytes, offset:u64, i:u64, jobs:u64) -> u64 {
+    let tick=atomic_add(0,1);
+    return data[i]+offset;
+}
+fn main() {
+    let d=textview("Namak");
+    let k=textview("");
+    let init=atomic_swap(0,0);
+    print(parallel_sum(d,k,0,len(d),4,work));
+    print(atomic_load(0));
+}

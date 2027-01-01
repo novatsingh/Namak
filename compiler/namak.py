@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """NAMAK prototype. Standard-library front end, interpreter and C11 emitter."""
-import streams, profiles, apps, native32, num33
+import streams, profiles, apps, native32, num33, parallel34
 import math
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.33.0"
+NAME, VERSION = "Namak", "0.34.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -28,12 +28,15 @@ ARITH=set(CHECKED.values())|set(WRAPPING)
 BUILTINS.update({name:((U,U),U) for name in ARITH})
 
 BUILTINS.update(native32.SIG)
+BUILTINS.update(parallel34.SIG)
 
 class Program(dict):
     def __init__(self):
         super().__init__()
         self.records={}
         self.native=set()
+        self.workers=set()
+        self.parallel=False
         self.packed=set()
         self.numeric=False
         self.hosted=False
@@ -154,6 +157,19 @@ class Parser:
             if v in apps.SIG and v not in self.funcs and v not in self.funcs.records:
                 x=self.application(v,pos)
                 if x.t is None:self.error(v+' is a statement')
+            elif v=='parallel_sum' and v not in self.funcs and v not in self.funcs.records:
+                xs=[]
+                for tp in (D,D,U,U,U):
+                    xs.append(self.need(self.expr(),tp))
+                    self.take(',')
+                kernel=self.name()
+                self.take(')')
+                params,result,body=self.funcs.get(kernel,([],None,None))
+                if not body or result!=U or [p.t for p in params]!=[D,D,U,U,U]:
+                    self.error('define worker(bytes,bytes,u64,u64,u64) -> u64 before use')
+                parallel34.validate(self.funcs,kernel,self.funcs.workers)
+                self.funcs.parallel=True
+                x=node('parallel_sum',(kernel,self.checked,*xs),U)
             elif v in num33.NUM:
                 self.funcs.numeric=True
                 value=self.expr()
@@ -205,6 +221,7 @@ class Parser:
                     if j: self.take(',')
                     xs.append(self.need(self.expr(),tp))
                 self.take(')')
+                if v in parallel34.SIG:self.funcs.parallel=True
                 if v in native32.SIG:
                     self.funcs.native.add(v)
                 if v in ARITH and v not in self.funcs and v not in self.funcs.records:
@@ -371,7 +388,8 @@ class Parser:
                 self.take('(')
                 val=self.expr()
                 if op=='write' and val.t not in (S,U):self.error('write expects str or u64')
-                if op=='write_bytes' and val.t!=BB:self.need(val,A)
+                if op=='write_bytes' and val.t==D:self.funcs.native.add('write_bytes')
+                elif op=='write_bytes' and val.t!=BB:self.need(val,A)
                 if op=='rewind':self.need(val,U)
                 args=(val,)
                 if op=='print_real':
@@ -517,10 +535,20 @@ class Interpreter:
     def __init__(self,funcs,argv):
         self.funcs,self.argv,self.files=funcs,argv,{}
         self.handles,self.serial={},0
+        self.atomics=[0]*64
         self.pairs=[];self.epoch=0
     def eval(self,x,env):
         op,a=x.op,x.a
         ev=lambda n:self.eval(n,env)
+        if op=='parallel_sum':
+            data,key,ctx,jobs,workers=map(ev,a[2:])
+            if not 1<=workers<=64:x.fail('worker count must be 1..64')
+            params,_,body=self.funcs[a[0]]
+            total=0
+            for i in range(jobs):
+                total+=self.execute(body,dict(zip(params,(data,key,ctx,i,jobs))))
+                if a[1] and total>MASK:x.fail('checked_add: u64 overflow')
+            return total&MASK
         if op=='num33':return num33.calc(x,a[0],a[1],*[ev(v) for v in a[2:]])
         if op=='app':
             values=[ev(j) for j in a[1:]]
@@ -545,6 +573,9 @@ class Interpreter:
         if op=='call':
             name=a[0]
             vs=[ev(j) for j in a[1:]]
+            if name in parallel34.SIG:
+                try:return parallel34.call(self,name,vs)
+                except ValueError as e:x.fail(str(e))
             if name in native32.SIG:
                 try:return native32.call(self,name,vs)
                 except (OSError,ValueError,OverflowError) as e:x.fail(f'{name}: {e}')
@@ -729,6 +760,8 @@ class Emitter:
         self.funcs,self.opt=funcs,opt
         self.unit_counts=set()
         self.lines=[RUNTIME]
+        self.worker_names=funcs.workers
+        self.parallel=funcs.parallel
         self.packed=funcs.packed
         self.native=funcs.native
         if self.native:
@@ -808,6 +841,9 @@ class Emitter:
         return bytes(int(i in vals) for i in range(256))
     def expr(self,x):
         op,a=x.op,x.a
+        if op=='parallel_sum':
+            values=[self.expr(v) for v in a[2:]]
+            return self.local(U,'n34_sum('+','.join(values)+',fn_'+a[0]+','+str(a[1]).lower()+')')
         if op=='num33':return num33.emit(self,x,ct)
         if op=='id':return sym(x)
         if self.opt and op=='+' and (v:=planner.packed(self,x,sym)):return v
@@ -1109,9 +1145,10 @@ class Emitter:
                     self.write('fputs('+json.dumps(json.dumps(key)+':')+',stdout);')
                     field=ref+'.member_'+key
                     if t==S:self.write(f'json_str({field});')
-                    if t==U:self.write('printf("%" PRIu64,'+field+');')
+                    if t in (U,'u8','u16','u32'):self.write('printf("%" PRIu64,(U)'+field+');')
+                    if t in ('i8','i16','i32','i64'):self.write('printf("%" PRId64,(int64_t)'+field+');')
                     if t==B:self.write(f'fputs({field}?"true":"false",stdout);')
-                    if t==F:self.write(f'printf("%.17g",{field});')
+                    if t in (F,"f32"):self.write(f'printf("%.17g",{field});')
                 self.write('puts("}");')
             elif op=='range_report':
                 self.storage=True
@@ -1143,7 +1180,7 @@ class Emitter:
                 if a[0].t==S:self.write(f'fwrite({v}.p,1,{v}.n,stdout);')
                 else:self.write('printf("%" PRIu64,'+v+');')
             elif op in ('write_bytes','rewind','print_real'):
-                fn={'write_bytes':'bb_write' if a[0].t==BB else 'namak_bytes','rewind':'namak_rewind','print_real':'namak_format'}[op]
+                fn={'write_bytes':'n34_write' if a[0].t==D else 'bb_write' if a[0].t==BB else 'namak_bytes','rewind':'namak_rewind','print_real':'namak_format'}[op]
                 self.write(fn+'('+','.join(self.expr(z) for z in a)+');')
             elif op=='print':
                 v=self.expr(a[0])
@@ -1215,7 +1252,8 @@ class Emitter:
                 self.bounded.pop(item,None)
                 self.end()
     def render(self,batch=False):
-        if batch and self.native:raise Error('native CLI functions cannot use --batch')
+        if self.parallel:self.lines[0]+=Path(__file__).with_name('parallel34.h').read_text()
+        if batch and (self.native or self.parallel):raise Error('native CLI functions cannot use --batch')
         if batch and not passes.accepts_file_batch(self.funcs):raise Error("--batch needs a single-file program using only read(0) or read_view(0,...)")
         if self.opt:
             self.funcs=passes.whole(self)
@@ -1237,6 +1275,8 @@ class Emitter:
                 self.write('#pragma pack(pop)')
                 self.write(f'_Static_assert(sizeof({ct(name)})=={num33.size(fields)}, "packed size");')
         for name,(args,ret,body) in self.funcs.items():
+            optimize=self.opt
+            if name in self.worker_names:self.opt=False
             self.project=flow.projection(args,ret,body) if self.opt else None
             if name=='main':
                 if batch:self.begin('static void namak_batch_item(void)')
@@ -1264,6 +1304,7 @@ class Emitter:
                 self.begin(f'static U fn_{name}({params})')
                 self.write(f'return projected_{name}({sym(args[0])},{sym(args[1])},NULL);')
                 self.end()
+            self.opt=optimize
         # For a single top-level byte fold there is no second job to reuse a pool.
         top=self.funcs['main'][2]
         once=(len(self.funcs)==1 and len(self.ir)==1 and self.ir[0]['op'] in ('threshold_batch','byte_count','fused_sum')
@@ -1282,7 +1323,7 @@ class Emitter:
             if self.storage or self.needs_network:raise Error('batch does not support service or storage operations')
             self.write(passes.BATCH_DRIVER)
             once=False
-        prefix='#if !defined(_WIN32) && !defined(NAMAK_FRESH)\n#define NAMAK_FRESH\n#endif\n' if once else ''
+        prefix='#if !defined(_WIN32) && !defined(NAMAK_FRESH)\n#define NAMAK_FRESH\n#endif\n' if once and not self.parallel else ''
         if len(jobs)==1 and jobs[0] in ('window_ssa','fused_window_ssa','change_count','parallel_transitions','prefix_search'):
             prefix+='#define NAMAK_SHORT_LINEAR 1\n'
         if len(jobs)==1 and jobs[0] in ('rolling_sum','group_by_byte','private_histogram'):
@@ -1472,7 +1513,7 @@ def main():
             policy.review(funcs,set(ns.allow))
         if (funcs.numeric or funcs.packed) and (any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
             raise Error('fixed-width numbers require the native backend or interpreter')
-        if funcs.native and (funcs.hosted or any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
+        if (funcs.native or funcs.parallel) and (funcs.hosted or any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
             raise Error('native CLI operations require a standalone native program')
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
         if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):

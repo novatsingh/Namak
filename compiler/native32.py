@@ -3,7 +3,7 @@ import os
 import sys
 
 U,D,M,S = 'u64','bytes','bytebuf','str'
-SIG = dict(cli_count=((),U), cli_arg=((U,),D), abort_with=((U,S),U),
+SIG = dict(path_kind=((D,),U), exit_with=((U,),U), bytes_equal=((D,D),'bool'), cli_count=((),U), cli_arg=((U,),D), abort_with=((U,S),U),
            file_open=((D,),U), file_create=((D,),U), file_size=((U,),U),
            file_read=((U,M,U,U),U), file_write=((U,D),U), file_close=((U,),U),
            walk_open=((D,),U), walk_next=((U,M),U), walk_close=((U,),U),
@@ -28,6 +28,16 @@ def call(vm, name, args):
     if name == 'cli_count':
         return len(vm.argv)
     i = args[0]
+    if name == 'path_kind':
+        p=os.fsdecode(bytes(i))
+        if os.path.islink(p):return 3
+        if os.path.isdir(p):return 2
+        if os.path.isfile(p):return 1
+        return 3 if os.path.exists(p) else 0
+    if name == 'exit_with':
+        if i>255:raise ValueError('bad exit code')
+        raise SystemExit(i)
+    if name == 'bytes_equal':return i==args[1]
     if name == 'cli_arg':
         if i >= len(vm.argv):
             raise ValueError('missing argument')

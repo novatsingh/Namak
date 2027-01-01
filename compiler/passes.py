@@ -54,7 +54,7 @@ def whole(e):
             for item in x:walk(item)
         if hasattr(x,'op'):
             if x.op=='call' and x.a[0] in out:mark(x.a[0])
-            if x.op=='serve':mark(x.a[0])
+            if x.op in ('serve','parallel_sum'):mark(x.a[0])
             walk(x.a)
     mark('main')
     for name in list(out):

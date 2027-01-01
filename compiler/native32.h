@@ -230,3 +230,28 @@ static U fn_walk_close(U id){
     while(h->dir)h->dir=n32_pop(h->dir);
     h->id=0;return 0;
 }
+static U fn_exit_with(U status){
+    if(status>255)fail("bad exit code");
+    exit(fflush(stdout)||ferror(stdout)?1:(int)status);
+}
+static bool fn_bytes_equal(D x,D y){return equal(x,y);}
+static void n34_write(D d){
+    if(d.n&&fwrite(d.p,1,d.n,stdout)!=d.n)fail("byte write failed");
+}
+static U fn_path_kind(D path){
+    char *p=n32_path(path);
+#ifdef _WIN32
+    wchar_t *w=n32_wide(p);
+    DWORD a=GetFileAttributesW(w);
+    free(w);free(p);
+    if(a==INVALID_FILE_ATTRIBUTES)return 0;
+    if(a&FILE_ATTRIBUTE_REPARSE_POINT)return 3;
+    return (a&FILE_ATTRIBUTE_DIRECTORY)?2:1;
+#else
+    struct stat st;
+    int rc=lstat(p,&st);
+    free(p);
+    if(rc)return 0;
+    return S_ISREG(st.st_mode)?1:S_ISDIR(st.st_mode)?2:3;
+#endif
+}
