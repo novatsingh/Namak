@@ -1,6 +1,6 @@
-// NamakZip 0.3 | little-endian ZIP32 records and IEEE CRC-32
+// NamakZip 0.4 | little-endian ZIP32 records and IEEE CRC-32
 fn word(d: bytes, i: u64) -> u64 {
-    return load16le(d,i) + load16le(d,i+2)*65536;
+    return load32le(d,i);
 }
 fn put(o: bytebuf, i: u64, value: u64, width: u64) -> u64 {
     var v=value;
@@ -124,30 +124,17 @@ fn member(d:bytes, p:u64, end:u64, limit:u64) -> Member {
     }
     return Member(valid,next,a,b,c,packed,size,method,sum,attr);
 }
-// Write a bounded piece using only the native 0.31 write_bytes operation.
+// Write a bounded piece from a borrowed byte view.
 fn sendPart(o:bytebuf, pos:u64, n:u64) -> u64 {
     write_bytes(buf_view(o,pos,n));
     return n;
 }
 fn updateBuffer(d:bytebuf, start:u64, end:u64, prior:u64,t:array) -> u64 {
-    var x=prior^0xffffffff; var i=start;
-    while i+8<=end {
-        x=t[1792+((x^d[i])&255)]^t[1536+(((x/256)^d[i+1])&255)]^t[1280+(((x/65536)^d[i+2])&255)]^t[1024+((x/16777216)^d[i+3])]
-         ^t[768+d[i+4]]^t[512+d[i+5]]^t[256+d[i+6]]^t[d[i+7]];
-        i=i+8;
-    }
-    while i<end { x=(x/256)^t[(x^d[i])&255]; i=i+1; }
-    return x^0xffffffff;
+    return updateCrc(buf_view(d,start,end-start),prior,t);
 }
 fn pipeRaw(d:bytes) -> u64 {
-    var i=0;
-    while i<len(d) {
-        let n=min(131072,len(d)-i);
-        let b=bytebuf(n,0);
-        for k in 0..n { b[k]=d[i+k]; }
-        write_bytes(b); i=i+n;
-    }
-    return i;
+    write_bytes(d);
+    return len(d);
 }
 
 // RFC 1951 tables. Index 0..287 holds literal/length codes. 288..319 holds distances.
@@ -316,15 +303,12 @@ fn distanceCode(dc:array, v:u64) -> u64 {
     return dc[i];
 }
 fn hashKey(d:bytes, p:u64, mask:u64, fast:bool) -> u64 {
-    var v=load24le(d,p);
-    if fast { v=v+d[p+3]*16777216; }
+    var v=0;
+    if fast { v=load32le(d,p); } else { v=load24le(d,p); }
     return (((v*2654435761)&0xffffffff)/65536)&mask;
 }
 fn matchLen(d:bytes, a:u64, b:u64, cap:u64) -> u64 {
-    var n=0;
-    while n+8<=cap && word(d,a+n)==word(d,b+n) && word(d,a+n+4)==word(d,b+n+4) { n=n+8; }
-    while n<cap && d[a+n]==d[b+n] { n=n+1; }
-    return n;
+    return prefix_len(d,a,d,b,cap);
 }
 struct Match { length:u64, dist:u64 }
 fn searchMatch(d:bytes, p:u64, seed:u64, prev:array, depth:u64, stop:u64, best:u64) -> Match {
@@ -599,18 +583,7 @@ fn encode(d:bytes,start:u64,stop:u64,mode:u64,o:bytebuf,fin:u64) -> u64 {
     return result;
 }
 
-// A padded lookahead may inspect up to two bytes past the logical end.
-// Every consuming path validates the final bit count and the output size.
-fn peek(d:bytes, bit:u64, pow:array) -> u64 {
-    let i=bit/8;
-    var v=0;
-    if i+3<=len(d) { v=load24le(d,i); }
-    else {
-        if i<len(d) { v=d[i]; }
-        if i+1<len(d) { v=v+d[i+1]*256; }
-    }
-    return v*pow[8-(bit&7)]/256;
-}
+// Decoding can look ahead beyond the final code, but must check bit consumption.
 // Build a replicated direct lookup table. Zero means an invalid tree.
 fn decodeTree(lens:array, lo:u64, hi:u64, table:array, pow:array, allowSingle:bool) -> u64 {
     let hist=array(16,0);
@@ -644,27 +617,27 @@ fn decodeTree(lens:array, lo:u64, hi:u64, table:array, pow:array, allowSingle:bo
 }
 fn readTrees(d:bytes, pos:u64, lens:array, pow:array, order:array) -> u64 {
     var bit=pos;
-    let prefix=peek(d,bit,pow); bit=bit+14;
+    let prefix=peek_bits(d,bit,16); bit=bit+14;
     let nl=(prefix&31)+257; let nd=((prefix/32)&31)+1; let nc=((prefix/1024)&15)+4;
     let cl=array(19,0);
-    for j in 0..nc { cl[order[j]]=peek(d,bit,pow)&7; bit=bit+3; }
+    for j in 0..nc { cl[order[j]]=peek_bits(d,bit,16)&7; bit=bit+3; }
     let ct=array(128,0);
     let sz=decodeTree(cl,0,19,ct,pow,false);
     var ok=nl<=286 && nd<=32 && sz!=0;
     var i=0; var last=0;
     while i<nl+nd && ok {
-        let c=ct[peek(d,bit,pow)&(sz-1)];
+        let c=ct[peek_bits(d,bit,16)&(sz-1)];
         let s=c/16; bit=bit+(c&15);
         var rep=1;
         if s<=15 { last=s; }
         else {
             if s==16 {
                 if i==0 { ok=false; }
-                rep=3+(peek(d,bit,pow)&3); bit=bit+2;
+                rep=3+(peek_bits(d,bit,16)&3); bit=bit+2;
             } else {
                 last=0;
-                if s==17 { rep=3+(peek(d,bit,pow)&7); bit=bit+3; }
-                else { rep=11+(peek(d,bit,pow)&127); bit=bit+7; }
+                if s==17 { rep=3+(peek_bits(d,bit,16)&7); bit=bit+3; }
+                else { rep=11+(peek_bits(d,bit,16)&127); bit=bit+7; }
             }
         }
         if i+rep>nl+nd || bit>len(d)*8 { ok=false; }
@@ -695,7 +668,7 @@ fn inflateWindow(d:bytes, out:bytebuf, history:u64, target:u64, state:Window, lt
     while ok && (!last || pending) && p<target {
         var kind=1;
         if !pending {
-            let h=peek(d,bit,pow); last=(h&1)==1;
+            let h=peek_bits(d,bit,16); last=(h&1)==1;
             kind=(h/2)&3; bit=bit+3;
         }
         if kind==0 {
@@ -705,7 +678,7 @@ fn inflateWindow(d:bytes, out:bytebuf, history:u64, target:u64, state:Window, lt
                 let n=load16le(d,a);
                 if load16le(d,a+2)+n!=65535 || a+4+n>len(d) || p+n>len(out) { ok=false; }
                 else {
-                    for i in 0..n { out[p+i]=d[a+4+i]; }
+                    let copied=buf_copy(out,p,d,a+4,n);
                     p=p+n; bit=8*(a+4+n);
                 }
             }
@@ -722,7 +695,7 @@ fn inflateWindow(d:bytes, out:bytebuf, history:u64, target:u64, state:Window, lt
             }
             var done=false;
             while ok && !done && bit<len(d)*8 && p<target {
-                let item=lt[peek(d,bit,pow)&(lsize-1)];
+                let item=lt[peek_bits(d,bit,16)&(lsize-1)];
                 let s=item/16; bit=bit+(item&15);
                 if item==0 || s>285 { ok=false; }
                 else {
@@ -732,22 +705,16 @@ fn inflateWindow(d:bytes, out:bytebuf, history:u64, target:u64, state:Window, lt
                     } else {
                         if s==256 { done=true; }
                         else {
-                            let run=base[s]+(peek(d,bit,pow)&(pow[extra[s]]-1)); bit=bit+extra[s];
-                            let t=dt[peek(d,bit,pow)&(dsize-1)]; bit=bit+(t&15);
+                            let run=base[s]+(peek_bits(d,bit,16)&(pow[extra[s]]-1)); bit=bit+extra[s];
+                            let t=dt[peek_bits(d,bit,16)&(dsize-1)]; bit=bit+(t&15);
                             let ds=t/16;
                             if t==0 || ds>317 { ok=false; }
                             else {
-                                let delta=base[ds]+(peek(d,bit,pow)&(pow[extra[ds]]-1)); bit=bit+extra[ds];
+                                let delta=base[ds]+(peek_bits(d,bit,16)&(pow[extra[ds]]-1)); bit=bit+extra[ds];
                                 if delta>p || p+run>len(out) { ok=false; }
                                 else {
-                                    let stop=p+run;
-                                    if delta==1 {
-                                        let b=out[p-1];
-                                        for j in p..stop { out[j]=b; }
-                                    } else {
-                                        for j in p..stop { out[j]=out[j-delta]; }
-                                    }
-                                    p=stop;
+                                    let expanded=buf_repeat(out,p,delta,run);
+                                    p=p+expanded;
                                 }
                             }
                         }
@@ -1340,7 +1307,7 @@ fn unpackDeflate(body:bytes,size:u64,sum:u64,test:bool) -> bool {
             if ok && !test { let send=sendPart(buf,hist,k); }
             if !w.finished {
                 let keep=min(32768,hist+k);
-                for j in 0..keep { buf[j]=buf[hist+k-keep+j]; }
+                let moved=buf_move(buf,0,hist+k-keep,keep);
                 hist=keep;
             }
         }

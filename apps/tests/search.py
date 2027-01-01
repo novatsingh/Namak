@@ -93,3 +93,20 @@ with tempfile.TemporaryDirectory() as temp:
         env=dict(os.environ,NAMAK_THREADS=limit)
         assert subprocess.check_output([ns,'-c','ERROR',path],env=env)==b'3\n'
     print('Line partitions agree for 1–4 requested workers')
+    # Query offsets straddle the 512 KiB reader boundary. Lines can be much
+    # longer than that window and may contain more than one occurrence.
+    W=524288
+    for delta in (-5,-4,-3,-2,-1,0,1,2):
+        for sep in (b'',b'\n',b'\r\n'):
+            d=b'x'*(W+delta)+b'ERROR'+sep+b'z'*(3*W)+b'ERROR\nERRORERROR\nlast'
+            path.write_bytes(d)
+            expected=sum(b'ERROR' in s for s in d.split(b'\n'))
+            assert int(subprocess.check_output([ns,'--stream','-c','ERROR',path]))==expected
+    for data in (b'',b'\n',b'a'*W,b'Z'*W+b'\nZ\n',b'\n'+b'x'*(W-1)+b'Z'):
+        path.write_bytes(data)
+        hits=sum(b'Z' in s for s in data.split(b'\n'))
+        p=subprocess.run([ns,'--stream','-c','Z',path],capture_output=True)
+        assert p.returncode==(0 if hits else 1) and p.stdout==((str(hits)+'\n').encode() if hits else b'')
+    out=subprocess.check_output([ns,'-r','--stream','-c','ERROR',root])
+    assert sorted(out.splitlines())==sorted(f+b':2' for f in files)
+    print('30 streaming count checks passed')

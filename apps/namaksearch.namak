@@ -1,4 +1,4 @@
-// NamakSearch 0.3. Byte-exact literal and Thompson regex search.
+// NamakSearch 0.4. Byte-exact literal and Thompson regex search.
 fn seek(data:bytes,start:u64,ch:u64) -> u64 {
     return find_byte(data,start,ch);
 }
@@ -18,9 +18,8 @@ fn anchor(data: bytes, key: bytes) -> u64 {
 fn nextlf(data:bytes,start:u64) -> u64 {
     return find_byte(data,start,10);
 }
-// Recognized by Namak's little-endian load pass.
-fn word(data: bytes, i: u64) -> u64 {
-    return data[i] + 256 * data[i+1] + 65536 * data[i+2] + 16777216 * data[i+3];
+fn word(data:bytes,i:u64) -> u64 {
+    return load32le(data,i);
 }
 fn matches(data: bytes, key: bytes, pos: u64) -> bool {
     let m = len(key);
@@ -31,11 +30,7 @@ fn matches(data: bytes, key: bytes, pos: u64) -> bool {
             if m <= 8 {
                 same = word(data,pos+m-4) == word(key,m-4);
             } else {
-                var i = 4;
-                while same && i < m {
-                    same = data[pos+i] == key[i];
-                    i = i+1;
-                }
+                same = prefix_len(data,pos+4,key,4,m-4) == m-4;
             }
         }
     } else {
@@ -158,12 +153,18 @@ fn show(d: bytes, lo: u64, hi: u64, line: u64, names: bytes, a: u64, b: u64) -> 
     write("\n");
     return 0;
 }
+fn bounded[T](x:T,lo:T,hi:T) -> T {
+    var result=x;
+    if x<lo { result=lo; }
+    if x>hi { result=hi; }
+    return result;
+}
 fn literal(d: bytes, k: bytes, mode: u64, names: bytes, a: u64, b: u64) -> u64 {
     let pivot = anchor(d,k);
     let n = len(d);
     var hits = 0;
     if mode == 1 {
-        let lanes=min(cpu_count(),max(1,n/4194304));
+        let lanes=bounded[u64](n/4194304,1,cpu_count());
         if lanes>1 { hits=parallel_sum(d,k,pivot,lanes,lanes,countPart); }
         else { hits=total(d,k,pivot); }
     } else {
@@ -619,14 +620,52 @@ fn runFile(d:bytes,k:bytes,mode:u64,name:bytes,op:array,go:array,alt:array,tab:b
     if mode==1 { let reported=report(hits,mode,name,0,len(name)); }
     return hits;
 }
+// An unfinished line needs only its possible query prefix. Once matched,
+// ignore the rest of that line, even when it spans many more windows.
+fn streamCount(f:u64,size:u64,k:bytes) -> u64 {
+    let block=min(size,524288);
+    let buf=bytebuf(block+len(k),0);
+    var seen=false; var carry=0; var hits=0; var offset=0; var pivot=0;
+    while offset<size {
+        let want=min(block,size-offset);
+        let got=file_read(f,buf,carry,want);
+        if got!=want { let e=abort_with(2,"NamakSearch: input changed during scan"); }
+        let n=carry+got;
+        let d=buf_view(buf,0,n);
+        if offset==0 { pivot=anchor(d,k); }
+        offset=offset+got;
+        carry=0;
+        var firstPos=0;
+        if seen {
+            let end=nextlf(d,0);
+            seen=end==n;
+            firstPos=min(n,end+1);
+        }
+        if firstPos<n {
+            let split=linestart(d,n);
+            if split>firstPos { hits=hits+total(slice(d,firstPos,split),k,pivot); }
+            if split<n {
+                if locate(d,k,split,pivot)<n {
+                    hits=hits+1;
+                    seen=true;
+                } else {
+                    carry=min(len(k)-1,n-split);
+                    let moved=buf_move(buf,0,n-carry,carry);
+                }
+            }
+        }
+    }
+    return hits;
+}
 fn cli() -> u64 {
-    var i=0; var mode=0; var regex=false; var tree=false; var flags=true;
+    var i=0; var mode=0; var regex=false; var tree=false; var flags=true; var streaming=false;
     while flags && i<cli_count() {
         let a=cli_arg(i);
         if len(a)>0 && a[0]==45 {
             i=i+1;
             var known=false;
             if bytes_equal(a,textview("--")) { flags=false; known=true; }
+            if bytes_equal(a,textview("--stream")) { streaming=true; known=true; }
             if option(a,"-c","--count") { mode=1; known=true; }
             if option(a,"-q","--quiet") { mode=3; known=true; }
             if option(a,"-n","--line-number") { mode=2; known=true; }
@@ -634,11 +673,11 @@ fn cli() -> u64 {
             if option(a,"-F","--fixed-strings") { regex=false; known=true; }
             if option(a,"-E","--regex") { regex=true; known=true; }
             if option(a,"-h","--help") {
-                print("Usage: namaksearch [-r] [-c|-n|-q] [-F|-E] [--] PATTERN PATH");
+                print("Usage: namaksearch [-r] [--stream] [-c|-n|-q] [-F|-E] [--] PATTERN PATH");
                 let done=exit_with(0);
             }
             if bytes_equal(a,textview("--version")) {
-                print("NamakSearch 0.3.0 / Namak 0.34");
+                print("NamakSearch 0.4.0 / Namak 0.37");
                 let done=exit_with(0);
             }
             if !known { let e=abort_with(2,"NamakSearch: unknown option"); }
@@ -647,6 +686,7 @@ fn cli() -> u64 {
     if i+2!=cli_count() { let e=abort_with(2,"Usage: namaksearch [OPTIONS] PATTERN PATH"); }
     let k=cli_arg(i); let path=cli_arg(i+1);
     if len(k)==0 || nextlf(k,0)!=len(k) { let e=abort_with(2,"NamakSearch: invalid query"); }
+    if streaming && (mode!=1 || regex) { let e=abort_with(2,"NamakSearch: --stream requires -c and a literal pattern"); }
     let kind=path_kind(path);
     if kind!=1 && !(tree && kind==2) { let e=abort_with(2,"NamakSearch: expected file or -r directory"); }
     var cap=0;
@@ -660,7 +700,14 @@ fn cli() -> u64 {
     }
     var hits=0;
     if kind==1 {
-        hits=runFile(read(i+1),k,mode,textview(""),op,go,alt,tab,width);
+        if streaming {
+            let f=file_open(path);
+            hits=streamCount(f,file_size(f),k);
+            let closed=file_close(f);
+            let saved=report(hits,mode,k,0,0);
+        } else {
+            hits=runFile(read(i+1),k,mode,textview(""),op,go,alt,tab,width);
+        }
     } else {
         let w=walk_open(path);
         let pathbuf=bytebuf(131072,0);
@@ -669,12 +716,17 @@ fn cli() -> u64 {
             let name=buf_view(pathbuf,0,n);
             let f=file_open(name);
             let size=file_size(f);
-            if size>268435456 { let e=abort_with(2,"NamakSearch: recursive input exceeds 256 MiB"); }
-            let buf=bytebuf(size,0);
-            let got=file_read(f,buf,0,size);
+            if streaming || (size>268435456 && mode==1 && !regex) {
+                let found=streamCount(f,size,k);
+                hits=hits+report(found,mode,name,0,len(name));
+            } else {
+                if size>268435456 { let e=abort_with(2,"NamakSearch: use literal -c for files over 256 MiB in recursive mode"); }
+                let buf=bytebuf(size,0);
+                let got=file_read(f,buf,0,size);
+                if got!=size { let e=abort_with(2,"NamakSearch: file changed during scan"); }
+                hits=hits+runFile(buf_view(buf,0,size),k,mode,name,op,go,alt,tab,width);
+            }
             let closed=file_close(f);
-            if got!=size { let e=abort_with(2,"NamakSearch: file changed during scan"); }
-            hits=hits+runFile(buf_view(buf,0,size),k,mode,name,op,go,alt,tab,width);
             if mode==3 && hits>0 { n=0; } else { n=walk_next(w,pathbuf); }
         }
         let closed=walk_close(w);
