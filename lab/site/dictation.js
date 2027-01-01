@@ -19,7 +19,7 @@
   function finish(s,error){
     if(active!==s)return;
     active=null;
-    clearTimeout(s.timeout);clearTimeout(s.flushTimer);
+    clearTimeout(s.timeout);clearTimeout(s.flushTimer);clearTimeout(s.firstFrameTimer);
     closeDevice(s);
     if(error){worker?.terminate();worker=null}
     draft.textContent='';
@@ -43,6 +43,7 @@
   }
   function accept(s,frame){
     if(active!==s||s.end)return;
+    if(!s.elapsed)clearTimeout(s.firstFrameTimer);
     if(s.queue.length>=400)return finish(s,'This device fell behind. Dictation stopped to avoid losing audio silently.');
     if(s.onset==null){
       let sum=0;
@@ -60,7 +61,7 @@
   function stop(){
     const s=active;
     if(!s||s.stopping)return;
-    s.stopping=true;
+    s.stopping=true;clearTimeout(s.firstFrameTimer);
     if(!s.started)return finish(s,'Live setup cancelled.');
     toggle.disabled=true;status.textContent='Finishing the last phrase…';
     s.stream?.getTracks().forEach(t=>t.stop());
@@ -94,12 +95,14 @@
       },5);
     }else{
       if(!ctx.audioWorklet||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone capture requires a current browser and HTTPS.');
-      await ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1');
-      if(active!==s)return;
       status.textContent='Allow microphone access to begin.';
       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}});
       if(active!==s){stream.getTracks().forEach(t=>t.stop());return}
       s.stream=stream;
+      status.textContent='Connecting microphone…';
+      s.firstFrameTimer=setTimeout(()=>finish(s,'No microphone audio received. Check your input device and try again.'),10000);
+      await ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1');
+      if(active!==s)return;
       s.source=ctx.createMediaStreamSource(stream);
       s.node=new AudioWorkletNode(ctx,'dictation-audio');
       s.node.onprocessorerror=()=>finish(s,'Audio capture stopped. Try again.');
@@ -141,7 +144,10 @@
     if(active)return;
     if(!window.WebAssembly||!window.AudioContext){status.textContent='Live mode needs a browser with WebAssembly and Web Audio.';return}
     let ctx;
-    try{ctx=new AudioContext({latencyHint:'interactive'})}
+    // Dictation needs a clock even on devices with no active output.
+    const options={latencyHint:'interactive'};
+    if(!demo&&'sinkId' in AudioContext.prototype)options.sinkId={type:'none'};
+    try{ctx=new AudioContext(options)}
     catch{status.textContent='Audio is unavailable. Close other audio tabs and try again.';return}
     const s={demo,queue:[],elapsed:0,ctx};
     active=s;
@@ -153,13 +159,15 @@
     view.setAttribute('aria-busy','true');
     status.textContent=worker?'Starting…':'Loading English model · 70 MB';
     s.timeout=setTimeout(()=>finish(s,'Loading timed out. Check your connection and retry.'),180000);
-    s.ctx.resume().then(()=>{
-      if(active!==s)return;
+    // Resume inside the click gesture. Some platforms wait for an input
+    // or output before resolving resume(), so start the worker in parallel.
+    s.ctx.resume().catch(e=>finish(s,e.message));
+    try{
       if(!worker)worker=new Worker('dictation-worker.js?v=2.4.1');
       worker.onerror=()=>finish(s,'Could not start local recognition. Check your browser and retry.');
       worker.onmessage=({data})=>message(s,data);
       worker.postMessage({begin:true});
-    }).catch(e=>finish(s,e.message));
+    }catch(e){finish(s,e.message)}
   }
   toggle.onclick=()=>active?stop():begin(false);
   sample.onclick=()=>begin(true);
