@@ -4,11 +4,13 @@
 
 The page runs the Namak parser and WebAssembly emitter inside a dedicated browser worker with Pyodide 0.27.7. Each run gets a fresh worker using strict checks and no host capability grants. Console examples can use integers, strings and JSON. The editor allows 8,000 characters, the console limits output and computation stops after four seconds once the compiler is ready. Use the local toolchain for filesystem, UI and service projects.
 
+The displayed engine version identifies the browser demo or hosted service. The Apps link identifies the separate offline build. A CLI or installer update can ship without changing the web engine.
+
 ## Try NamakTTS 0.8.1
 
 Open [the voice demo](https://novatsingh.github.io/Namak/#voice). Choose one of 21 test scripts or enter up to 240 characters. Pick a style and press **Generate WAV**. The player shows the version reported by the service, processing time, total wait and audio duration. Save the result before changing the script or style. **Hear sample** and the blind comparison use the prepared train announcement.
 
-The published throughput numbers describe the warm Linux benchmark. Each interactive request includes startup time. Download the [offline apps](https://github.com/novatsingh/NamakTTS/releases/tag/v0.8.1) to run without the hosted server.
+The published throughput numbers describe the warm Linux benchmark. Each interactive request includes startup time. Download the [offline apps](https://github.com/novatsingh/NamakTTS/releases/latest) to run without the hosted server.
 
 ## Try NamakASR 2.4 Live
 

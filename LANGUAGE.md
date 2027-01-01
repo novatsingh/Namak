@@ -1,6 +1,6 @@
 # Namak language reference
 
-See [native CLI, numeric types and concurrency](docs/native-tools.md) for the 0.32 through 0.37 native extensions.
+See [native CLI, numeric types and concurrency](docs/native-tools.md) for the native extensions introduced in 0.32–0.37. Version 0.38 adds [standalone C headers](docs/native-tools.md#export-a-c-header).
 
 ## Types by example
 

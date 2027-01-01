@@ -1,6 +1,6 @@
 # Namak for VS Code
 
-Install the local Namak 0.31.0 VSIX through **Extensions → Install from VSIX**.
+Install the VSIX from the [same release as your compiler](https://github.com/novatsingh/Namak/releases) through **Extensions → Install from VSIX**.
 In a trusted folder, set `namak.compiler` to the absolute path of `namak.py`.
 If necessary, set `namak.python` to your Python executable. Open a `.namak`
 file and save it. Source files are checked on save. The command palette

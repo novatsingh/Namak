@@ -13,20 +13,20 @@ const projects={
     links:{'Safety and permissions':'docs/safety.md','Language reference':'LANGUAGE.md','Build a web app':'docs/web.md','Build an Android APK':'docs/android.md','Share one UI across platforms':'docs/ui.md','Reproduce the line count':'bench/lines.py'}
   },
   voice:{
-    name:'NamakTTS',version:voiceData.version,color:'#ffb985',title:'Give text <br>a voice.',
+    name:'NamakTTS',version:voiceData.version,release:'0.8.2',color:'#ffb985',title:'Give text <br>a voice.',
     desc:'Try one of 21 test scripts or type your own English text. Choose from nine styles and save a 24 kHz WAV.',
     metric:'Warm synthesis on Linux.',
     scope:'NamakTTS 0.8.0 on AMD EPYC 9V74. The figures show audio seconds generated per second of processing. Each batch produces 131 seconds of speech from 21 prompts. Medians of seven rounds exclude startup and saving the file.',
     bars:[['One worker',1535.9],['Four workers',5103.1],['Nine workers',6651.8]],unit:'×',data:'throughput.json',
     guide:'Make a voice sample.',
     help:'Hear sample plays the train announcement. Generate WAV reads the current text. The server time includes startup. Total time also includes the queue and network. For private text, use a 0.8.1 offline app.',
-    links:{'Choose your device':'README.md#quick-start','Evaluate the voice':'docs/quality.md','Benchmark the worker':'docs/testing.md','Build a native app':'native/README.md'}
+    links:{'Choose your device':'README.md#make-a-recording','Evaluate the voice':'docs/quality.md','Benchmark the worker':'docs/testing.md','Build a native app':'native/README.md'}
   },
   listen:{
-    name:'NamakASR',version:'2.4.1',edition:' Live',color:'#cbbdff',title:'Speech <br>to text.',
+    name:'NamakASR',version:'2.4.1',release:'2.4.2',edition:' Live',color:'#cbbdff',title:'Speech <br>to text.',
     desc:'Speak in English and watch the transcript change as you talk. Underlined words are provisional. Pause or stop to finish a phrase.',
     metric:'Time to first draft.',
-    scope:'Warm Linux replay, one recording per speaker for 40 speakers. The first word was correct in 21 of 40 drafts. The browser and mobile apps run on your device and can take longer.',
+    scope:'Warm Linux replay of 40 clips also used to tune activity detection. The first word was correct in 21 drafts. See the separate 33-speaker check in the repository.',
     bars:[['From detected speech',256.8],['From recording start',530.5]],unit:' ms',data:'live24.json',
     guide:'Try live dictation.',
     help:'Use Live sample to hear a recorded example or Start live to use your microphone. Stop live finishes the last phrase. Live recognition runs locally. Recorded clips use the separate 2.3 Fast server after you press Transcribe.',
@@ -51,7 +51,9 @@ function render(){
   $('version').textContent=p.name+' / v'+p.version+(p.edition||'');
   $('desc').textContent=p.desc;
   $('source').href=repo;
-  $('download').href=repo+'/releases/'+(mode!=='code'?'tag/v'+p.version:'latest');
+  // The hosted engines and offline packages ship independently.
+  $('download').href=repo+'/releases/'+(p.release?'tag/v'+p.release:'latest');
+  $('download').textContent=p.release?'Apps v'+p.release+' ↗':'Downloads ↗';
   const downloads=$('downloads');
   downloads.replaceChildren();
   downloads.hidden=mode==='code';
@@ -60,7 +62,7 @@ function render(){
     if(mode==='listen')packages.push(['Linux x64','Linux-x64.tar.gz']);
     for(const [label,file] of packages){
       const a=document.createElement('a');
-      a.href=repo+'/releases/download/v'+p.version+'/'+p.name+'-'+p.version+'-'+file;
+      a.href=repo+'/releases/download/v'+p.release+'/'+p.name+'-'+p.release+'-'+file;
       a.textContent=label+' ↓';
       downloads.append(a);
     }

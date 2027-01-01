@@ -50,6 +50,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     expect(page.locator('#version')).to_have_text('NamakTTS / v0.8.1')
     expect(page.locator('#script option')).to_have_count(23)
     expect(page.locator('#downloads a')).to_have_count(3)
+    for a in page.locator('#downloads a').all():
+        assert a.get_attribute('href').startswith('https://github.com/novatsingh/NamakTTS/releases/download/v0.8.2/NamakTTS-0.8.2-')
     expect(page.locator('#style option')).to_have_count(9)
     page.fill('#prompt','A custom draft.')
     for i in range(21):
@@ -110,7 +112,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     expect(page.locator('#source')).to_have_attribute('href','https://github.com/novatsingh/NamakASR')
     expect(page.locator('#downloads a')).to_have_count(4)
     for a in page.locator('#downloads a').all():
-        assert a.get_attribute('href').startswith('https://github.com/novatsingh/NamakASR/releases/download/v2.4.1/NamakASR-2.4.1-')
+        assert a.get_attribute('href').startswith('https://github.com/novatsingh/NamakASR/releases/download/v2.4.2/NamakASR-2.4.2-')
     fits()
     # Exercise paced PCM, browser microphone conversion, and final capture
     # with the same verified train recording. Live mode must never POST audio.

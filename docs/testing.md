@@ -1,4 +1,4 @@
-# Testing Namak 0.31.0
+# Testing Namak
 
 [Install the pinned Wasmtime package in a virtual environment](isolation.md) first. Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, binutils, libseccomp2, Node and development libraries for zlib and SQLite. Run `python3 tests/rust_agreement.py` with Rust installed to check 960 arithmetic outcomes against both engines. See [performance](performance.md) and [the current matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml).
 
@@ -7,7 +7,11 @@
 - `tests/test28.py` checks module locks, permission groups, ELF properties and conservative counter optimization.
 - The release workflow gates publication on Linux, Windows and macOS tests, browser behavior, native app launches, an Android emulator and an iOS simulator. The compiler and previews use GitHub build provenance. Separate checks exercise the public playground and speech service.
 
-## New compiler checks
+## Compiler and application checks
+
+- `python3 tests/test_header.py` compiles a standalone decision function and exercises both overflow policies.
+- `make test-apps` builds NamakZip and NamakSearch in a temporary directory. The tests compare decompressed bytes and search results against Python reference implementations.
+- Tests 32 through 37 cover native I/O, integer layout, parallel reductions, byte operations, generic functions and overlapping buffers.
 
 - `python3 tests/test29.py` checks [ownership and lifetime rules](guarantees.md).
 - `python3 tests/test30.py` checks worker restrictions, joins and repeated task outputs.
