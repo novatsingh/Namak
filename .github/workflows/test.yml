@@ -12,6 +12,13 @@ jobs:
           persist-credentials: false
       - name: Verify tracked files
         run: sha256sum --quiet -c SHA256SUMS
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install portable isolation runtime
+        if: hashFiles('requirements-isolate.txt') != ''
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-isolate.txt
       - name: Run checks
         shell: bash
         run: |
@@ -30,6 +37,10 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Install portable isolation runtime
+        if: hashFiles('requirements-isolate.txt') != ''
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-isolate.txt
       - name: Check application runtime
         run: python tests/test20.py
       - name: Check local server and SQLite
@@ -42,17 +53,22 @@ jobs:
           python tests/test27.py
           python tests/test28.py
           python tests/test29.py
-          python tests/test30.py
+      - name: Check worker lifetimes
+        if: hashFiles('tests/test30.py') != ''
+        run: python tests/test30.py
+      - name: Check portable isolation
+        if: hashFiles('tests/test31.py') != ''
+        run: python tests/test31.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter
         run: python namak.py run examples/hello.namak
 
   platforms:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] Namak 0.')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/0.29' || github.ref == 'refs/heads/release/0.30') && startsWith(github.event.head_commit.message, '[release] Namak 0.')
     uses: ./.github/workflows/release.yml
   bundle:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] Namak 0.')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/0.29' || github.ref == 'refs/heads/release/0.30') && startsWith(github.event.head_commit.message, '[release] Namak 0.')
     needs: [smoke, interpreter, platforms]
     runs-on: ubuntu-24.04
     steps:
@@ -114,4 +130,9 @@ jobs:
             echo "Tag already exists"
             exit 1
           fi
-          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "Namak $version" --notes-file docs/compiler-release.md
+          options=()
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            [[ "$GITHUB_REF" == "refs/heads/release/${version%.*}" ]]
+            options+=(--latest=false)
+          fi
+          gh release create "v$version" out/* "${options[@]}" --target "$GITHUB_SHA" --title "Namak $version" --notes-file docs/compiler-release.md

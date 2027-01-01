@@ -1,4 +1,4 @@
-# Testing Namak 0.28.0
+# Testing Namak 0.30.0
 
 Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, binutils, libseccomp2, Node and development libraries for zlib and SQLite. Run `python3 tests/rust_agreement.py` with Rust installed to check 960 arithmetic outcomes against both engines. See [performance](performance.md) and [the current matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml).
 
@@ -68,3 +68,5 @@ gcc -I"$dir" -march=native -O2 tensor/test.c -lm -o "$dir/test"
 ```
 
 The x86 test passed FP16, FP32 and signed INT8 comparisons plus AVX-512 VNNI tiles on the release host. The [Windows and macOS checks](https://github.com/novatsingh/namak/actions/runs/53109199512) cover the Python interpreter only. The GPU backend was not tested. The optional `cuda/test.py` requires a CUDA driver and a locally built `cuda/count.cubin` from the included PTX.
+
+Run `python3 tests/test30.py` to check task ownership and worker effects.

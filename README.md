@@ -17,7 +17,7 @@ Write a command-line tool, a web app or a native interface in Namak. The [playgr
 
 **0.30.0** · Require exactly one await per task and check worker effects across helper calls in strict mode. [Examples and limits](docs/guarantees.md)
 
-**0.30.0** · Track JSON moves, scoped loans, array transfers and arena handle lifetimes in strict mode. [Examples and limits](docs/guarantees.md)
+**0.29.0** · Track JSON moves, scoped loans, array transfers and arena handle lifetimes in strict mode. [Examples and limits](docs/guarantees.md)
 
 Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review program limits and verify compiler downloads. The [0.30 release](https://github.com/novatsingh/Namak/releases/tag/v0.30.0) includes a compiler archive, VS Code extension and tested Folio previews.
 
