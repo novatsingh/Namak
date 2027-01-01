@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.26.0"
+NAME, VERSION = "Namak", "0.27.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -1269,6 +1269,10 @@ def main():
     p.add_argument('--version',action='version',version=f'{NAME} {VERSION}')
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('tensor',help='emit native tensor kernels for x86 or SM89')
+    iso=sub.add_parser('isolate',help='run a restricted single-file console program on Linux')
+    iso.add_argument('file',type=Path)
+    iso.add_argument('--seconds',type=int,default=3)
+    iso.add_argument('--memory-mib',type=int,default=128)
     add=sub.add_parser('add')
     add.add_argument('file',type=Path)
     add.add_argument('--project',type=Path,default=Path.cwd())
@@ -1299,6 +1303,7 @@ def main():
             q.add_argument('--profile',action='store_true')
             q.add_argument('--device',choices=['gpu','cpu'],default='gpu')
         if cmd in ('check','run','emit','build'):
+            q.add_argument('--strict',action='store_true',help='check arithmetic and restrict mutable handles and recursion')
             q.add_argument('--checked',action='store_true',help='check unsigned +, - and * for overflow')
         if cmd=='check':q.add_argument('--json',action='store_true',help='print a machine-readable diagnostic')
         if cmd=='run':q.add_argument('arguments',nargs=argparse.REMAINDER)
@@ -1331,6 +1336,12 @@ def main():
             q.add_argument('--cpu',choices=['portable','native','x86-64-v3','x86-64-v4'])
     ns=p.parse_args()
     try:
+        if ns.cmd=='isolate':
+            import limited
+            return limited.launch(ns.file,ns.seconds,ns.memory_mib)
+        strict=getattr(ns,'strict',False)
+        if strict and (getattr(ns,'mode','')=='turbo' or getattr(ns,'fp','')=='ieee'):
+            raise Error('--strict requires checked floating point')
         profiles.configure(ns)
         if ns.cmd in ('ssa','ptx','cubin','tune','vendor','deps'):
             import toolchain
@@ -1339,8 +1350,11 @@ def main():
             add_package(ns.file,ns.project)
             return 0
         source=sources(ns.file,ns.cmd)
-        checked=getattr(ns,'checked',False) or getattr(ns,'mode','')=='safe'
+        checked=strict or getattr(ns,'checked',False) or getattr(ns,'mode','')=='safe'
         funcs=Parser(source,checked=checked).parse()
+        if strict:
+            import ownership
+            ownership.check(funcs)
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
         if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):
             import platforms

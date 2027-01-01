@@ -98,3 +98,7 @@ See [native Android development](docs/android.md) for UI controls and APK genera
 See [Namak UI](docs/ui.md) for shared screens, state and callbacks.
 
 See [platform packaging](docs/platforms.md) for Win32, macOS and iOS outputs.
+
+## Optional strict policy
+
+Use `--strict` on check, run, build or emit to check unsigned arithmetic, restrict mutable handle copies and reject recursive functions. See the [safety guide](docs/safety.md) for exact scope and the separate Linux isolate command.

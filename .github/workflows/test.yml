@@ -36,7 +36,9 @@ jobs:
       - name: Execute browser programs with Node
         run: python tests/test22.py
       - name: Check arithmetic policies
-        run: python tests/test26.py
+        run: |
+          python tests/test26.py
+          python tests/test27.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter

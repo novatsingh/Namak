@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.26.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.27.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
@@ -20,6 +20,7 @@ Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review pro
 ```sh
 python3 namak.py check --json examples/inventory_checked.namak
 python3 namak.py run --checked examples/inventory_checked.namak
+python3 namak.py check --strict examples/borrow.namak
 ```
 
 ## Folio · one Namak app across five platforms
@@ -161,7 +162,7 @@ The quick test covers native output, applications, local services and browser co
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.26.0/Namak-0.26.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.27.0/Namak-0.27.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

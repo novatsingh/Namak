@@ -8,6 +8,7 @@ test:
 	python3 tests/test24.py
 	python3 tests/test25.py
 	python3 tests/test26.py
+	python3 tests/test27.py
 full-test: test
 	python3 tests/tests.py
 	python3 tests/test17.py

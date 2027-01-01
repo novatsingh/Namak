@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.0
+
+Add strict ownership checks for managed array bindings and a resource-limited, capability-restricted runner for local console programs.
+
 ## 0.26.0
 
 Add checked unsigned arithmetic, explicit wrapping operations and JSON diagnostics. The safe build checks unsigned operations by default.

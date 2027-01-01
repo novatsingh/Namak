@@ -1,7 +1,7 @@
 {
   "name": "namak-preview",
   "publisher": "namak-lab",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "displayName": "Namak Language Preview",
   "description": "Highlight Namak, check saved files and inspect optimized loops.",
   "engines": {
