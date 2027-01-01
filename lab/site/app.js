@@ -24,12 +24,12 @@ const projects={
   listen:{
     name:'NamakSSR',version:'2.2.1',color:'#cbbdff',title:'Speech <br>to text.',
     desc:'Record a phrase or choose a short audio file. Preview it, then transcribe English speech with a 65M-parameter model.',
-    metric:'Words missed or changed.',
+    metric:'Word error rate.',
     scope:'Word error rate counts substitutions, insertions and deletions per reference word. Lower is better. The full LibriSpeech test-clean run covers 40 speakers. The earlier five recordings used a different segmentation method.',
-    bars:[['All 2,620 clips',2.586],['35 other speakers',2.619],['Earlier five recordings',2.315]],unit:'%',data:'corpus.json',
+    bars:[['All 2,620 clips',2.586],['Other 35 speakers',2.619],['Earlier five recordings',2.315]],unit:'%',data:'corpus.json',
     guide:'Check a transcript.',
     help:'Try Use sample, then Transcribe. The recording says “The train leaves at seven in the morning. Please meet me at the station.” The demo processes a complete clip. For longer recordings, use a local build.',
-    links:{'Choose your device':'README.md#quick-start','Read the test protocol':'docs/benchmark.md','Inspect the model':'models/README.md','Build a native app':'native/README.md'}
+    links:{'Choose your device':'README.md#quick-start','Read the test protocol':'docs/benchmark.md','Inspect the model':'models/README.md','Build a native app':'docs/portable.md'}
   }
 };
 function render(){

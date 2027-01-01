@@ -47,6 +47,17 @@ with sync_playwright() as pw:
     page.wait_for_timeout(650)
     page.click('#record')
     expect(page.locator('#filename')).to_contain_text('Microphone recording')
+    page.set_input_files('#file','examples/sample.bin')
+    page.click('#transcribe')
+    expect(page.locator('#asrStatus')).to_contain_text('could not read')
+    clip = page.request.get(args.url+'samples/train.wav')
+    assert clip.ok
+    page.set_input_files('#file', dict(name='test-upload.wav',mimeType='audio/wav',buffer=clip.body()))
+    expect(page.locator('#filename')).to_have_text('test-upload.wav')
+    if args.live:
+        page.click('#transcribe')
+        expect(page.locator('#transcribe')).to_be_enabled(timeout=100000)
+        expect(page.locator('#transcript')).to_contain_text('train leaves')
     page.click('#train')
     expect(page.locator('#filename')).to_contain_text('Train announcement')
     if args.live:

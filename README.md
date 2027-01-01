@@ -1,9 +1,21 @@
-![Namak](docs/banner.svg)
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.25.0 · Build apps with a typed language."></a>
 
-<p align="center"><strong>One typed language for mobile apps, desktop tools, web pages and local APIs.</strong></p>
-<p align="center"><a href="https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb"><b>Open in Colab</b></a> · <a href="#quick-start">Quick start</a> · <a href="LANGUAGE.md">Language guide</a> · <a href="editor/README.md">VS Code</a> · <a href="https://github.com/novatsingh/namak/releases">Downloads</a> · <a href="LICENSE">License</a></p>
+<p align="center">
+  <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
+  <a href="https://github.com/novatsingh/Namak/actions/workflows/test.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/novatsingh/Namak/test.yml?branch=main&amp;style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
+  <a href="https://github.com/novatsingh/Namak/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/novatsingh/Namak/total?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-23513d?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
+</p>
+
+<p align="center"><a href="https://novatsingh.github.io/Namak/#code"><strong>Run Namak in your browser ↗</strong></a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/novatsingh/Namak/releases/latest">Downloads</a> · <a href="#measurements">Benchmarks</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="https://colab.research.google.com/github/novatsingh/Namak/blob/main/demo.ipynb">Colab</a></p>
+
+Write a command-line tool, a web app or a native interface in Namak. The [playground](https://novatsingh.github.io/Namak/#code) runs the compiler locally in your browser. Pick Fibonacci, press **Run code** and change `20` to `21`. The output should change from `6765` to `10946`.
+
+[Language reference](LANGUAGE.md) · [VS Code](editor/README.md) · [Web tutorial](docs/web.md) · [Android tutorial](docs/android.md) · [Live Folio app](https://novatsingh.github.io/Namak/folio/)
 
 ## Folio · one Namak app across five platforms
+
+<p align="center"><a href="https://novatsingh.github.io/Namak/folio/"><img src="https://novatsingh.github.io/Namak/android.png" width="220" alt="Folio on Android"> &nbsp; <img src="https://novatsingh.github.io/Namak/ios.png" width="220" alt="Folio in iOS Simulator"></a></p>
 
 [Shared UI tutorial](docs/ui.md) · [Open the release](https://github.com/novatsingh/Namak/releases/tag/v0.25.0) · [Download Folio.html](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio.html)
 
@@ -17,7 +29,7 @@ Track pages as you read, undo a tap and pick up where you left off. Folio uses n
 
 These are development previews. Windows is unsigned, the Mac app is ad hoc signed and the iOS ZIP is for Simulator only.
 
-## Try Namak in a browser
+## Download an offline web example
 
 [**Download Inkpad**](https://github.com/novatsingh/namak/releases/download/v0.22.0/Namak-Inkpad.html) · [Read the source](examples/web/notes.namak) · [Build your own app](docs/web.md)
 
@@ -98,6 +110,33 @@ The interpreter uses checked arithmetic for floating point. Unsigned integers wr
 | `--release` | Default checked native build |
 | `--turbo` | Host-specific optimization with relaxed floating-point behavior |
 | `--tiny` | Optimize the linked program for size |
+
+## Measurements
+
+![Newline count on 64 MiB, median elapsed time in milliseconds](docs/measurements.svg)
+
+| Program | Median wall time | Median peak resident memory |
+| --- | ---: | ---: |
+| Namak | 12.386 ms | 66,000 KiB |
+| C compiled with GCC | 18.642 ms | 640 KiB |
+| CPython | 51.182 ms | 6,016 KiB |
+
+Namak finished first on this task and used the most resident memory. It maps the file while both comparison programs stream 64 KiB chunks. The figures include process startup and warm filesystem caches. They describe these three implementations on one machine.
+
+Run `python3 bench/lines.py` from the project root on Linux with GCC. The [harness](bench/lines.py) builds all three programs, generates the input, rotates run order and checks for 4,194,304 newlines. It excludes one warm-up and keeps nine runs. [Inspect each timing and memory measurement](docs/lines.json).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[.namak source] --> B[Parser and type checker]
+    B --> C[Interpreter]
+    B --> D[C11 and native toolchain]
+    B --> E[WebAssembly and browser host]
+    B --> F[Platform UI adapters]
+```
+
+See [shared UI](docs/ui.md), [local services](docs/services.md) and [the lab build](lab/README.md).
 
 ## Test the compiler
 
