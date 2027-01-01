@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import gradio as gr
 
 TTS='NamakTTS/5c1804fa6da3822f8e27a298c8ab284421112d2d'
-SSR='NamakSSR/19db63932bfc4bb0550a88df2cdc7eea0f798cb1'
+SSR='NamakASR/19db63932bfc4bb0550a88df2cdc7eea0f798cb1'
 ROOT=Path(tempfile.mkdtemp(prefix="namak-"))
 STYLES="natural calm happy serious excited sad angry afraid disgusted".split()
 FILES={
@@ -20,7 +20,7 @@ FILES={
 'atlas/atlas_tts/data/weights.bin':'407e36c0568e2cb517cd6605ab99eeca32c0d65f558205f7a2c3fbf9b69cfc04',
 'ssr/VERSION':'a42caf4a54bbbe27aa45b6efbc6356c5e299b19763e728b6cdb7201b02ebbe36',
 'bin/namakssr-avx2':'2bcb5638028680db5a119e3028ef00e519dc3a305e8e51306fdc4d3ce70bba05'}
-MODEL='NamakSSR/1f1511f09d3f33d150595bef6eeb8a079fe3c2cd'
+MODEL='NamakASR/1f1511f09d3f33d150595bef6eeb8a079fe3c2cd'
 def fetch(loc):
     for attempt in range(4):
         try:
@@ -123,8 +123,8 @@ if __name__=='__main__':
     setup()
     engine=run([sys.executable,ROOT/'namaktts.py','--version'])
     if engine!='NamakTTS 0.8.1':raise RuntimeError('Unexpected voice engine')
-    recognizer="NamakSSR "+(ROOT/'ssr/VERSION').read_text().strip()+" Fast"
-    if recognizer!='NamakSSR 2.3.0 Fast':raise RuntimeError('Unexpected recognition engine')
+    recognizer="NamakASR "+(ROOT/'ssr/VERSION').read_text().strip()+" Fast"
+    if recognizer!='NamakASR 2.3.0 Fast':raise RuntimeError('Unexpected recognition engine')
     with gr.Blocks(title='Namak Lab',delete_cache=(900,900)) as app:
         gr.Markdown('# Namak Lab\nEnglish speech tools by [Novat](https://github.com/novatsingh). Use public examples only. Inputs are processed on this hosted Space. [Offline downloads](https://github.com/novatsingh/Namak).')
         with gr.Tab(engine):
@@ -149,5 +149,5 @@ if __name__=='__main__':
             gr.Button(visible=False).click(listen,gr.Textbox(visible=False),[transcript,ms],api_name='listen')
             gr.Button(visible=False).click(listen_versioned,gr.Textbox(visible=False),
                 [transcript,ms,gr.Textbox(visible=False)],api_name='listen23')
-        gr.Markdown('NamakTTS adapts [Atlas](https://github.com/novatsingh/NamakTTS/blob/main/NOTICE). NamakSSR uses the [SpeedASR checkpoint](https://github.com/novatsingh/NamakSSR/blob/main/NOTICE).')
+        gr.Markdown('NamakTTS adapts [Atlas](https://github.com/novatsingh/NamakTTS/blob/main/NOTICE). NamakASR uses the [SpeedASR checkpoint](https://github.com/novatsingh/NamakASR/blob/main/NOTICE).')
     app.queue(max_size=12,default_concurrency_limit=1).launch(max_file_size='10mb',show_error=False)

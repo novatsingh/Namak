@@ -35,7 +35,7 @@ function replay(code){
   for(let j=0;j<51;j++)if(engine.push(1))assert.equal(new Uint8Array(engine.memory.buffer,engine.transcript(),1)[0],0);
   return events;
 }
-const reference=replay(read('live-2.4/namakssr.wasm'));
+const reference=replay(read('live-2.4/namakasr.wasm'));
 const optimized=read('live-2.4/dot.wasm');
 if(WebAssembly.validate(optimized)){
   assert.deepEqual(replay(optimized),reference);

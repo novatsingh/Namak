@@ -10,7 +10,7 @@ async function asset(name){
 }
 async function load(){
   const [dot,weights]=await Promise.all([asset('dot.wasm').then(r=>r.arrayBuffer()),asset('english.q8')]);
-  const wasm=WebAssembly.validate(dot)?dot:await (await asset('namakssr.wasm')).arrayBuffer();
+  const wasm=WebAssembly.validate(dot)?dot:await (await asset('namakasr.wasm')).arrayBuffer();
   const model=new Uint8Array(size);
   const reader=weights.body.getReader();
   let filled=0,tick=-1;

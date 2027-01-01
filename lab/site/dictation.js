@@ -94,7 +94,7 @@
       },5);
     }else{
       if(!ctx.audioWorklet||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone capture requires a current browser and HTTPS.');
-      await ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.0');
+      await ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1');
       if(active!==s)return;
       status.textContent='Allow microphone access to begin.';
       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}});
@@ -155,7 +155,7 @@
     s.timeout=setTimeout(()=>finish(s,'Loading timed out. Check your connection and retry.'),180000);
     s.ctx.resume().then(()=>{
       if(active!==s)return;
-      if(!worker)worker=new Worker('dictation-worker.js?v=2.4.0');
+      if(!worker)worker=new Worker('dictation-worker.js?v=2.4.1');
       worker.onerror=()=>finish(s,'Could not start local recognition. Check your browser and retry.');
       worker.onmessage=({data})=>message(s,data);
       worker.postMessage({begin:true});

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compile Namak in your browser, compare nine English voice styles, and transcribe a file or microphone recording with NamakSSR.">
+<meta name="description" content="Compile Namak in your browser, compare nine English voice styles, and transcribe a file or microphone recording with NamakASR.">
 <title>Namak Lab · Code and speech</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=2.4.0">
-<script src="app.js?v=2.4.0" defer></script>
-<script src="dictation.js?v=2.4.0" defer></script>
+<link rel="stylesheet" href="style.css?v=2.4.1">
+<script src="app.js?v=2.4.1" defer></script>
+<script src="dictation.js?v=2.4.1" defer></script>
 </head>
 <body>
 <header><div class="wrap rail">
@@ -16,7 +16,7 @@
 <nav><a href="#guides">Guides</a><a href="#results">Benchmarks</a><a href="https://github.com/novatsingh">GitHub ↗</a></nav>
 </div></header>
 <main class="wrap">
-<div class="tools" aria-label="Choose a demo"><a href="#code"><small>01</small> Namak</a><a href="#voice"><small>02</small> NamakTTS</a><a href="#listen"><small>03</small> NamakSSR</a></div>
+<div class="tools" aria-label="Choose a demo"><a href="#code"><small>01</small> Namak</a><a href="#voice"><small>02</small> NamakTTS</a><a href="#listen"><small>03</small> NamakASR</a></div>
 <section class="stage" id="play">
 <div class="intro">
 <div class="tag" id="version"></div>
@@ -38,7 +38,7 @@
 <textarea maxlength="240" id="prompt" placeholder="Type a sentence in English…"></textarea>
 <div class="bar"><label for="style">Style</label><select id="style"></select><button id="speak" class="go">Generate WAV</button></div>
 <audio controls id="player" preload="none"></audio>
-<div class="bar"><button id="demo">Hear sample</button><button id="save" disabled>Save WAV ↓</button><button id="trySSR" hidden>Try in NamakSSR →</button></div>
+<div class="bar"><button id="demo">Hear sample</button><button id="save" disabled>Save WAV ↓</button><button id="tryASR" hidden>Try in NamakASR →</button></div>
 <p class="readout" id="voiceStatus" aria-live="polite">Generate speech from the text above or hear a prepared train announcement.</p>
 </section>
 <section id="listenpanel" hidden>

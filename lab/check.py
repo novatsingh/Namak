@@ -2,7 +2,7 @@
 import argparse, functools, http.server, shutil, threading, wave, hashlib
 from urllib.request import urlopen
 from pathlib import Path
-import tempfile
+import os, tempfile
 from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -20,9 +20,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     with urlopen(args.url+'samples/train.wav',timeout=45) as r:
         mic.write_bytes(r.read())
     assert hashlib.sha256(mic.read_bytes()).hexdigest()=='c4703596fddacd4cfc0528f9f45eab5a6334dd55433039c347b6161995714d69'
-    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),
+    chrome = None if os.environ.get('GITHUB_ACTIONS') else shutil.which('google-chrome') or shutil.which('chromium')
+    browser = pw.chromium.launch(executable_path=chrome,
         args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+str(mic)])
     page = browser.new_page(viewport={'width':1280,'height':900})
+    print('Test browser',browser.version)
     page.on('pageerror',lambda e: print(e))
     posts=[]
     page.on('request',lambda r: posts.append(r.url) if r.method=='POST' else None)
@@ -94,17 +96,19 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(page.locator('#save')).to_be_disabled()
         assert generate('natural')!=generate('happy')
         fits()
-        page.click('#trySSR')
+        page.click('#tryASR')
         expect(page.locator('#filename')).to_contain_text('NamakTTS 0.8.1 · happy')
         expect(page.locator('#transcript')).to_have_text('Ready to transcribe.')
         page.click('#transcribe')
         expect(page.locator('#transcribe')).to_be_enabled(timeout=100000)
-        expect(page.locator('#asrStatus')).to_contain_text('NamakSSR 2.3.0 Fast')
+        expect(page.locator('#asrStatus')).to_contain_text('NamakASR 2.3.0 Fast')
         print('Round trip',page.inner_text('#transcript'))
     else:
         page.click('a[href="#listen"]')
-    expect(page.locator('#version')).to_have_text('NamakSSR / v2.4.0 Live')
+    expect(page.locator('#version')).to_have_text('NamakASR / v2.4.1 Live')
     expect(page.locator('#downloads a')).to_have_count(4)
+    for a in page.locator('#downloads a').all():
+        assert a.get_attribute('href').startswith('https://github.com/novatsingh/NamakASR/releases/download/v2.4.1/NamakASR-2.4.1-')
     fits()
     # Exercise paced PCM, browser microphone conversion, and final capture
     # with the same verified train recording. Live mode must never POST audio.
@@ -119,7 +123,12 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     expect(page.locator('#liveCopy')).to_be_enabled(timeout=12000)
     expect(page.locator('#liveDraft')).to_be_empty()
     page.click('#liveToggle')
-    expect(page.locator('#liveDraft')).not_to_be_empty(timeout=25000)
+    try:
+        expect(page.locator('#liveToggle')).to_have_text('Stop live',timeout=15000)
+        expect(page.locator('#liveDraft')).not_to_be_empty(timeout=25000)
+    except Exception:
+        print('Capture failed',page.inner_text('#liveToggle'),page.inner_text('#liveState'))
+        raise
     print('Simulated microphone',page.inner_text('#liveState'),page.inner_text('#liveDraft'))
     expect(page.locator('#liveSaved')).to_contain_text('train leaves',timeout=18000)
     page.click('#liveToggle')
@@ -148,7 +157,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     if args.live:
         page.click('#transcribe')
         expect(page.locator('#transcribe')).to_be_enabled(timeout=100000)
-        expect(page.locator('#asrStatus')).to_contain_text('NamakSSR 2.3.0 Fast')
+        expect(page.locator('#asrStatus')).to_contain_text('NamakASR 2.3.0 Fast')
         expect(page.locator('#transcript')).to_contain_text('train leaves')
     page.click('#train')
     expect(page.locator('#filename')).to_contain_text('Train announcement')
@@ -156,7 +165,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         page.click('#transcribe')
         expect(page.locator('#transcribe')).to_be_enabled(timeout=100000)
         print(page.inner_text('#asrStatus'),page.inner_text('#transcript'))
-        expect(page.locator('#asrStatus')).to_contain_text('NamakSSR 2.3.0 Fast')
+        expect(page.locator('#asrStatus')).to_contain_text('NamakASR 2.3.0 Fast')
         expect(page.locator('#transcript')).to_contain_text('train leaves')
     page.goto(args.url+'folio/')
     expect(page.get_by_text('Folio',exact=True).first).to_be_visible()

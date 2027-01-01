@@ -38,7 +38,7 @@ host=host.replace("    run('main');","    api.main(); postMessage({log});")
 (out/'runtime.js').write_text(host)
 samples=out/'samples'
 samples.mkdir(exist_ok=True)
-for kind in ('namaktts','namakssr'):
+for kind in ('namaktts','namakasr'):
     project=Path(os.environ.get(kind.upper()+'_DIR',root.parent/kind))
     if kind=='namaktts':
         version=(project/'VERSION').read_text().strip()
@@ -57,7 +57,7 @@ for kind in ('namaktts','namakssr'):
             if hashlib.sha256(data).hexdigest()!=sums[name]:raise ValueError('Bad sample '+name)
             (dest/(style+'.wav')).write_bytes(data)
     else:
-        if (project/'VERSION').read_text().strip()!='2.4.0':raise ValueError('Use the NamakSSR 2.4.0 checkout')
+        if (project/'VERSION').read_text().strip()!='2.4.1':raise ValueError('Use the NamakASR 2.4.1 checkout')
         train=(project/'examples/train.wav').read_bytes()
         if hashlib.sha256(train).hexdigest()+'  examples/train.wav' not in (project/'SHA256SUMS').read_text().splitlines():
             raise ValueError('Bad transcription sample')
@@ -68,7 +68,7 @@ for kind in ('namaktts','namakssr'):
         live.mkdir(exist_ok=True)
         build_dot(project)
         shutil.copy(project/'build/web/dot.wasm',live/'dot.wasm')
-        shutil.copy(project/'build/web/namakssr.wasm',live/'namakssr.wasm')
+        shutil.copy(project/'build/web/namakasr.wasm',live/'namakasr.wasm')
         shutil.copy(project/'models/namakssr-65m.q8',live/'english.q8')
         shutil.copy(project/'licenses/SpeedASR.txt',live)
         shutil.copy(project/'LICENSES.txt',live)

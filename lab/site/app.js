@@ -23,7 +23,7 @@ const projects={
     links:{'Choose your device':'README.md#quick-start','Evaluate the voice':'docs/quality.md','Benchmark the worker':'docs/testing.md','Build a native app':'native/README.md'}
   },
   listen:{
-    name:'NamakSSR',version:'2.4.0',edition:' Live',color:'#cbbdff',title:'Speech <br>to text.',
+    name:'NamakASR',version:'2.4.1',edition:' Live',color:'#cbbdff',title:'Speech <br>to text.',
     desc:'Speak in English and watch the transcript change as you talk. Underlined words are provisional. Pause or stop to finish a phrase.',
     metric:'Time to first draft.',
     scope:'Warm Linux replay, one recording per speaker for 40 speakers. The first word was correct in 21 of 40 drafts. The browser and mobile apps run on your device and can take longer.',
@@ -171,8 +171,8 @@ function clearVoice(){
   player.load();
   $('save').disabled=true;
   $('save').onclick=null;
-  $('trySSR').hidden=true;
-  $('trySSR').onclick=null;
+  $('tryASR').hidden=true;
+  $('tryASR').onclick=null;
   $('length').textContent=promptField.value.length+' / 240';
   $('voiceStatus').textContent='Press Generate WAV to hear your text in the selected style.';
 }
@@ -226,10 +226,10 @@ $('speak').onclick=async()=>{
       throw Error('The server returned an incomplete WAV. Please try again.');
     const blob=new Blob([bytes],{type:'audio/wav'});
     play(URL.createObjectURL(blob),s);
-    $('trySSR').hidden=true;
+    $('tryASR').hidden=true;
     if((bytes.length-44)/48000<=30){
-      $('trySSR').hidden=false;
-      $('trySSR').onclick=()=>{
+      $('tryASR').hidden=false;
+      $('tryASR').onclick=()=>{
         if($('train').disabled)return;
         choose(blob,'NamakTTS '+voiceData.version+' · '+s);
         location.hash='listen';
@@ -321,11 +321,11 @@ $('transcribe').onclick=async()=>{
     const payload=await convert(clip),start=performance.now();
     $('asrStatus').textContent='Transcribing…';
     const [text,ms,engine]=await call('listen23',[payload]);
-    if(engine!=='NamakSSR 2.3.0 Fast')
+    if(!['NamakASR 2.3.0 Fast','NamakSSR 2.3.0 Fast'].includes(engine))
       throw Error('The recognition service version changed. Reload Namak Lab to try again.');
     $('transcript').textContent=text||'No words detected.';
     $('copy').disabled=!text;
-    $('asrStatus').textContent=engine+' · '+Math.round(ms)+' ms on server · '+((performance.now()-start)/1000).toFixed(2)+' s including network';
+    $('asrStatus').textContent='NamakASR 2.3.0 Fast · '+Math.round(ms)+' ms on server · '+((performance.now()-start)/1000).toFixed(2)+' s including network';
   }catch(e){$('asrStatus').textContent=e.message}
   finally{lockAudio(false)}
 };

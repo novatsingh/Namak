@@ -25,8 +25,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # actions/checkout@v6
         with:
-          repository: novatsingh/NamakSSR
-          ref: 33b341ef932d090946a9d7e6f188d1eb5f539530
+          repository: novatsingh/NamakASR
+          ref: 4e01a7af5bd570c3ea6f21c221929e7bf14bbf03
           path: inputs/ssr
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # actions/setup-python@v6
@@ -35,7 +35,7 @@ jobs:
       - name: Install pinned WebAssembly compiler
         run: python -m pip install -q ziglang==0.13.0
       - name: Build playground and Folio
-        run: NAMAKTTS_DIR=inputs/tts NAMAKSSR_DIR=inputs/ssr python lab/build.py
+        run: NAMAKTTS_DIR=inputs/tts NAMAKASR_DIR=inputs/ssr python lab/build.py
       - name: Compare on-device speech kernels
         run: node lab/check_live.cjs
       - name: Collect screenshots from the published previews
@@ -44,11 +44,12 @@ jobs:
           fetch Namak v0.25.0 Folio-Android.png android
           fetch Namak v0.25.0 Folio-iOS.png ios
           fetch NamakTTS v0.8.1 preview.png tts
-          fetch NamakSSR v2.4.0 preview.png ssr
+          fetch NamakASR v2.4.1 preview.png ssr
           file dist/lab/*.png
       - name: Exercise all four programs and check mobile layout
         run: |
           python -m pip install -q playwright==1.55.0
+          python -m playwright install chromium --only-shell
           python lab/check.py
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # actions/upload-pages-artifact@v3
         with:
@@ -79,4 +80,5 @@ jobs:
       - name: Test the live playground, speech APIs and Folio
         run: |
           python -m pip install -q playwright==1.55.0
+          python -m playwright install chromium --only-shell
           python lab/check.py --url https://novatsingh.github.io/Namak/ --live

@@ -197,4 +197,4 @@ See [MIT terms](LICENSE), [data attribution](NOTICE) and [contribution guideline
 
 ---
 
-**Explore the Namak projects** &nbsp; **Namak** &nbsp; · &nbsp; [NamakTTS](https://github.com/novatsingh/namaktts) &nbsp; · &nbsp; [NamakSSR Fast](https://github.com/novatsingh/namakssr)
+**Explore the Namak projects** &nbsp; **Namak** &nbsp; · &nbsp; [NamakTTS](https://github.com/novatsingh/namaktts) &nbsp; · &nbsp; [NamakASR Live](https://github.com/novatsingh/namakasr)
