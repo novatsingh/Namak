@@ -1154,3 +1154,93 @@ static inline bool record_value(D d,U pos,U sep,U end,U miss,U *stop,U *v){
     *stop=pos+next;return true;
 }
 #endif
+
+/* Two independent equality reductions, sharing one read of each byte. */
+#ifdef NAMAK_PAIR_COUNTS
+typedef struct { U first, second; } BytePair;
+typedef struct { D data; unsigned char a,b; U part[MAX_JOBS][8]; } PairJob;
+
+static void pair_tail(PairJob *job,U i,U end,int k,U a,U b){
+    for(;i<end;i++){
+        unsigned char c=job->data.p[i];
+        a+=c==job->a;
+        b+=c==job->b;
+    }
+    job->part[k][0]=a;
+    job->part[k][1]=b;
+}
+
+#if defined(NAMAK_MULTI_X86) || defined(__AVX512BW__)
+#ifdef NAMAK_MULTI_X86
+__attribute__((target("avx512f,avx512bw,popcnt")))
+#endif
+static void pair512(PairJob *job,U i,U end,int k){
+    __m512i x=_mm512_set1_epi8(job->a),y=_mm512_set1_epi8(job->b);
+    U a=0,b=0;
+    for(;end-i>=64;i+=64){
+        __m512i v=_mm512_loadu_si512(job->data.p+i);
+        a+=__builtin_popcountll(_mm512_cmpeq_epi8_mask(v,x));
+        b+=__builtin_popcountll(_mm512_cmpeq_epi8_mask(v,y));
+    }
+    pair_tail(job,i,end,k,a,b);
+}
+#endif
+
+#if defined(NAMAK_MULTI_X86) || defined(__AVX2__)
+#ifdef NAMAK_MULTI_X86
+__attribute__((target("avx2,popcnt")))
+#endif
+static void pair256(PairJob *job,U i,U end,int k){
+    __m256i x=_mm256_set1_epi8(job->a),y=_mm256_set1_epi8(job->b);
+    U a=0,b=0;
+    for(;end-i>=32;i+=32){
+        __m256i v=_mm256_loadu_si256((const __m256i*)(job->data.p+i));
+        a+=__builtin_popcount((unsigned)_mm256_movemask_epi8(_mm256_cmpeq_epi8(v,x)));
+        b+=__builtin_popcount((unsigned)_mm256_movemask_epi8(_mm256_cmpeq_epi8(v,y)));
+    }
+    pair_tail(job,i,end,k,a,b);
+}
+#endif
+
+static void pair_work(void *ctx,U start,U end,int k){
+    PairJob *job=ctx;
+#ifdef NAMAK_MULTI_X86
+    int width=namak_vector_width();
+    if(width==64){pair512(job,start,end,k);return;}
+    if(width==32){pair256(job,start,end,k);return;}
+    pair_tail(job,start,end,k,0,0);
+#elif defined(__AVX512BW__)
+    pair512(job,start,end,k);
+#elif defined(__AVX2__)
+    pair256(job,start,end,k);
+#elif defined(NAMAK_NEON)
+    uint8x16_t x=vdupq_n_u8(job->a),y=vdupq_n_u8(job->b);
+    U a=0,b=0;
+    for(;end-start>=16;start+=16){
+        uint8x16_t v=vld1q_u8(job->data.p+start);
+        a+=vaddvq_u8(vshrq_n_u8(vceqq_u8(v,x),7));
+        b+=vaddvq_u8(vshrq_n_u8(vceqq_u8(v,y),7));
+    }
+    pair_tail(job,start,end,k,a,b);
+#else
+    pair_tail(job,start,end,k,0,0);
+#endif
+}
+
+static BytePair pair_count(D data,unsigned char a,unsigned char b){
+    PairJob job={.data=data,.a=a,.b=b};
+#ifdef NAMAK_SERVICE
+    int n=1;
+    pair_work(&job,0,data.n,0);
+#else
+    int n=workers(data.n,4194304);
+    schedule(pair_work,&job,data.n,n);
+#endif
+    BytePair sum={0,0};
+    for(int k=0;k<n;k++){
+        sum.first+=job.part[k][0];
+        sum.second+=job.part[k][1];
+    }
+    return sum;
+}
+#endif

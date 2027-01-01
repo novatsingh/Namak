@@ -1,0 +1,7 @@
+fn main() {
+    let data = read(0);
+    let commas = count(data, byte => byte == 44);
+    let lines = count(data, byte => byte == 10);
+    print(commas);
+    print(lines);
+}

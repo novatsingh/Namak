@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.0
+
+The optimizer recognizes adjacent counts over the same byte binding. Two different byte values share a scan, while repeated counts reuse one result. The intermediate representation records the decision. The scalar optimizer folds identity operations, and proven indices into immutable byte spans avoid repeated checks.
+
 ## 0.40.0
 
 Native builds can collect Clang profiles as well as GCC profiles. For a trusted, deterministic program, use `--cc best --train FILE` to compare both trained builds. The selector checks outputs and reports candidate timings. Default builds never run user programs for tuning.

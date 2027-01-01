@@ -303,3 +303,58 @@ def bounded_increments(program):
                         proven.add(value)
             zero.clear()
     return proven
+
+
+@dataclass(frozen=True)
+class CountPair:
+    """Two independent byte equalities over one resolved binding."""
+    source: object
+    needles: tuple
+    statements: tuple
+
+    def emit(self, e, sym):
+        left, right = self.needles
+        data = sym(self.source)
+        reuse = left == right
+        if reuse:
+            result = e.local('u64', f'interval({data},{left},{left})')
+            values = (result, result)
+        else:
+            tmp = e.fresh()
+            e.write(f'BytePair {tmp}=pair_count({data},{left},{right});')
+            values = (tmp + '.first', tmp + '.second')
+        for stmt, value in zip(self.statements, values):
+            if stmt.op == 'print':
+                e.write(f'output({value});')
+            else:
+                e.write(f'U {sym(stmt.a[0])}={value};')
+        op = 'reuse_count' if reuse else 'fused_byte_counts'
+        e.ir.append(dict(op=op, source=self.source.a[1], type='bytes',
+                         needles=self.needles, lines=[s.line for s in self.statements]))
+        e.notes.append(f'line {self.statements[0].line}: {op.replace("_", " ")}')
+
+
+def pair_plan(body, index):
+    # No intervening statement, effectful predicate, indexing or data expression.
+    # Match identity, not source text. Equalities on literal bytes cannot trap.
+    if index + 1 >= len(body):
+        return None
+    stmts = tuple(body[index:index+2])
+    needles = []
+    source = None
+    for stmt in stmts:
+        if stmt.op not in ('let', 'print') or stmt.a[-1].op != 'count':
+            return None
+        data, item, test = stmt.a[-1].a
+        if data.op != 'id' or data.t != 'bytes' or test.op != '==':
+            return None
+        if source is not None and source is not data:
+            return None
+        source = data
+        a, b = test.a
+        if b is item:
+            a, b = b, a
+        if a is not item or b.op != 'lit' or b.t != 'u64' or not 0 <= b.a[0] <= 255:
+            return None
+        needles.append(b.a[0])
+    return CountPair(source, tuple(needles), stmts)

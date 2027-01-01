@@ -1,5 +1,5 @@
-## Namak 0.40.0
+## Namak 0.41.0
 
-Native builds can collect Clang profiles as well as GCC profiles. For a trusted, deterministic program, use `--cc best --train FILE` to compare both trained builds. The selector checks outputs and reports candidate timings. Default builds never run user programs for tuning.
+The optimizer recognizes adjacent counts over the same byte binding. Two different byte values share a scan, while repeated counts reuse one result. The intermediate representation records the decision. The scalar optimizer folds identity operations, and proven indices into immutable byte spans avoid repeated checks.
 
-Extract Namak-0.40.0.zip and run `python3 namak.py --version` with Python 3.11 or newer. Windows users can use `py -3`. Verify the archive with `gh attestation verify Namak-0.40.0.zip --repo novatsingh/Namak`. The VS Code extension and Folio previews are separate downloads. The iOS bundle requires Simulator.
+Extract Namak-0.41.0.zip and run `python3 namak.py --version` with Python 3.11 or newer. Windows users can use `py -3`. Verify the archive with `gh attestation verify Namak-0.41.0.zip --repo novatsingh/Namak`. The VS Code extension and Folio previews are separate downloads. The iOS bundle requires Simulator.

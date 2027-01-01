@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.40.0"
+NAME, VERSION = "Namak", "0.41.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -927,6 +927,12 @@ class Emitter:
         if op in CHECKED.values():
             return self.local(U,f'namak_{op}({l},{r})')
         if op=='at':
+            if self.opt and a[0].t==D and a[0].op=='id' and not a[0].a[2]:
+                bound=self.bounded.get(a[1])
+                if bound and ((bound.op=='call' and bound.a[0]=='len' and bound.a[1] is a[0])
+                              or self.lengths.get(bound) is a[0]):
+                    passes.log(self,'bounded_byte_load',x,source=a[0].a[1])
+                    return self.local(U,f'{l}.p[{r}]')
             if profiles.proven(self,a[0],a[1]):
                 self.notes.append(f'line {x.line}: proven read index')
                 return self.local(x.t,f'{l}.p[{r}]')
@@ -1059,6 +1065,10 @@ class Emitter:
         skip=0
         for ix,s in enumerate(body):
             if ix<skip:continue
+            if self.opt and (pair:=optimizer.pair_plan(body,ix)):
+                pair.emit(self,sym)
+                skip=ix+2
+                continue
             if self.opt and s.op=="let" and streams.join_flags(body[ix:],self,sym):
                 skip=ix+5
                 continue
@@ -1350,7 +1360,9 @@ class Emitter:
             prefix+='#define NAMAK_SHORT_LINEAR 1\n'
         if len(jobs)==1 and jobs[0] in ('rolling_sum','group_by_byte','private_histogram'):
             prefix+='#define NAMAK_BOUNDED_READ 1\n'
-        if any('interval(' in line or 'transitions(' in line or 'batch(' in line
+        if any(r['op']=='fused_byte_counts' for r in self.ir):
+            prefix+='#define NAMAK_PAIR_COUNTS 1\n#define NAMAK_BYTE_KERNELS 1\n'
+        elif any('interval(' in line or 'transitions(' in line or 'batch(' in line
                for line in self.lines[1:]+self.helpers):
             prefix+='#define NAMAK_BYTE_KERNELS 1\n'
         if any(r['op']=='pointwise_f64' for r in self.ir):

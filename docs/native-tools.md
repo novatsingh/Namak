@@ -80,3 +80,9 @@ python3 namak.py build examples/primes.namak --cc clang --train-arg 10000 -o pri
 Each training argument runs as a separate invocation. GCC collects counters and Clang merges instrumentation profiles with llvm-profdata. Clang needs its profiling runtime and a compatible LLVM toolchain. The compiler compares each final program's output with its instrumented run. A failed build leaves the previous executable in place.
 
 The best selector requires GCC and Clang, a POSIX dynamic release build and one or more samples. It rejects differing stdout across candidates, warms both, then alternates order for six rounds. It reports the sum of sample times per round in nanoseconds on stderr as JSON. To avoid switching on small differences, GCC wins unless Clang's median is more than 3% lower. This measures the provided samples, so check new inputs independently. The default auto choice uses static program features and never runs a training workload unless you request it.
+
+## Adjacent byte counts
+
+Run `python3 namak.py ir examples/delimiters.namak` to see the two source lines and byte values behind `fused_byte_counts`. Adjacent let bindings and prints qualify when both counts use the same resolved bytes binding and single-byte equality with a literal. One scan updates two independent counters. Identical predicates become `reuse_count`. A dynamic predicate, a different input or an intervening statement prevents this rewrite. The original order of outputs is preserved.
+
+For immutable byte spans, `bounded_byte_load` identifies reads indexed by a range ending at the length of that span. The check stays in place for mutable spans and extended ranges. Scalar identities such as multiplication by one simplify only in the closed, non-trapping expression graph. Use `emit --plain` to inspect the unspecialized C.

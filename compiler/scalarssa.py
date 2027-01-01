@@ -11,6 +11,19 @@ class Builder:
         self.e=e;self.ids={};self.nodes=[];self.budget=600
     def intern(self,key):
         op,t,*args=key
+        if op=='select' and args[1]==args[2]:
+            return args[1]
+        if op in ('+','-','*','&','|','^') and t=='u64':
+            # Nodes already belong to the closed, non-trapping scalar subset.
+            for i,operand in enumerate(args):
+                node=self.nodes[operand]
+                if node[0]!='lit':
+                    continue
+                value=node[2]
+                if value==0 and op in ('*','&'):
+                    return operand
+                if (value==0 and (op in ('+','|','^') or (op=='-' and i==1))) or (value==1 and op=='*'):
+                    return args[1-i]
         if op=='select' and self.nodes[args[0]][0]=='lit':
             return args[1] if self.nodes[args[0]][2] else args[2]
         if op in fold:

@@ -9,7 +9,7 @@ fn main() {
 }
 ```
 
-**Source version 0.40.0** · [Packaged releases](https://github.com/novatsingh/Namak/releases/latest) · [Browser playground](https://novatsingh.github.io/Namak/#code) · [Language reference](LANGUAGE.md)
+**Source version 0.41.0** · [Packaged releases](https://github.com/novatsingh/Namak/releases/latest) · [Browser playground](https://novatsingh.github.io/Namak/#code) · [Language reference](LANGUAGE.md)
 
 ## Run the example
 
