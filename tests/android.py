@@ -13,11 +13,24 @@ def launch():
 def find(label,tap=False):
     deadline=time.monotonic()+45
     labels=[]
+    waited=False
     while time.monotonic()<deadline:
         try:
             adb('shell','uiautomator','dump','/sdcard/window.xml')
             xml=ET.fromstring(adb('exec-out','cat','/sdcard/window.xml'))
             labels=[n.get('text') for n in xml.iter('node')]
+            # A cold hosted Pixel can show a system launcher dialog over
+            # Folio. Wait once for that specific launcher, never for app errors.
+            if not waited and "Pixel Launcher isn't responding" in labels:
+                for button in xml.iter('node'):
+                    if button.get('text')=='Wait' and button.get('package')=='android':
+                        x,y,r,b=map(int,re.findall('[0-9]+',button.get('bounds')))
+                        adb('shell','input','tap',(x+r)//2,(y+b)//2)
+                        waited=True
+                        print('Waiting for the emulator launcher',flush=True)
+                        break
+                time.sleep(1)
+                continue
             for n in xml.iter('node'):
                 if label==n.get('text') and n.get('enabled')=='true':
                     if tap:

@@ -1,4 +1,4 @@
-# Testing Namak 0.28.0
+# Testing Namak 0.29.0
 
 Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, binutils, libseccomp2, Node and development libraries for zlib and SQLite. Run `python3 tests/rust_agreement.py` with Rust installed to check 960 arithmetic outcomes against both engines. See [performance](performance.md) and [the current matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml).
 
