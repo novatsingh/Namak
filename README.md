@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.31.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.34.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
@@ -12,6 +12,10 @@
 Write a command-line tool, a web app or a native interface in Namak. The [playground](https://novatsingh.github.io/Namak/#code) runs the compiler locally in your browser. Pick Fibonacci, press **Run code** and change `20` to `21`. The output should change from `6765` to `10946`.
 
 [Language reference](LANGUAGE.md) · [VS Code](editor/README.md) · [Web tutorial](docs/web.md) · [Android tutorial](docs/android.md) · [Live Folio app](https://novatsingh.github.io/Namak/folio/)
+
+## Native tools in the 0.34 source preview
+
+Build [NamakZip and NamakSearch](apps/README.md) from Namak source. The [native guide](docs/native-tools.md) covers streaming files, fixed-width numbers, packed records and parallel reductions. See the [0.31 comparison and raw measurements](bench/native34/README.md). The download links below still point to their published releases.
 
 ## Safety and diagnostics
 

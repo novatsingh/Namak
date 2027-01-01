@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.34.0
+
+Add parallel_sum, worker effect checks, CPU limits and sequentially consistent atomic counters. Build NamakZip and NamakSearch as pure Namak programs. Include independent verification and [same-machine measurements](bench/native34/README.md).
+
+## 0.33.0
+
+Add explicit integer widths, signed arithmetic, f32, shifts, rotation and packed scalar records.
+
+## 0.32.0
+
+Add native arguments, error status, reusable file buffers, directory traversal, byte search and binary output on Windows. See [native tools](docs/native-tools.md).
+
 ## 0.31.0
 
 Add portable, fuel-metered WebAssembly isolation for Linux, Windows and macOS and a matched Rust benchmark.
