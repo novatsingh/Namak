@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """NAMAK prototype. Standard-library front end, interpreter and C11 emitter."""
-import streams, profiles, apps, native32
+import streams, profiles, apps, native32, num33
 import math
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.32.0"
+NAME, VERSION = "Namak", "0.33.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -34,11 +34,14 @@ class Program(dict):
         super().__init__()
         self.records={}
         self.native=set()
+        self.packed=set()
+        self.numeric=False
         self.hosted=False
 RESERVED = set("struct str f64 fn let var return if else for while in print true false main count u64 bool bytes".split()) | set(BUILTINS)
 # Preserve previously valid field, variable and helper names.
 EXTENSIONS=set("span pair mark first second textview bits64 real64 sqrt64 load16le load24le".split())
 RESERVED-=EXTENSIONS|ARITH
+RESERVED.update(num33.NUM)
 LEX = re.compile(r'\s+|//[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_]\w*|0[xX][0-9a-fA-F]+|[0-9]+\.[0-9]+|[0-9]+|=>|->|\.\.|==|!=|<=|>=|&&|\|\||[.(){}\[\];,:=+*/%<>!&|^-]',re.ASCII)
 
 class Error(Exception): pass
@@ -134,7 +137,10 @@ class Parser:
             except (ValueError,UnicodeError): self.error("invalid UTF-8 literal")
             x=node('lit',(value,),S)
         elif v=='-':
-            x=node('neg',(self.need(self.expr(10),F),),F)
+            val=self.expr(10)
+            if val.t in ('i8','i16','i32','i64','f32'):
+                x=node('num33',('minus',self.checked,val),val.t)
+            else:x=node('neg',(self.need(val,F),),F)
         elif v[0].isdigit() and '.' in v:
             val=float(v)
             if not math.isfinite(val):self.error('invalid f64 literal')
@@ -148,6 +154,26 @@ class Parser:
             if v in apps.SIG and v not in self.funcs and v not in self.funcs.records:
                 x=self.application(v,pos)
                 if x.t is None:self.error(v+' is a statement')
+            elif v in num33.NUM:
+                self.funcs.numeric=True
+                value=self.expr()
+                if value.t not in num33.NUM or (v[0]=='f')!=(value.t[0]=='f'):
+                    self.error('convert within integer or floating-point types')
+                self.take(')')
+                x=node('num33',('cast',False,value),v)
+            elif v in num33.SHIFT and v not in self.funcs and v not in self.funcs.records:
+                self.funcs.numeric=True
+                value=self.expr()
+                if value.t not in ('u8','u16','u32',U):self.error('shift requires unsigned value')
+                self.take(',')
+                amount=self.need(self.expr(),U)
+                self.take(')')
+                x=node('num33',(v,False,value,amount),value.t)
+            elif v=='packed_size' and v not in self.funcs and v not in self.funcs.records:
+                record=self.name()
+                if record not in self.funcs.packed:self.error('expected packed struct')
+                self.take(')')
+                x=node('lit',(num33.size(self.funcs.records[record]),),U)
             elif v=='len':
                 target=self.expr()
                 if target.t not in (A,D,S,FA,BB):self.error('len requires bytes, array or str')
@@ -206,6 +232,14 @@ class Parser:
             self.take()
             r=self.expr(OPS[op]+1)
             t=B if op in ('&&','||') else U
+            if x.t in num33.C:
+                self.need(r,x.t)
+                if op in ('<','>','<=','>=','==','!='):
+                    x=node(op,(x,r),B)
+                elif op in ('+','-','*','/') or (x.t!='f32' and op in ('%','|','^','&')):
+                    x=node('num33',(op,self.checked,x,r),x.t)
+                else:self.error('invalid numeric operation')
+                continue
             if op=='+' and x.t==S:
                 t=S
                 self.funcs.hosted=True
@@ -251,7 +285,7 @@ class Parser:
             elif op=='print':
                 self.take('(')
                 value=self.expr()
-                if value.t not in (U,B,S,F):self.error('print expects a scalar or string')
+                if value.t not in (U,B,S,F,*num33.C):self.error('print expects a scalar or string')
                 args=(value,)
                 self.take(')')
             elif op in ('if','while'):
@@ -416,7 +450,9 @@ class Parser:
         return body
     def parse(self):
         while self.tok[0]!='<end>':
-            if self.eat('struct'):
+            packed=self.eat('packed')
+            if packed or self.eat('struct'):
+                if packed:self.take('struct')
                 name=self.name()
                 if name in self.funcs or name in self.funcs.records:self.error('duplicate type or function')
                 self.take('{')
@@ -425,10 +461,12 @@ class Parser:
                     key=self.name()
                     if key in fields:self.error('duplicate field')
                     self.take(':')
-                    if self.tok[0] not in (B,U,F,S):self.error('field requires scalar or str')
+                    if packed and self.tok[0]==S:self.error('packed fields must have a fixed size')
+                    if self.tok[0] not in (B,U,F,S,*num33.C):self.error('field requires scalar or str')
                     fields[key]=self.take()
                     if not self.eat(','):break
                 self.take('}')
+                if packed:self.funcs.packed.add(name)
                 self.funcs.records[name]=fields
                 continue
             self.take('fn')
@@ -441,7 +479,7 @@ class Parser:
                 while True:
                     p=self.name()
                     self.take(':')
-                    if self.tok[0] not in (B,D,U,A,FA,BB,F,S,apps.J,*self.funcs.records):self.error('invalid parameter type')
+                    if self.tok[0] not in (B,D,U,A,FA,BB,F,S,apps.J,*num33.C,*self.funcs.records):self.error('invalid parameter type')
                     if self.tok[0]==apps.J:self.funcs.hosted=True
                     args.append(self.bind(p,self.take()))
                     if not self.eat(','):break
@@ -451,7 +489,7 @@ class Parser:
                 ret=None
             else:
                 self.take('->')
-                if self.tok[0] not in (B,U,S,F,apps.J,*self.funcs.records):self.error('expected scalar, string or struct result')
+                if self.tok[0] not in (B,U,S,F,apps.J,*num33.C,*self.funcs.records):self.error('expected scalar, string or struct result')
                 ret=self.take()
             if ret:self.funcs[name]=(args,ret,[])
             body=self.block(ret)
@@ -483,6 +521,7 @@ class Interpreter:
     def eval(self,x,env):
         op,a=x.op,x.a
         ev=lambda n:self.eval(n,env)
+        if op=='num33':return num33.calc(x,a[0],a[1],*[ev(v) for v in a[2:]])
         if op=='app':
             values=[ev(j) for j in a[1:]]
             try:return apps.call(self,a[0],values)
@@ -635,7 +674,7 @@ class Interpreter:
                 del self.pairs[m:]
             if op=='print':
                 v=ev(a[0])
-                print(v.decode() if a[0].t==S else format(v,'.17g') if a[0].t==F else str(v).lower())
+                print(v.decode() if a[0].t==S else format(v,'.17g') if a[0].t in (F,'f32') else str(v).lower())
             if op=='if':self.execute(a[1] if ev(a[0]) else a[2],env)
             if op=='while':
                 while ev(a[0]):self.execute(a[1],env)
@@ -679,7 +718,7 @@ class Interpreter:
             for _,h in self.handles.values():h.close()
 
 RUNTIME='' if hasattr(__loader__,'archive') else ''.join(Path(__file__).with_name(f).read_text(encoding='utf8') for f in ['runtime.h','fast.h','advanced.h','kernels.h','streams.h','release17.h','release18.h'])
-def ct(t):return {U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
+def ct(t):return {**num33.C,U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
 def sym(x):return 'local'+str(x.a[0])
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -690,6 +729,7 @@ class Emitter:
         self.funcs,self.opt=funcs,opt
         self.unit_counts=set()
         self.lines=[RUNTIME]
+        self.packed=funcs.packed
         self.native=funcs.native
         if self.native:
             self.lines[0]='#define NAMAK_UTF8_ARGS 1\n'+RUNTIME+Path(__file__).with_name('native32.h').read_text()
@@ -768,6 +808,7 @@ class Emitter:
         return bytes(int(i in vals) for i in range(256))
     def expr(self,x):
         op,a=x.op,x.a
+        if op=='num33':return num33.emit(self,x,ct)
         if op=='id':return sym(x)
         if self.opt and op=='+' and (v:=planner.packed(self,x,sym)):return v
         if op=='field':return self.local(x.t,self.expr(a[0])+'.member_'+a[1])
@@ -1106,7 +1147,9 @@ class Emitter:
                 self.write(fn+'('+','.join(self.expr(z) for z in a)+');')
             elif op=='print':
                 v=self.expr(a[0])
-                if a[0].t==F:self.write(f'printf("%.17g\\n",{v});')
+                if a[0].t in num33.C and a[0].t[0]=='i':self.write(f'printf("%" PRId64 "\\n",(int64_t){v});')
+                elif a[0].t in num33.C and a[0].t[0]=='u':self.write(f'output((U){v});')
+                elif a[0].t in (F,'f32'):self.write(f'printf("%.17g\\n",{v});')
                 elif a[0].t==S:self.write(f'printstr({v});')
                 else:self.write(f'output({v});' if a[0].t==U else f'puts({v}?"true":"false");')
             elif op=='store':
@@ -1181,14 +1224,18 @@ class Emitter:
         self.projections={}
         for name,fields in self.funcs.records.items():
             members=list(fields.items())
-            if self.opt and sum(t==B for k,t in members)>1:
+            if name not in self.packed and self.opt and sum(t==B for k,t in members)>1:
                 order=sorted(members,key=lambda f:f[1]==B)
                 if order!=members:
                     members=order
                     self.ir.append(dict(op='group_flags',record=name,fields=[k for k,t in members]))
                     self.notes.append('group boolean fields in internal record '+name)
             defs=''.join(ct(t)+' member_'+k+';' for k,t in members)
+            if name in self.packed:self.write('#pragma pack(push,1)')
             self.write('typedef struct {'+defs+'} '+ct(name)+';')
+            if name in self.packed:
+                self.write('#pragma pack(pop)')
+                self.write(f'_Static_assert(sizeof({ct(name)})=={num33.size(fields)}, "packed size");')
         for name,(args,ret,body) in self.funcs.items():
             self.project=flow.projection(args,ret,body) if self.opt else None
             if name=='main':
@@ -1423,6 +1470,8 @@ def main():
             import ownership
             ownership.check(funcs)
             policy.review(funcs,set(ns.allow))
+        if (funcs.numeric or funcs.packed) and (any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
+            raise Error('fixed-width numbers require the native backend or interpreter')
         if funcs.native and (funcs.hosted or any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
             raise Error('native CLI operations require a standalone native program')
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')

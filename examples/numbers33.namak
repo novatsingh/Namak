@@ -1,0 +1,13 @@
+packed struct Sample { tag:u8, offset:u32, delta:i16, factor:f32 }
+fn adjust(x:i16) -> i16 { return x/i16(2); }
+fn main() {
+    let s=Sample(u8(255),u32(0x80000001),-i16(9),f32(1.25));
+    print(packed_size(Sample));
+    print(rotl(s.offset,1));
+    print(adjust(s.delta));
+    print(s.factor*f32(2.0));
+    print(shr(u16(256),8));
+    print(i8(255));
+    print(i32(40)+i32(2));
+    print(rotr(shl(1,63),63));
+}

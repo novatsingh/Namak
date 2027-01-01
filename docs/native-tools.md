@@ -10,3 +10,9 @@ Build the example with `python3 namak.py build --release --strict --allow read e
 * `buf_view(buffer,start,length)` creates a live byte view. Consume it before reusing the storage. Programs using this operation must bind byte views with let and cannot explicitly drop byte buffers. `buf_move(buffer,destination,source,length)` supports overlap. `find_byte(data,start,value)` returns the first matching position or len(data).
 
 Use a let binding for the result of a function even if the value is unused. The read-only file mapping returned by `read` remains available for random access.
+
+## 0.33.0
+
+See [numbers33.namak](../examples/numbers33.namak). Use explicit casts between integers (`u8`, `u16`, `u32`, `u64`, `i8`, `i16`, `i32`, `i64`) or between `f32` and `f64`. Casts keep the low bits on the supported two's complement GCC and Clang targets. Arithmetic requires identical operand types. Strict or checked integer addition, subtraction, multiplication and negation trap on overflow. Otherwise these operations wrap. Integer division truncates toward zero. Zero division and signed minimum divided by minus one fail. Single precision operations round to binary32 and reject nonfinite results.
+
+`shl`, `shr`, `rotl` and `rotr` take an unsigned value and a u64 count smaller than its width. `packed struct` preserves field order without padding for fixed-size scalar fields. `packed_size(Type)` gives its byte size, checked by a native static assertion. Layout uses host byte order. Continue using explicit byte reads and writes for portable file formats.
