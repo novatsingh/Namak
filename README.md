@@ -57,6 +57,10 @@ Each target accepts a different subset of the language. The native tools use byt
 
 ## Native benchmarks
 
+The [0.38–0.41 benchmark](bench/cpu41/README.md) compares four Namak versions with Rust, C++, Zig, Go and Blood on the same AMD EPYC 9V74 core. With [x86-64-v3 builds](bench/cpu41/results/x86-64-v3.svg), counting commas and newlines in 64 MiB fell from 13.47 ms in 0.38 to 10.33 ms in 0.41. A [separate AVX2 comparison](bench/cpu41/README.md#what-if-c-uses-explicit-avx2) puts hand-vectorized C++ within 7% of Namak on all five file scans.
+
+The largest [portable build](bench/cpu41/results/portable.svg) improvement came from automatic SIMD selection in 0.39. Counting words in varied text fell from 142.87 ms in 0.38 to 10.60 ms in 0.41. With AVX2 available at compile time, the respective times were 10.65 and 10.30 ms.
+
 The [Namak 0.38 comparison](bench/six38/README.md) covers Rust, C++, Zig, Go and Blood on one AMD EPYC 9V74 logical CPU. Namak led the trial-division test. Go counted newlines fastest. Rust led word counting on repeated rows and Zig led on varied text. The [chart](bench/six38/chart.svg), source and all 1,440 timings are available in the benchmark directory.
 
 Mapping the input helped the [line counter](bench/lines.py) finish quickly but increased resident memory. Rust led on word counting in the [separate 0.31 comparison](docs/rust-bench.md). The [0.37 application measurements](bench/native37/README.md) compare two versions of each application, including changes to the source. Recompiling the same program is a different experiment.

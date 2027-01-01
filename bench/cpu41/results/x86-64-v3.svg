@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1190" width="1680" height="1190">
+<title>x86-64-v3 median process time on one Linux logical CPU</title>
+<desc>Lower values are faster. Teal dots show the lowest median in each column.</desc>
+<g font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1680" height="1190" fill="white"/>
+<rect x="0" y="0" width="1680" height="10" fill="#006857"/>
+<text x="50" y="70" font-size="28" fill="#006857" font-weight="700" text-anchor="start">NAMAK   /   CPU BENCHMARKS</text>
+<text x="1625" y="70" font-size="26" fill="#495D73" font-weight="700" text-anchor="end">AMD EPYC 9V74    /    LINUX    /    1 LOGICAL CPU</text>
+<text x="47" y="153" font-size="65" fill="#13243C" font-weight="700" text-anchor="start">Matched x86-64-v3 builds</text>
+<text x="50" y="207" font-size="32" fill="#495D73" font-weight="400" text-anchor="start">Median of 18 runs in milliseconds, including startup. Lower is faster.</text>
+<rect x="50" y="244" width="1580" height="2" fill="#13243C"/>
+<text x="50" y="324" font-size="27" fill="#13243C" font-weight="700" text-anchor="start">Implementation</text>
+<text x="392" y="290" font-size="29" fill="#13243C" font-weight="700" text-anchor="middle">Newlines</text>
+<text x="392" y="328" font-size="25" fill="#495D73" font-weight="400" text-anchor="middle">Repeated</text>
+<text x="614" y="290" font-size="29" fill="#13243C" font-weight="700" text-anchor="middle">Newlines</text>
+<text x="614" y="328" font-size="25" fill="#495D73" font-weight="400" text-anchor="middle">Varied</text>
+<text x="836" y="290" font-size="29" fill="#13243C" font-weight="700" text-anchor="middle">Words</text>
+<text x="836" y="328" font-size="25" fill="#495D73" font-weight="400" text-anchor="middle">Repeated</text>
+<text x="1058" y="290" font-size="29" fill="#13243C" font-weight="700" text-anchor="middle">Words</text>
+<text x="1058" y="328" font-size="25" fill="#495D73" font-weight="400" text-anchor="middle">Varied</text>
+<text x="1280" y="290" font-size="29" fill="#13243C" font-weight="700" text-anchor="middle">Two counts</text>
+<text x="1280" y="328" font-size="25" fill="#495D73" font-weight="400" text-anchor="middle">Commas + LF</text>
+<text x="1502" y="290" font-size="29" fill="#13243C" font-weight="700" text-anchor="middle">Primes</text>
+<text x="1502" y="328" font-size="25" fill="#495D73" font-weight="400" text-anchor="middle">&lt; 200,000</text>
+<rect x="50" y="350" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="398" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Namak 0.38</text>
+<text x="392" y="391" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">8.58</text>
+<rect x="309" y="404" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="404" width="27.23" height="6" fill="#869DB5"/>
+<text x="614" y="391" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">8.19</text>
+<rect x="531" y="404" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="404" width="21.34" height="6" fill="#869DB5"/>
+<text x="836" y="391" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">10.27</text>
+<rect x="753" y="404" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="404" width="16.69" height="6" fill="#869DB5"/>
+<text x="1058" y="391" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">10.65</text>
+<rect x="975" y="404" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="404" width="9.28" height="6" fill="#869DB5"/>
+<text x="1280" y="391" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">13.47</text>
+<rect x="1197" y="404" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="404" width="32.89" height="6" fill="#869DB5"/>
+<text x="1502" y="391" font-size="34" fill="#006857" font-weight="700" text-anchor="middle">17.23</text>
+<circle cx="1424" cy="380" r="7" fill="#006857"/>
+<rect x="1419" y="404" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="404" width="86.14" height="6" fill="#006857"/>
+<rect x="50" y="424" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="472" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Namak 0.39</text>
+<text x="392" y="465" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">8.43</text>
+<rect x="309" y="478" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="478" width="26.76" height="6" fill="#869DB5"/>
+<text x="614" y="465" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">8.04</text>
+<rect x="531" y="478" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="478" width="20.93" height="6" fill="#869DB5"/>
+<text x="836" y="465" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">10.23</text>
+<rect x="753" y="478" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="478" width="16.63" height="6" fill="#869DB5"/>
+<text x="1058" y="465" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">10.23</text>
+<rect x="975" y="478" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="478" width="8.92" height="6" fill="#869DB5"/>
+<text x="1280" y="465" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">12.98</text>
+<rect x="1197" y="478" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="478" width="31.7" height="6" fill="#869DB5"/>
+<text x="1502" y="465" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">18.10</text>
+<rect x="1419" y="478" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="478" width="90.48" height="6" fill="#869DB5"/>
+<rect x="50" y="498" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="546" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Namak 0.40</text>
+<text x="392" y="539" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">8.46</text>
+<rect x="309" y="552" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="552" width="26.84" height="6" fill="#869DB5"/>
+<text x="614" y="539" font-size="34" fill="#006857" font-weight="700" text-anchor="middle">7.99</text>
+<circle cx="536" cy="528" r="7" fill="#006857"/>
+<rect x="531" y="552" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="552" width="20.82" height="6" fill="#006857"/>
+<text x="836" y="539" font-size="34" fill="#006857" font-weight="700" text-anchor="middle">9.94</text>
+<circle cx="758" cy="528" r="7" fill="#006857"/>
+<rect x="753" y="552" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="552" width="16.16" height="6" fill="#006857"/>
+<text x="1058" y="539" font-size="34" fill="#006857" font-weight="700" text-anchor="middle">9.64</text>
+<circle cx="980" cy="528" r="7" fill="#006857"/>
+<rect x="975" y="552" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="552" width="8.4" height="6" fill="#006857"/>
+<text x="1280" y="539" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">13.24</text>
+<rect x="1197" y="552" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="552" width="32.32" height="6" fill="#869DB5"/>
+<text x="1502" y="539" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">17.29</text>
+<rect x="1419" y="552" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="552" width="86.45" height="6" fill="#869DB5"/>
+<rect x="33" y="572" width="1614" height="74" fill="#FFF0E8"/>
+<rect x="50" y="572" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="620" font-size="31" fill="#AA421D" font-weight="700" text-anchor="start">Namak 0.41</text>
+<text x="392" y="613" font-size="34" fill="#006857" font-weight="700" text-anchor="middle">8.16</text>
+<circle cx="314" cy="602" r="7" fill="#006857"/>
+<rect x="309" y="626" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="626" width="25.91" height="6" fill="#006857"/>
+<text x="614" y="613" font-size="34" fill="#AA421D" font-weight="700" text-anchor="middle">8.31</text>
+<rect x="531" y="626" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="626" width="21.65" height="6" fill="#AA421D"/>
+<text x="836" y="613" font-size="34" fill="#AA421D" font-weight="700" text-anchor="middle">10.53</text>
+<rect x="753" y="626" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="626" width="17.12" height="6" fill="#AA421D"/>
+<text x="1058" y="613" font-size="34" fill="#AA421D" font-weight="700" text-anchor="middle">10.30</text>
+<rect x="975" y="626" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="626" width="8.98" height="6" fill="#AA421D"/>
+<text x="1280" y="613" font-size="34" fill="#006857" font-weight="700" text-anchor="middle">10.33</text>
+<circle cx="1202" cy="602" r="7" fill="#006857"/>
+<rect x="1197" y="626" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="626" width="25.23" height="6" fill="#006857"/>
+<text x="1502" y="613" font-size="34" fill="#AA421D" font-weight="700" text-anchor="middle">17.23</text>
+<rect x="1419" y="626" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="626" width="86.16" height="6" fill="#AA421D"/>
+<rect x="50" y="646" width="1580" height="1" fill="#495D73"/>
+<text x="50" y="694" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Rust</text>
+<text x="392" y="687" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">12.73</text>
+<rect x="309" y="700" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="700" width="40.41" height="6" fill="#869DB5"/>
+<text x="614" y="687" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">12.64</text>
+<rect x="531" y="700" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="700" width="32.93" height="6" fill="#869DB5"/>
+<text x="836" y="687" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">59.45</text>
+<rect x="753" y="700" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="700" width="96.61" height="6" fill="#869DB5"/>
+<text x="1058" y="687" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">168.47</text>
+<rect x="975" y="700" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="700" width="146.81" height="6" fill="#869DB5"/>
+<text x="1280" y="687" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">21.26</text>
+<rect x="1197" y="700" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="700" width="51.91" height="6" fill="#869DB5"/>
+<text x="1502" y="687" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">28.48</text>
+<rect x="1419" y="700" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="700" width="142.41" height="6" fill="#869DB5"/>
+<rect x="50" y="720" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="768" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">C++</text>
+<text x="392" y="761" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">52.31</text>
+<rect x="309" y="774" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="774" width="166.0" height="6" fill="#869DB5"/>
+<text x="614" y="761" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">63.73</text>
+<rect x="531" y="774" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="774" width="166.0" height="6" fill="#869DB5"/>
+<text x="836" y="761" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">102.15</text>
+<rect x="753" y="774" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="774" width="166.0" height="6" fill="#869DB5"/>
+<text x="1058" y="761" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">98.26</text>
+<rect x="975" y="774" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="774" width="85.63" height="6" fill="#869DB5"/>
+<text x="1280" y="761" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">67.99</text>
+<rect x="1197" y="774" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="774" width="166.0" height="6" fill="#869DB5"/>
+<text x="1502" y="761" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">33.20</text>
+<rect x="1419" y="774" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="774" width="166.0" height="6" fill="#869DB5"/>
+<rect x="50" y="794" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="842" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Zig</text>
+<text x="392" y="835" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">12.16</text>
+<rect x="309" y="848" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="848" width="38.59" height="6" fill="#869DB5"/>
+<text x="614" y="835" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">11.47</text>
+<rect x="531" y="848" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="848" width="29.88" height="6" fill="#869DB5"/>
+<text x="836" y="835" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">29.85</text>
+<rect x="753" y="848" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="848" width="48.5" height="6" fill="#869DB5"/>
+<text x="1058" y="835" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">29.13</text>
+<rect x="975" y="848" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="848" width="25.39" height="6" fill="#869DB5"/>
+<text x="1280" y="835" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">19.10</text>
+<rect x="1197" y="848" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="848" width="46.64" height="6" fill="#869DB5"/>
+<text x="1502" y="835" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">28.23</text>
+<rect x="1419" y="848" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="848" width="141.17" height="6" fill="#869DB5"/>
+<rect x="50" y="868" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="916" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Go</text>
+<text x="392" y="909" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">11.26</text>
+<rect x="309" y="922" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="922" width="35.72" height="6" fill="#869DB5"/>
+<text x="614" y="909" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">10.24</text>
+<rect x="531" y="922" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="922" width="26.69" height="6" fill="#869DB5"/>
+<text x="836" y="909" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">77.00</text>
+<rect x="753" y="922" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="922" width="125.13" height="6" fill="#869DB5"/>
+<text x="1058" y="909" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">190.49</text>
+<rect x="975" y="922" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="922" width="166.0" height="6" fill="#869DB5"/>
+<text x="1280" y="909" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">16.44</text>
+<rect x="1197" y="922" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="922" width="40.14" height="6" fill="#869DB5"/>
+<text x="1502" y="909" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">19.26</text>
+<rect x="1419" y="922" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="922" width="96.3" height="6" fill="#869DB5"/>
+<rect x="50" y="942" width="1580" height="1" fill="#D7DEE7"/>
+<text x="50" y="990" font-size="31" fill="#13243C" font-weight="700" text-anchor="start">Blood</text>
+<text x="392" y="983" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">12.33</text>
+<rect x="309" y="996" width="166" height="6" fill="#E1E7ED"/>
+<rect x="309" y="996" width="39.13" height="6" fill="#869DB5"/>
+<text x="614" y="983" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">11.97</text>
+<rect x="531" y="996" width="166" height="6" fill="#E1E7ED"/>
+<rect x="531" y="996" width="31.17" height="6" fill="#869DB5"/>
+<text x="836" y="983" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">98.81</text>
+<rect x="753" y="996" width="166" height="6" fill="#E1E7ED"/>
+<rect x="753" y="996" width="160.57" height="6" fill="#869DB5"/>
+<text x="1058" y="983" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">189.99</text>
+<rect x="975" y="996" width="166" height="6" fill="#E1E7ED"/>
+<rect x="975" y="996" width="165.56" height="6" fill="#869DB5"/>
+<text x="1280" y="983" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">19.84</text>
+<rect x="1197" y="996" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1197" y="996" width="48.45" height="6" fill="#869DB5"/>
+<text x="1502" y="983" font-size="34" fill="#13243C" font-weight="400" text-anchor="middle">29.30</text>
+<rect x="1419" y="996" width="166" height="6" fill="#E1E7ED"/>
+<rect x="1419" y="996" width="146.49" height="6" fill="#869DB5"/>
+<rect x="50" y="1016" width="1580" height="2" fill="#13243C"/>
+<circle cx="60" cy="1061" r="8" fill="#006857"/>
+<text x="80" y="1070" font-size="25" fill="#006857" font-weight="700" text-anchor="start">Lowest median</text>
+<text x="325" y="1070" font-size="25" fill="#495D73" font-weight="400" text-anchor="start">Each column starts at zero and has its own scale. Small gaps can be noise.</text>
+<text x="50" y="1115" font-size="25" fill="#495D73" font-weight="400" text-anchor="start">64 MiB cached files. Word totals include lines and bytes. Paired counts cover commas and LF. Primes use trial division.</text>
+<text x="50" y="1160" font-size="25" fill="#13243C" font-weight="700" text-anchor="start">github.com/novatsingh/Namak/tree/main/bench/cpu41</text>
+</g></svg>

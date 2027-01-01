@@ -12,7 +12,10 @@
 - `python3 tests/test_header.py` compiles a standalone decision function and exercises both overflow policies.
 - `make test-apps` builds NamakZip and NamakSearch in a temporary directory. The tests compare decompressed bytes and search results against Python reference implementations.
 - Tests 32 through 37 cover native I/O, integer layout, parallel reductions, byte operations, generic functions and overlapping buffers.
-
+- [CPU dispatch](../tests/test39.py) checks 108 combinations of size, operation and ISA cap.
+- [Training](../tests/test40.py) checks output preservation and profile selection. The dual-compiler test needs the Clang profiling runtime and llvm-profdata.
+- [Optimizer checks](../tests/test41.py) cover legal and rejected scan fusion, byte-index proofs, overflow boundaries and scalar simplification.
+- [The 0.41 benchmark](../bench/cpu41/README.md) compares two target configurations. It is separate from the correctness suite.
 - `python3 tests/test29.py` checks [ownership and lifetime rules](guarantees.md).
 - `python3 tests/test30.py` checks worker restrictions, joins and repeated task outputs.
 - `python3 tests/test31.py` exercises the portable console worker, including fuel exhaustion, output limits and denied host calls.

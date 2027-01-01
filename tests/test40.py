@@ -21,6 +21,10 @@ with tempfile.TemporaryDirectory() as tmp:
         result = sp.run([*cli, src, "-o", out, *options], capture_output=True)
         assert result.returncode and b"Traceback" not in result.stderr, result
         assert before == out.read_bytes()
+    failed = sp.run([*cli, src, "--cc", "gcc", "--train-arg", "invalid", "-o", out],
+                    capture_output=True)
+    assert failed.returncode and b"training failed" in failed.stderr, failed
+    assert out.read_bytes() == before
     clang = shutil.which("clang-19") or shutil.which("clang")
     if clang:
         major = sp.check_output([clang, "-dumpversion"], text=True).split(".")[0]

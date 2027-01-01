@@ -1,0 +1,241 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "affinity": [
+    4
+  ],
+  "system": "Linux 6.18.64",
+  "python": "3.12.16",
+  "versions": {
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "go": "go version go1.24.4 linux/amd64",
+    "zig": "0.14.1",
+    "blood": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
+    "Blood CC": "Debian clang version 19.1.7 (3+b1)"
+  },
+  "rounds": 18,
+  "warmups": 2,
+  "binaries": {
+    "portable": {
+      "measure": [
+        16216,
+        "bbe241d3a34f5771e2748a2dddf982ff38942831c9ba9b550b3ba4eaf96ee93c"
+      ],
+      "Rust": [
+        4620392,
+        "5b413511dbf38f7be41b092308b0fc47080e62ab9a4feef4ba4762df84d94317"
+      ],
+      "C++": [
+        16448,
+        "e9c55ab54cb73a6703721ac6b2d604542aaec0344a3bfa0a9ac8806bf2c9e946"
+      ],
+      "Blood": [
+        162200,
+        "0043e8eca7060e20868516a049abc182c14c79c06634a95364db49a0f77c157d"
+      ],
+      "0.38lines": [
+        22240,
+        "d6da0a284047baebc42702519df4fef7b09050245fea9b6f7a828d8d4217dc84"
+      ],
+      "0.38words": [
+        17312,
+        "16e9b663d61fb3cb0fab51512bead508f23fbdf30b9b7ad67347152dff4f5312"
+      ],
+      "0.38primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.38delimiters": [
+        22256,
+        "8281cca7feda7f8c8de7c355bb2281b5ba704bb28eadda6c028262e8e5b06ac8"
+      ],
+      "0.39lines": [
+        30680,
+        "f915e00223f3c612aee9e9c2ddc27be61074cdf10f3e5cfa14d5256e0a2b1151"
+      ],
+      "0.39words": [
+        25744,
+        "d6d3d3b8b439442102aaa35b3fed46a1f5cc99d6853636b9dc22d39285cf743d"
+      ],
+      "0.39primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.39delimiters": [
+        30704,
+        "b7c1d669d02f4e2d0ceab6bcc3fdc1b66a64a89412d37d84a1d0057c3ffbe6a9"
+      ],
+      "0.40lines": [
+        30680,
+        "f915e00223f3c612aee9e9c2ddc27be61074cdf10f3e5cfa14d5256e0a2b1151"
+      ],
+      "0.40words": [
+        25744,
+        "d6d3d3b8b439442102aaa35b3fed46a1f5cc99d6853636b9dc22d39285cf743d"
+      ],
+      "0.40primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.40delimiters": [
+        30704,
+        "b7c1d669d02f4e2d0ceab6bcc3fdc1b66a64a89412d37d84a1d0057c3ffbe6a9"
+      ],
+      "0.41lines": [
+        30680,
+        "f915e00223f3c612aee9e9c2ddc27be61074cdf10f3e5cfa14d5256e0a2b1151"
+      ],
+      "0.41words": [
+        25744,
+        "d6d3d3b8b439442102aaa35b3fed46a1f5cc99d6853636b9dc22d39285cf743d"
+      ],
+      "0.41primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.41delimiters": [
+        30552,
+        "3e940a23813de85560a55fcfebb4fb8bc221b0bb455d90ece8c38beee3199327"
+      ],
+      "Zig": [
+        919528,
+        "62148e6929eeea74246cf93935f7fe04784b9766f88ae64b2230464c766283ac"
+      ]
+    },
+    "x86-64-v3": {
+      "measure": [
+        16216,
+        "bbe241d3a34f5771e2748a2dddf982ff38942831c9ba9b550b3ba4eaf96ee93c"
+      ],
+      "Rust": [
+        4621480,
+        "b2f94500aa908f78b8596dc5a6bc775238123aee0099a2934b4fa732f5342f3e"
+      ],
+      "C++": [
+        16448,
+        "e9c55ab54cb73a6703721ac6b2d604542aaec0344a3bfa0a9ac8806bf2c9e946"
+      ],
+      "Blood": [
+        158104,
+        "bb3676051c288dbe6fa773c42cf0b85a9642a22c9fd752ad055799a664c7995a"
+      ],
+      "0.38lines": [
+        22264,
+        "ca37eb2ffdf9f301405b1251c55f3ec303dfa69342db34a7641cbe757899a2db"
+      ],
+      "0.38words": [
+        17312,
+        "4aaa339f527fc390d086c37f4f8cf29083f879617ef5009890cf05427b04446a"
+      ],
+      "0.38primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.38delimiters": [
+        22280,
+        "fd7499714fb0bf581b1fa31cc007f31746aa48b70e6a2926e08ee1ff02455bd7"
+      ],
+      "0.39lines": [
+        22272,
+        "1cde902203a958d648c365838247c2391ae3b9d4f55d0b71aa7229da92a348f5"
+      ],
+      "0.39words": [
+        17344,
+        "6d2b4c77db765e863449f047440783272c08739bbad55c14d9ed4ebfbeace5e5"
+      ],
+      "0.39primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.39delimiters": [
+        22288,
+        "f9e3a5eea2f76d08ba852762da435980c42ebe80c03ad7355f3a0b13a79e4d81"
+      ],
+      "0.40lines": [
+        22272,
+        "1cde902203a958d648c365838247c2391ae3b9d4f55d0b71aa7229da92a348f5"
+      ],
+      "0.40words": [
+        17344,
+        "6d2b4c77db765e863449f047440783272c08739bbad55c14d9ed4ebfbeace5e5"
+      ],
+      "0.40primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.40delimiters": [
+        22288,
+        "f9e3a5eea2f76d08ba852762da435980c42ebe80c03ad7355f3a0b13a79e4d81"
+      ],
+      "0.41lines": [
+        22272,
+        "1cde902203a958d648c365838247c2391ae3b9d4f55d0b71aa7229da92a348f5"
+      ],
+      "0.41words": [
+        17344,
+        "6d2b4c77db765e863449f047440783272c08739bbad55c14d9ed4ebfbeace5e5"
+      ],
+      "0.41primes": [
+        16408,
+        "d13519af9910f8f9186a43858f1d4ef2cffd9b39e6b55c1e34458a1ef58af7a8"
+      ],
+      "0.41delimiters": [
+        26256,
+        "fa45bf5688902b8da392cbe89655428390d24e01278b1c6dbb18fbe2350c253f"
+      ],
+      "Zig": [
+        927968,
+        "5a7a8e7ddcf4b28ec8db59ca50c467eb654e24840f15469ecedfb3c36d5499af"
+      ]
+    }
+  },
+  "inputs": {
+    "lines-regular": {
+      "expected": [
+        4194304
+      ],
+      "sha256": "8e100d4df7ee911cbd7d412f13a55ebe9e0c80496b77ee553a889b33baee40f6",
+      "bytes": 67108864
+    },
+    "words-regular": {
+      "expected": [
+        4194304,
+        12582912,
+        67108864
+      ],
+      "sha256": "8e100d4df7ee911cbd7d412f13a55ebe9e0c80496b77ee553a889b33baee40f6",
+      "bytes": 67108864
+    },
+    "lines-varied": {
+      "expected": [
+        2619301
+      ],
+      "sha256": "36e1ee8fd1a8e3a467e22f23e27fb600a651c6b48a300289fbaa9880a0d2a87a",
+      "bytes": 67108864
+    },
+    "words-varied": {
+      "expected": [
+        2619301,
+        12038525,
+        67108864
+      ],
+      "sha256": "36e1ee8fd1a8e3a467e22f23e27fb600a651c6b48a300289fbaa9880a0d2a87a",
+      "bytes": 67108864
+    },
+    "delimiters": {
+      "expected": [
+        1572169,
+        2619301
+      ],
+      "sha256": "07398a7b8ad6587ac78d13bf7f8123625dba75ed97031080814375f4327984df",
+      "bytes": 67108864
+    },
+    "primes": {
+      "expected": [
+        17984
+      ],
+      "limit": 200000
+    }
+  }
+}

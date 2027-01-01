@@ -16,7 +16,13 @@ def run_sample(exe, arg, env=None):
     with tempfile.TemporaryFile(dir=exe.parent) as output:
         start = time.perf_counter_ns()
         try:
-            sp.run([exe.resolve(), str(arg)], stdout=output, env=env, timeout=60, check=True)
+            # A pipe lets communicate() wait for EOF instead of waitpid's
+            # exponential backoff. The latter can round a 17 ms job to 32 ms.
+            child = sp.run([exe.resolve(), str(arg)], stdout=output, stderr=sp.PIPE,
+                           env=env, timeout=60)
+            if child.returncode:
+                detail = child.stderr[-512:].decode("utf8", errors="replace").strip()
+                raise ValueError(f"training failed ({child.returncode}): {detail}")
         except sp.TimeoutExpired:
             raise ValueError("training timed out") from None
         elapsed = time.perf_counter_ns() - start
