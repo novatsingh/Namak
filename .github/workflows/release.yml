@@ -79,8 +79,6 @@ jobs:
           if-no-files-found: error
   apple:
     runs-on: macos-15
-    env:
-      NSUnbufferedIO: YES
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -94,17 +92,35 @@ jobs:
           file dist/Folio.app/Contents/MacOS/NamakApp dist/iOS/Folio.app/NamakApp dist/device/Folio.app/NamakApp
           lipo dist/Folio.app/Contents/MacOS/NamakApp -verify_arch arm64 x86_64
           lipo dist/device/Folio.app/NamakApp -verify_arch arm64
-      - name: Launch native macOS and iOS Simulator apps
-        run: python3 tests/apple.py
-      - name: Package macOS and iOS Simulator previews
+      - name: Launch the native macOS app
+        run: python3 tests/apple.py --macos
+      - name: Package macOS preview
         run: |
           ditto -c -k --keepParent dist/Folio.app dist/Folio-macOS-Universal.zip
-          ditto -c -k --keepParent dist/iOS/Folio.app dist/Folio-iOS-Simulator-$(uname -m).zip
       - uses: actions/upload-artifact@v4
         with:
           name: apple
+          path: dist/Folio-macOS-Universal.zip
+          if-no-files-found: error
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - name: Build the UIKit preview
+        run: |
+          xcodebuild -version
+          python3 namak.py build examples/ui/folio.namak --ios -o dist/iOS/Folio.app
+      - name: Verify UIKit actions on a booted iPhone simulator
+        run: python3 tests/apple.py
+      - name: Package the tested simulator bundle
+        run: ditto -c -k --keepParent dist/iOS/Folio.app dist/Folio-iOS-Simulator-$(uname -m).zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator
           path: |
-            dist/*.zip
+            dist/Folio-iOS-Simulator-*.zip
             dist/Folio-iOS.png
           if-no-files-found: error
   package:
@@ -120,8 +136,15 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: "*"
-          merge-multiple: true
+          name: android
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: apple
           path: dist
       - name: Verify files and run the example
         run: |
@@ -136,7 +159,7 @@ jobs:
           out="$RUNNER_TEMP/assets"
           folder="$RUNNER_TEMP/$name"
           mkdir "$out" "$folder"
-          cp dist/Folio.apk dist/Folio-Android.png dist/Folio-iOS.png dist/Folio-*.zip "$out/"
+          cp dist/Folio.apk dist/Folio-Android.png dist/Folio-*.zip "$out/"
           python3 namak.py build examples/ui/folio.namak --web -o "$folder/Folio"
           cp "$folder/Folio/index.html" "$out/Folio.html"
           git archive HEAD | tar -x -C "$folder"
@@ -157,3 +180,25 @@ jobs:
             exit 1
           fi
           gh release create "v$version" "$RUNNER_TEMP"/assets/* --target "$GITHUB_SHA" --title "Namak $version" --notes-file docs/release.md
+
+  publish-simulator:
+    needs: [package, simulator]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator
+          path: simulator
+      - name: Attach only the verified simulator bundle and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(cat VERSION)"
+          test "$(gh release view "$tag" --json targetCommitish -q .targetCommitish)" = "$GITHUB_SHA"
+          (cd simulator && sha256sum *.zip *.png > SHA256SUMS-iOS.txt)
+          gh release upload "$tag" simulator/*

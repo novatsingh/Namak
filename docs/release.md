@@ -8,7 +8,7 @@ Start with **Folio.apk** for Android 8+ on ARM64 or x86-64. Tap **Add a page** o
 | Folio.html | Offline browser version |
 | Folio-Windows-x64.zip | Portable unsigned Win32 executable |
 | Folio-macOS-Universal.zip | Ad hoc signed AppKit preview for Intel and Apple silicon |
-| Folio-iOS-Simulator ZIP | UIKit preview for Xcode Simulator only |
+| Folio-iOS-Simulator ZIP | UIKit preview for Xcode Simulator only, attached after its separate launch test passes |
 | Namak-0.25.0.zip | Compiler, examples and editor extension |
 
 The desktop previews have no publisher certificates. The physical iOS build requires separate Apple signing. This release uses a new Android application ID and does not import earlier progress.
