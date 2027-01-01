@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['VERSION', '.github/workflows/release.yml']
+    paths: ['VERSION', '.github/workflows/release.yml', 'tests/apple.py']
 permissions:
   contents: read
 jobs:
@@ -79,6 +79,8 @@ jobs:
           if-no-files-found: error
   apple:
     runs-on: macos-15
+    env:
+      NSUnbufferedIO: YES
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6

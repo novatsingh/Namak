@@ -3,11 +3,17 @@ import json,subprocess as sp,time
 from pathlib import Path
 
 def capture(*args):return sp.check_output(args,text=True,timeout=60).strip()
-def sim(*args):return capture('xcrun','simctl',*args)
+def sim(*args):
+    print('simctl',*args,flush=True)
+    return sp.check_output(['xcrun','simctl',*args],text=True,timeout=240).strip()
 app='dist/Folio.app/Contents/MacOS/NamakApp'
 assert capture(app,'--self-test')=='1'
 print('Native AppKit button and screen update passed',flush=True)
-runtimes=json.loads(sim('list','devices','available','-j'))['devices']
+# Simulator service startup and runtime mounting can exceed one minute on cold runners.
+try:runtimes=json.loads(sim('list','devices','available','-j'))['devices']
+except sp.TimeoutExpired:
+    print('Retrying simulator discovery after initial startup',flush=True)
+    runtimes=json.loads(sim('list','devices','available','-j'))['devices']
 phones=[dev for runtime,devices in runtimes.items() if '.iOS-' in runtime
         for dev in devices if dev['name'].startswith('iPhone')]
 if not phones:raise RuntimeError('No iOS simulator runtime installed')
