@@ -99,22 +99,17 @@
       },5);
     }else{
       if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone capture requires a current browser and HTTPS.');
-      // Load the capture module while the user grants permission. A stalled
-      // worklet should never prevent access to a working microphone.
-      let timer;
-      const worklet=ctx.audioWorklet&&typeof AudioWorkletNode==='function'
-        ?Promise.race([
-          ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1').then(()=>true,()=>false),
-          new Promise(resolve=>{timer=setTimeout(()=>resolve(false),900)})
-        ]).finally(()=>clearTimeout(timer)):false;
+      // Select the capture path before opening the mic. Otherwise the
+      // beginning of a phrase can be lost while a stalled module times out.
+      status.textContent='Preparing microphone…';
+      const useWorklet=await s.worklet;
+      if(active!==s)return;
       status.textContent='Allow microphone access to begin.';
       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true}});
       if(active!==s){stream.getTracks().forEach(t=>t.stop());return}
       s.stream=stream;
       status.textContent='Connecting microphone…';
       s.firstFrameTimer=setTimeout(()=>finish(s,'No microphone audio received. Check your input device and try again.'),10000);
-      const useWorklet=await worklet;
-      if(active!==s)return;
       s.source=ctx.createMediaStreamSource(stream);
       if(useWorklet){
         s.node=new AudioWorkletNode(ctx,'dictation-audio');
@@ -182,6 +177,13 @@
     // Resume inside the click gesture. Some platforms wait for an input
     // or output before resolving resume(), so start the worker in parallel.
     s.ctx.resume().catch(e=>finish(s,e.message));
+    if(!demo&&ctx.audioWorklet&&typeof AudioWorkletNode==='function'){
+      let timer;
+      s.worklet=Promise.race([
+        ctx.audioWorklet.addModule('dictation-audio.js?v=2.4.1').then(()=>true,()=>false),
+        new Promise(resolve=>{timer=setTimeout(()=>resolve(false),900)})
+      ]).finally(()=>clearTimeout(timer));
+    }
     try{
       if(!worker)worker=new Worker('dictation-worker.js?v=2.4.1');
       worker.onerror=()=>finish(s,'Could not start local recognition. Check your browser and retry.');

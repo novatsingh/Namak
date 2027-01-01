@@ -132,7 +132,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         print('Capture failed',page.inner_text('#liveToggle'),page.inner_text('#liveState'))
         raise
     print('Simulated microphone',page.get_attribute('#liveText','data-capture'),page.inner_text('#liveState'),page.inner_text('#liveDraft'))
-    expect(page.locator('#liveSaved')).to_contain_text('train leaves',timeout=18000)
+    # Check the beginning on the first pass, before the fake mic can loop.
+    expect(page.locator('#liveSaved')).to_have_text('The train leaves at seven in the morning.',timeout=5000)
     page.click('#liveToggle')
     expect(page.locator('#liveToggle')).to_have_text('Start live',timeout=15000)
     expect(page.locator('#liveDraft')).to_be_empty()
