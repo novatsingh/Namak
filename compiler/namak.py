@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """NAMAK prototype. Standard-library front end, interpreter and C11 emitter."""
-import streams, profiles, apps, native32, num33, parallel34, generic36
+import streams, profiles, apps, native_io, numeric, parallel, generics
 import math
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.37.0"
+NAME, VERSION = "Namak", "0.38.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -27,8 +27,8 @@ WRAPPING={'wrapping_'+fn[8:]:op for op,fn in CHECKED.items()}
 ARITH=set(CHECKED.values())|set(WRAPPING)
 BUILTINS.update({name:((U,U),U) for name in ARITH})
 
-BUILTINS.update(native32.SIG)
-BUILTINS.update(parallel34.SIG)
+BUILTINS.update(native_io.SIG)
+BUILTINS.update(parallel.SIG)
 
 class Program(dict):
     def __init__(self):
@@ -44,7 +44,7 @@ RESERVED = set("struct str f64 fn let var return if else for while in print true
 # Preserve previously valid field, variable and helper names.
 EXTENSIONS=set("span pair mark first second textview bits64 real64 sqrt64 load16le load24le".split())
 RESERVED-=EXTENSIONS|ARITH
-RESERVED.update(num33.NUM)
+RESERVED.update(numeric.NUM)
 LEX = re.compile(r'\s+|//[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_]\w*|0[xX][0-9a-fA-F]+|[0-9]+\.[0-9]+|[0-9]+|=>|->|\.\.|==|!=|<=|>=|&&|\|\||[.(){}\[\];,:=+*/%<>!&|^-]',re.ASCII)
 
 class Error(Exception): pass
@@ -77,7 +77,7 @@ def lex(s):
 class Parser:
     def __init__(self, s, checked=False):
         self.checked=checked
-        self.it = generic36.expand(lex(s),Error,RESERVED) if "[" in s else lex(s)
+        self.it = generics.expand(lex(s),Error,RESERVED) if "[" in s else lex(s)
         self.tok = next(self.it)
         self.env, self.funcs = {}, Program()
         self.uid = 0
@@ -142,7 +142,7 @@ class Parser:
         elif v=='-':
             val=self.expr(10)
             if val.t in ('i8','i16','i32','i64','f32'):
-                x=node('num33',('minus',self.checked,val),val.t)
+                x=node('numeric',('minus',self.checked,val),val.t)
             else:x=node('neg',(self.need(val,F),),F)
         elif v[0].isdigit() and '.' in v:
             val=float(v)
@@ -167,29 +167,29 @@ class Parser:
                 params,result,body=self.funcs.get(kernel,([],None,None))
                 if not body or result!=U or [p.t for p in params]!=[D,D,U,U,U]:
                     self.error('define worker(bytes,bytes,u64,u64,u64) -> u64 before use')
-                parallel34.validate(self.funcs,kernel,self.funcs.workers)
+                parallel.validate(self.funcs,kernel,self.funcs.workers)
                 self.funcs.parallel=True
                 x=node('parallel_sum',(kernel,self.checked,*xs),U)
-            elif v in num33.NUM:
+            elif v in numeric.NUM:
                 self.funcs.numeric=True
                 value=self.expr()
-                if value.t not in num33.NUM or (v[0]=='f')!=(value.t[0]=='f'):
+                if value.t not in numeric.NUM or (v[0]=='f')!=(value.t[0]=='f'):
                     self.error('convert within integer or floating-point types')
                 self.take(')')
-                x=node('num33',('cast',False,value),v)
-            elif v in num33.SHIFT and v not in self.funcs and v not in self.funcs.records:
+                x=node('numeric',('cast',False,value),v)
+            elif v in numeric.SHIFT and v not in self.funcs and v not in self.funcs.records:
                 self.funcs.numeric=True
                 value=self.expr()
                 if value.t not in ('u8','u16','u32',U):self.error('shift requires unsigned value')
                 self.take(',')
                 amount=self.need(self.expr(),U)
                 self.take(')')
-                x=node('num33',(v,False,value,amount),value.t)
+                x=node('numeric',(v,False,value,amount),value.t)
             elif v=='packed_size' and v not in self.funcs and v not in self.funcs.records:
                 record=self.name()
                 if record not in self.funcs.packed:self.error('expected packed struct')
                 self.take(')')
-                x=node('lit',(num33.size(self.funcs.records[record]),),U)
+                x=node('lit',(numeric.size(self.funcs.records[record]),),U)
             elif v=='len':
                 target=self.expr()
                 if target.t not in (A,D,S,FA,BB):self.error('len requires bytes, array or str')
@@ -221,8 +221,8 @@ class Parser:
                     if j: self.take(',')
                     xs.append(self.need(self.expr(),tp))
                 self.take(')')
-                if v in parallel34.SIG:self.funcs.parallel=True
-                if v in native32.SIG:
+                if v in parallel.SIG:self.funcs.parallel=True
+                if v in native_io.SIG:
                     self.funcs.native.add(v)
                 if v in ARITH and v not in self.funcs and v not in self.funcs.records:
                     x=node(WRAPPING.get(v,v),tuple(xs),U)
@@ -249,12 +249,12 @@ class Parser:
             self.take()
             r=self.expr(OPS[op]+1)
             t=B if op in ('&&','||') else U
-            if x.t in num33.C:
+            if x.t in numeric.C:
                 self.need(r,x.t)
                 if op in ('<','>','<=','>=','==','!='):
                     x=node(op,(x,r),B)
                 elif op in ('+','-','*','/') or (x.t!='f32' and op in ('%','|','^','&')):
-                    x=node('num33',(op,self.checked,x,r),x.t)
+                    x=node('numeric',(op,self.checked,x,r),x.t)
                 else:self.error('invalid numeric operation')
                 continue
             if op=='+' and x.t==S:
@@ -302,7 +302,7 @@ class Parser:
             elif op=='print':
                 self.take('(')
                 value=self.expr()
-                if value.t not in (U,B,S,F,*num33.C):self.error('print expects a scalar or string')
+                if value.t not in (U,B,S,F,*numeric.C):self.error('print expects a scalar or string')
                 args=(value,)
                 self.take(')')
             elif op in ('if','while'):
@@ -480,7 +480,7 @@ class Parser:
                     if key in fields:self.error('duplicate field')
                     self.take(':')
                     if packed and self.tok[0]==S:self.error('packed fields must have a fixed size')
-                    if self.tok[0] not in (B,U,F,S,*num33.C):self.error('field requires scalar or str')
+                    if self.tok[0] not in (B,U,F,S,*numeric.C):self.error('field requires scalar or str')
                     fields[key]=self.take()
                     if not self.eat(','):break
                 self.take('}')
@@ -497,7 +497,7 @@ class Parser:
                 while True:
                     p=self.name()
                     self.take(':')
-                    if self.tok[0] not in (B,D,U,A,FA,BB,F,S,apps.J,*num33.C,*self.funcs.records):self.error('invalid parameter type')
+                    if self.tok[0] not in (B,D,U,A,FA,BB,F,S,apps.J,*numeric.C,*self.funcs.records):self.error('invalid parameter type')
                     if self.tok[0]==apps.J:self.funcs.hosted=True
                     args.append(self.bind(p,self.take()))
                     if not self.eat(','):break
@@ -507,7 +507,7 @@ class Parser:
                 ret=None
             else:
                 self.take('->')
-                if self.tok[0] not in (B,U,S,F,apps.J,*num33.C,*self.funcs.records):self.error('expected scalar, string or struct result')
+                if self.tok[0] not in (B,U,S,F,apps.J,*numeric.C,*self.funcs.records):self.error('expected scalar, string or struct result')
                 ret=self.take()
             if ret:self.funcs[name]=(args,ret,[])
             body=self.block(ret)
@@ -549,7 +549,7 @@ class Interpreter:
                 total+=self.execute(body,dict(zip(params,(data,key,ctx,i,jobs))))
                 if a[1] and total>MASK:x.fail('checked_add: u64 overflow')
             return total&MASK
-        if op=='num33':return num33.calc(x,a[0],a[1],*[ev(v) for v in a[2:]])
+        if op=='numeric':return numeric.calc(x,a[0],a[1],*[ev(v) for v in a[2:]])
         if op=='app':
             values=[ev(j) for j in a[1:]]
             try:return apps.call(self,a[0],values)
@@ -573,11 +573,11 @@ class Interpreter:
         if op=='call':
             name=a[0]
             vs=[ev(j) for j in a[1:]]
-            if name in parallel34.SIG:
-                try:return parallel34.call(self,name,vs)
+            if name in parallel.SIG:
+                try:return parallel.call(self,name,vs)
                 except ValueError as e:x.fail(str(e))
-            if name in native32.SIG:
-                try:return native32.call(self,name,vs)
+            if name in native_io.SIG:
+                try:return native_io.call(self,name,vs)
                 except (OSError,ValueError,OverflowError) as e:x.fail(f'{name}: {e}')
             if name in ('read','number','read_view'):
                 i=vs[0]
@@ -749,7 +749,7 @@ class Interpreter:
             for _,h in self.handles.values():h.close()
 
 RUNTIME='' if hasattr(__loader__,'archive') else ''.join(Path(__file__).with_name(f).read_text(encoding='utf8') for f in ['runtime.h','fast.h','advanced.h','kernels.h','streams.h','release17.h','release18.h'])
-def ct(t):return {**num33.C,U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
+def ct(t):return {**numeric.C,U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
 def sym(x):return 'local'+str(x.a[0])
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -765,11 +765,11 @@ class Emitter:
         self.packed=funcs.packed
         self.native=funcs.native
         if self.native:
-            self.lines[0]='#define NAMAK_UTF8_ARGS 1\n'+RUNTIME+Path(__file__).with_name('native32.h').read_text()
-        if self.native & (native32.BYTES35.keys() | native32.BYTES37.keys()):
-            self.lines[0]+=Path(__file__).with_name('bytes35.h').read_text()
-        if self.native & native32.BYTES37.keys():
-            self.lines[0]+=Path(__file__).with_name('bytes37.h').read_text()
+            self.lines[0]='#define NAMAK_UTF8_ARGS 1\n'+RUNTIME+Path(__file__).with_name('native_io.h').read_text()
+        if self.native & (native_io.SCAN_OPS.keys() | native_io.BUFFER_OPS.keys()):
+            self.lines[0]+=Path(__file__).with_name('byte_scan.h').read_text()
+        if self.native & native_io.BUFFER_OPS.keys():
+            self.lines[0]+=Path(__file__).with_name('bit_buffer.h').read_text()
         self.helpers=[]
         self.fixed={}
         self.bits=set()
@@ -848,7 +848,7 @@ class Emitter:
         if op=='parallel_sum':
             values=[self.expr(v) for v in a[2:]]
             return self.local(U,'n34_sum('+','.join(values)+',fn_'+a[0]+','+str(a[1]).lower()+')')
-        if op=='num33':return num33.emit(self,x,ct)
+        if op=='numeric':return numeric.emit(self,x,ct)
         if op=='id':return sym(x)
         if self.opt and op=='+' and (v:=planner.packed(self,x,sym)):return v
         if op=='field':return self.local(x.t,self.expr(a[0])+'.member_'+a[1])
@@ -1188,8 +1188,8 @@ class Emitter:
                 self.write(fn+'('+','.join(self.expr(z) for z in a)+');')
             elif op=='print':
                 v=self.expr(a[0])
-                if a[0].t in num33.C and a[0].t[0]=='i':self.write(f'printf("%" PRId64 "\\n",(int64_t){v});')
-                elif a[0].t in num33.C and a[0].t[0]=='u':self.write(f'output((U){v});')
+                if a[0].t in numeric.C and a[0].t[0]=='i':self.write(f'printf("%" PRId64 "\\n",(int64_t){v});')
+                elif a[0].t in numeric.C and a[0].t[0]=='u':self.write(f'output((U){v});')
                 elif a[0].t in (F,'f32'):self.write(f'printf("%.17g\\n",{v});')
                 elif a[0].t==S:self.write(f'printstr({v});')
                 else:self.write(f'output({v});' if a[0].t==U else f'puts({v}?"true":"false");')
@@ -1255,8 +1255,26 @@ class Emitter:
                 self.block(inner)
                 self.bounded.pop(item,None)
                 self.end()
+    def header(self, name):
+        """Emit only a closed scalar graph. Never fall back to the hosted runtime."""
+        if name == 'main' or name not in self.funcs or not re.fullmatch('[a-zA-Z_][a-zA-Z_0-9]*', name):
+            raise Error('--header requires a named function other than main')
+        args, result, _ = self.funcs[name]
+        if result != U or any(arg.t != U for arg in args):
+            raise Error('--header requires u64 parameters and a u64 result')
+        guard = 'NAMAK_HEADER_' + name
+        self.lines = ['#ifndef ' + guard, '#define ' + guard,
+                      '#include <stdbool.h>', '#include <stdint.h>']
+        params = ', '.join('uint64_t ' + sym(arg) for arg in args) or 'void'
+        self.begin(f'static inline uint64_t namak_{name}({params})')
+        if not scalarssa.lower(self, name, sym, standalone=True):
+            raise Error('--header requires a pure scalar function without runtime checks')
+        self.end()
+        self.write('#endif')
+        return '\n'.join(self.lines) + '\n'
+
     def render(self,batch=False):
-        if self.parallel:self.lines[0]+=Path(__file__).with_name('parallel34.h').read_text()
+        if self.parallel:self.lines[0]+=Path(__file__).with_name('parallel.h').read_text()
         if batch and (self.native or self.parallel):raise Error('native CLI functions cannot use --batch')
         if batch and not passes.accepts_file_batch(self.funcs):raise Error("--batch needs a single-file program using only read(0) or read_view(0,...)")
         if self.opt:
@@ -1277,7 +1295,7 @@ class Emitter:
             self.write('typedef struct {'+defs+'} '+ct(name)+';')
             if name in self.packed:
                 self.write('#pragma pack(pop)')
-                self.write(f'_Static_assert(sizeof({ct(name)})=={num33.size(fields)}, "packed size");')
+                self.write(f'_Static_assert(sizeof({ct(name)})=={numeric.size(fields)}, "packed size");')
         for name,(args,ret,body) in self.funcs.items():
             optimize=self.opt
             if name in self.worker_names:self.opt=False
@@ -1454,6 +1472,9 @@ def main():
             q.add_argument('--locked',action='store_true',help='require a matching module lock when importing')
             q.add_argument('--strict',action='store_true',help='check arithmetic and restrict mutable handles and recursion')
             q.add_argument('--checked',action='store_true',help='check unsigned +, - and * for overflow')
+        if cmd=='emit':
+            q.add_argument('--header', metavar='FUNCTION',
+                           help='emit a standalone C11 header for a pure u64 function')
         if cmd=='check':q.add_argument('--json',action='store_true',help='print a machine-readable diagnostic')
         if cmd=='run':q.add_argument('arguments',nargs=argparse.REMAINDER)
         if cmd in ('build','emit','explain'):q.add_argument('--plain',action='store_true',help='disable NAMAK-specific optimizations')
@@ -1559,6 +1580,11 @@ def main():
         emitter=Emitter(funcs,not getattr(ns,'plain',False))
         if getattr(ns,'batch',False) and getattr(ns,'train',None):raise Error('batch training is unsupported')
         emitter.ieee=getattr(ns,'fp','checked')=='ieee'
+        if ns.cmd == 'emit' and ns.header is not None:
+            if ns.batch or ns.plain:
+                raise Error('--header cannot be combined with --batch or --plain')
+            sys.stdout.write(emitter.header(ns.header))
+            return 0
         code=emitter.render(batch=getattr(ns,'batch',False))
         if getattr(ns,'pairs','paged')=='individual':
             code=code.replace(Path(__file__).with_name('release17.h').read_text(encoding='utf8'),Path(__file__).with_name('individual.h').read_text(encoding='utf8'))

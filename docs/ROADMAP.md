@@ -1,8 +1,8 @@
 # Namak roadmap
 
-[Current release · 0.31.0](https://github.com/novatsingh/Namak/releases/tag/v0.31.0) · [Open issues](https://github.com/novatsingh/Namak/issues)
+[Packaged compiler](https://github.com/novatsingh/Namak/releases/latest) · [Open issues](https://github.com/novatsingh/Namak/issues)
 
-These are proposed next steps. Dates and release numbers are open.
+The next portability checks need real devices. Include CPU, OS and compiler flags when reporting results.
 
 - [x] Add checked arithmetic and structured diagnostics.
 - [x] Restrict mutable array aliases, host capabilities and imported modules in strict mode.

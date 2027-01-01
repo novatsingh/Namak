@@ -1,4 +1,4 @@
-.PHONY: test full-test
+.PHONY: test full-test test-apps
 test:
 	python3 tests/smoke.py
 	python3 tests/test20.py
@@ -19,8 +19,12 @@ test:
 	python3 tests/test35.py
 	python3 tests/test36.py
 	python3 tests/test37.py
-full-test: test
+	python3 tests/test_header.py
+full-test: test test-apps
 	python3 tests/tests.py
 	python3 tests/test17.py
 	python3 tests/test18.py
 	python3 tests/test19.py
+
+test-apps:
+	python3 apps/tests/run.py

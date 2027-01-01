@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
 import services
 base=root/'compiler'
 with zipfile.ZipFile(out/'compiler.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for n in ['optimizer','streams','profiles','passes','apps','web','ownership','tasks','policy','native32','num33','parallel34','generic36']:
+    for n in ['optimizer','streams','profiles','passes','apps','web','ownership','tasks','policy','native_io','numeric','parallel','generics']:
         z.write(base/(n+'.py'),n+'.py')
     z.writestr('services.py','SIG='+repr(services.SIG))
     z.writestr('namak.py',(base/'namak.py').read_text().split('class Interpreter:')[0])

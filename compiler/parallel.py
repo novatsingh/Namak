@@ -1,12 +1,12 @@
 """Worker validation and sequential reference semantics."""
 import os
 from tasks import nodes
-from native32 import BYTES35
+from native_io import SCAN_OPS
 
 U='u64'
 SIG=dict(cpu_count=((),U),atomic_load=((U,),U),atomic_add=((U,U),U),atomic_swap=((U,U),U))
 SAFE={'peek_bits','len','slice','span','textview','min','max','load16le','load24le','find_byte',
-      'float','real64','bits64','sqrt64'} | set(SIG) | set(BYTES35)
+      'float','real64','bits64','sqrt64'} | set(SIG) | set(SCAN_OPS)
 
 
 def validate(funcs, name, seen):
@@ -19,7 +19,7 @@ def validate(funcs, name, seen):
                 validate(funcs,fn,seen)
             elif fn not in SAFE and fn not in funcs.records:
                 node.fail('worker cannot call '+fn)
-        elif node.op not in ('lit','id','field','at','num33','neg','!','let','var','set',
+        elif node.op not in ('lit','id','field','at','numeric','neg','!','let','var','set',
                              'if','while','for','return','+','-','*','/','%','&','|','^',
                              '==','!=','<=','>=','<','>','&&','||','checked_add',
                              'checked_mul','checked_sub'):

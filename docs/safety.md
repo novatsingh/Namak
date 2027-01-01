@@ -25,8 +25,8 @@ Expected output is 9 and 1350. Set the sold quantity to 13 to see an underflow e
 Install the GitHub CLI and download the compiler archive or VSIX from [releases](https://github.com/novatsingh/Namak/releases). Match the exact filename and version you downloaded.
 
 ```sh
-gh attestation verify Namak-0.31.0.zip --repo novatsingh/Namak
-gh attestation verify Namak-0.31.0.vsix --repo novatsingh/Namak
+gh attestation verify Namak-0.38.0.zip --repo novatsingh/Namak
+gh attestation verify Namak-0.38.0.vsix --repo novatsingh/Namak
 ```
 
 Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow publishes after tests pass on main or the dedicated 0.29 and 0.30 release branches. The 0.31 release includes individually attested Folio previews. The earlier 0.25 previews used a separate release process.

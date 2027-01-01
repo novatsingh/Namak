@@ -10,11 +10,11 @@ SIG = dict(path_kind=((D,),U), exit_with=((U,),U), bytes_equal=((D,D),'bool'), c
            buf_view=((M,U,U),D), buf_move=((M,U,U,U),U), find_byte=((D,U,U),U))
 
 
-BYTES35 = dict(load32le=((D,U),U), load64le=((D,U),U), prefix_len=((D,U,D,U,U),U),
+SCAN_OPS = dict(load32le=((D,U),U), load64le=((D,U),U), prefix_len=((D,U,D,U,U),U),
                byte_mask=((D,U,U),U), trailing_zeros=((U,),U), popcount64=((U,),U))
-SIG.update(BYTES35)
-BYTES37=dict(peek_bits=((D,U,U),U), buf_copy=((M,U,D,U,U),U), buf_repeat=((M,U,U,U),U))
-SIG.update(BYTES37)
+SIG.update(SCAN_OPS)
+BUFFER_OPS=dict(peek_bits=((D,U,U),U), buf_copy=((M,U,D,U,U),U), buf_repeat=((M,U,U,U),U))
+SIG.update(BUFFER_OPS)
 
 
 def walk(path, depth=0):

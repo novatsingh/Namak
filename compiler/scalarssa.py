@@ -55,10 +55,10 @@ class Builder:
         if t not in ('bool','u64') or any(p.t not in ('bool','u64') for p in params) or not b or b[-1].op!='return':raise Miss
         env=dict(zip(params,args));self.block(b[:-1],env)
         return self.expr(b[-1].a[0],env)
-def lower(e,name,sym):
+def lower(e,name,sym, *, standalone=False):
     if name=='main':return False
     ps,t,b=e.funcs[name]
-    if len(b)<2 and len(ps)<2:return False
+    if not standalone and len(b)<2 and len(ps)<2:return False
     g=Builder(e)
     try:result=g.function(name,[g.intern(('arg',x.t,sym(x))) for x in ps])
     except (Miss,RecursionError):return False
@@ -75,7 +75,7 @@ def lower(e,name,sym):
             if op=='select':v=f'{a[0]}?{a[1]}:{a[2]}'
             elif op=='!':v='!'+a[0]
             else:v=op.join(a)
-        ty='bool' if typ=='bool' else 'U'
+        ty='bool' if typ=='bool' else ('uint64_t' if standalone else 'U')
         e.write(f'{ty} v{i}={v};')
     e.write(f'return v{result};')
     log(e,'scalar_ssa',b[-1],function=name,graph=g.nodes,live=sorted(needed),result=result)

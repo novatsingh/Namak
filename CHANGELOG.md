@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.0
+
+- Export standalone unsigned functions with `emit --header`.
+- Group compiler internals by feature and update the browser bundle.
+- Exercise both native applications in the full test suite and cover release and safe overflow behavior.
+
 ## 0.37.0
 
 Add bounded bit lookahead, overlap-safe copies and repeating back-references. NamakZip 0.4 uses prefix comparisons and buffer operations. NamakSearch 0.4 adds streaming literal counts. See [the same-machine measurements](bench/native37/README.md).

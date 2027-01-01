@@ -1,13 +1,14 @@
-# Contributing to Namak
+# Working on Namak
 
-Try the [interactive demo](https://novatsingh.github.io/Namak/#code) or [install the current preview](https://github.com/novatsingh/Namak/releases/latest). Choose a [roadmap item](docs/ROADMAP.md) or [report a problem](https://github.com/novatsingh/Namak/issues/new/choose). Include the version, operating system, CPU or phone model, steps, expected result and what happened.
+Start with the smallest program that demonstrates the bug. Include the compiler version, build flags, platform, expected answer and actual output. For private reports use [SECURITY.md](SECURITY.md).
 
-## Before a pull request
+## Follow a program through the compiler
 
-1. Fork this project and branch from `main`. Keep each patch focused on one behavior.
-2. [Set up the isolation dependency](docs/isolation.md), run `make test` and add an example under `tests/`. For a compiler change, compare interpreter output and the compiled result. For browser work follow the [lab guide](lab/README.md). For native interfaces include the target SDK, device and a screenshot of Folio.
-3. Explain how to reproduce the old behavior and verify the fix. List platforms you could check and any you could not. Update the relevant guide with user-facing changes.
+- [namak.py](compiler/namak.py) parses and type-checks the source. Compare `run` with `emit` before changing a code generator.
+- [numeric.py](compiler/numeric.py), [native_io.py](compiler/native_io.py) and [parallel.py](compiler/parallel.py) define scalar, file and worker behavior. Keep the interpreter and native implementation in agreement.
+- [generics.py](compiler/generics.py) specializes the token stream. [scalarssa.py](compiler/scalarssa.py) lowers pure expressions. Test a rejected input as well as a successful one.
+- Browser imports are packaged by [lab/build.py](lab/build.py). Check the [playground](lab/README.md) when changing parser dependencies.
 
-For performance work include the command, input, CPU, compiler, thread count, warm-up policy and repeated measurements. Keep cold starts, single requests and batch throughput separate. Confirm output quality on the same input.
+Add a focused regression under tests and run [the full suite](README.md#work-on-the-compiler). For changes to byte operations, run `make test-apps` on a clean checkout. Report skipped targets. The [roadmap](docs/ROADMAP.md) tracks outstanding work.
 
-Use public or synthetic fixtures. Remove personal recordings, secrets, generated builds and local paths. Identify the license and origin of any new dependency. Preserve upstream notices. Follow the [security policy](SECURITY.md) for private reports.
+For performance changes, preserve the input and reference output. Report the hardware, toolchain, command, worker count, warm-ups, individual trials and memory. Separate the effect of compiler changes from edits to the program being compiled.
