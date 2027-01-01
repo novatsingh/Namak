@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['VERSION', '.github/release-request']
+    paths: ['VERSION', '.github/workflows/release.yml']
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Test Inkpad in Chrome
+      - name: Test Inkpad and Folio in Chrome
         run: |
           python -m pip install playwright==1.55.0
           export CHROME_BIN="$(command -v google-chrome)"
@@ -90,8 +90,8 @@ jobs:
           python3 namak.py build examples/ui/folio.namak --ios -o dist/iOS/Folio.app
           python3 namak.py build examples/ui/folio.namak --ios-device -o dist/device/Folio.app
           file dist/Folio.app/Contents/MacOS/NamakApp dist/iOS/Folio.app/NamakApp dist/device/Folio.app/NamakApp
-          lipo -verify_arch arm64 x86_64 dist/Folio.app/Contents/MacOS/NamakApp
-          lipo -verify_arch arm64 dist/device/Folio.app/NamakApp
+          lipo dist/Folio.app/Contents/MacOS/NamakApp -verify_arch arm64 x86_64
+          lipo dist/device/Folio.app/NamakApp -verify_arch arm64
       - name: Launch native macOS and iOS Simulator apps
         run: python3 tests/apple.py
       - name: Package macOS and iOS Simulator previews
