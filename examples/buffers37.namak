@@ -1,0 +1,9 @@
+// Expand a two-byte pattern into ten bytes and read its first nine bits.
+fn main() {
+    let b=bytebuf(10,0);
+    let seed=buf_copy(b,0,textview("AB"),0,2);
+    let added=buf_repeat(b,seed,seed,len(b)-seed);
+    let data=buf_view(b,0,seed+added);
+    print(peek_bits(data,0,9));
+    write_bytes(data);
+}

@@ -13,6 +13,8 @@ SIG = dict(path_kind=((D,),U), exit_with=((U,),U), bytes_equal=((D,D),'bool'), c
 BYTES35 = dict(load32le=((D,U),U), load64le=((D,U),U), prefix_len=((D,U,D,U,U),U),
                byte_mask=((D,U,U),U), trailing_zeros=((U,),U), popcount64=((U,),U))
 SIG.update(BYTES35)
+BYTES37=dict(peek_bits=((D,U,U),U), buf_copy=((M,U,D,U,U),U), buf_repeat=((M,U,U,U),U))
+SIG.update(BYTES37)
 
 
 def walk(path, depth=0):
@@ -52,6 +54,22 @@ def call(vm, name, args):
             raise ValueError('bad exit code')
         print(args[1].decode(),file=sys.stderr)
         raise SystemExit(i)
+    if name == 'peek_bits':
+        data,offset,width=args
+        if width>24:raise ValueError('lookahead exceeds 24 bits')
+        at=offset//8
+        word=int.from_bytes(data[at:at+4],'little')
+        return (word>>(offset%8)) & ((1<<width)-1)
+    if name == 'buf_copy':
+        out,at,src,start,n=args
+        if at+n>len(out) or start+n>len(src):raise ValueError('invalid copy range')
+        out[at:at+n]=bytes(src[start:start+n])
+        return n
+    if name == 'buf_repeat':
+        out,pos,distance,n=args
+        if distance==0 or distance>pos or pos+n>len(out):raise ValueError('invalid repeat span')
+        for j in range(pos,pos+n):out[j]=out[j-distance]
+        return n
     if name == 'trailing_zeros':return (i&-i).bit_length()-1 if i else 64
     if name == 'popcount64':return i.bit_count()
     if name in ('load32le','load64le'):

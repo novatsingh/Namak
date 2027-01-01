@@ -5,7 +5,7 @@ from native32 import BYTES35
 
 U='u64'
 SIG=dict(cpu_count=((),U),atomic_load=((U,),U),atomic_add=((U,U),U),atomic_swap=((U,U),U))
-SAFE={'len','slice','span','textview','min','max','load16le','load24le','find_byte',
+SAFE={'peek_bits','len','slice','span','textview','min','max','load16le','load24le','find_byte',
       'float','real64','bits64','sqrt64'} | set(SIG) | set(BYTES35)
 
 
