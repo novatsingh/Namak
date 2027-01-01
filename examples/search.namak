@@ -1,0 +1,24 @@
+// Intersect two posting lists and return the match count and sum of line ids.
+fn word(data: bytes, i: u64) -> u64 {
+    return data[i] + 256 * data[i+1] + 65536 * data[i+2] + 16777216 * data[i+3];
+}
+fn main() {
+    let data = read(0);
+    let n = word(data, 0);
+    let seen = array(2456037, 0);
+    for i in 1..n+1 {
+        let x = word(data, i * 4);
+        seen[x] = 1;
+    }
+    var matches = 0;
+    var sum = 0;
+    for j in n+1..len(data)/4 {
+        let key = word(data, j * 4);
+        if seen[key] == 1 {
+            matches = matches + 1;
+            sum = sum + key;
+        }
+    }
+    print(matches);
+    print(sum);
+}

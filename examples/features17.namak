@@ -1,0 +1,11 @@
+fn main() {
+    let name = textview("Namak 0.17");
+    let version = span(name, 6, 4);
+    write("Version ");
+    for b in version { write_bytes(array(1, b)); }
+    print("");
+    let base = mark();
+    let node = pair(9, 16);
+    print_real(sqrt64(float(first(node) + second(node))), 2);
+    rewind(base);
+}

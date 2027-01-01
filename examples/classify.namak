@@ -1,0 +1,34 @@
+// Nearest centroid classification. The first ten vectors are the trained model.
+fn distance(a: bytes, b: bytes) -> u64 {
+    var total = 0;
+    for i in 0..len(a) {
+        let delta = a[i] - b[i];
+        total = total + delta * delta;
+    }
+    return total;
+}
+fn nearest(image: bytes, model: bytes) -> u64 {
+    var label = 0;
+    var best = 18446744073709551615;
+    for k in 0..10 {
+        let center = slice(model, k * 784, (k + 1) * 784);
+        let score = distance(image, center);
+        if score < best {
+            best = score;
+            label = k;
+        }
+    }
+    return label;
+}
+fn main() {
+    let raw = read(0);
+    let model = slice(raw, 0, 7840);
+    let images = slice(raw, 7840, len(raw));
+    let rows = len(images) / 784;
+    let predictions = array(rows, 0);
+    for row in 0..rows {
+        let image = slice(images, row * 784, (row + 1) * 784);
+        predictions[row] = nearest(image, model);
+    }
+    for label in predictions { print(label); }
+}

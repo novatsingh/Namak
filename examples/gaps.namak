@@ -1,0 +1,11 @@
+// Count semicolon-delimited fields starting with a question mark.
+fn main() {
+    let data = read(0);
+    var total = 0;
+    for i in 1..len(data) {
+        if data[i-1] == 59 && data[i] == 63 {
+            total = total + 1;
+        }
+    }
+    print(total);
+}

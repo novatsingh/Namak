@@ -1,0 +1,13 @@
+// Six bytes of search text, then the document. Include overlapping matches.
+fn main() {
+    let data = read(0);
+    var hits = 0;
+    for i in 11..len(data) {
+        if data[i-5] == data[0] && data[i-4] == data[1] &&
+           data[i-3] == data[2] && data[i-2] == data[3] &&
+           data[i-1] == data[4] && data[i] == data[5] {
+            hits = hits + 1;
+        }
+    }
+    print(hits);
+}

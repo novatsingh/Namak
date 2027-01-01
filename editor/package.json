@@ -1,0 +1,83 @@
+{
+  "name": "namak-preview",
+  "publisher": "namak-lab",
+  "version": "0.19.0",
+  "displayName": "Namak Language Preview",
+  "description": "Highlight Namak, check saved files and inspect optimized loops.",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:namak"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "namak",
+        "extensions": [
+          ".namak"
+        ],
+        "aliases": [
+          "Namak"
+        ],
+        "configuration": "./language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "namak",
+        "scopeName": "source.namak",
+        "path": "./syntax.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "namak",
+        "path": "./snippets.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "namak.explain",
+        "title": "Namak: Inspect Optimizer"
+      },
+      {
+        "command": "namak.check",
+        "title": "Namak: Check Saved Program"
+      },
+      {
+        "command": "namak.build",
+        "title": "Namak: Build Saved Program"
+      }
+    ],
+    "configuration": {
+      "title": "Namak",
+      "properties": {
+        "namak.compiler": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Absolute path to namak.exe or namak.py. Required for commands and diagnostics."
+        },
+        "namak.python": {
+          "type": "string",
+          "scope": "machine",
+          "default": "python3",
+          "description": "Python executable for namak.py."
+        }
+      }
+    }
+  }
+}

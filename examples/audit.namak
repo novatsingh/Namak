@@ -1,0 +1,24 @@
+// Inspect record boundaries, potential missing fields, empty fields and blank lines.
+fn main() {
+    let raw = read(0);
+    var crlf = 0;
+    var absent = 0;
+    var empty = 0;
+    var blank = 0;
+    for i in 1..len(raw) {
+        if raw[i-1] == 13 && raw[i] == 10 { crlf = crlf + 1; }
+    }
+    for i in 1..len(raw) {
+        if raw[i-1] == 59 && raw[i] == 63 { absent = absent + 1; }
+    }
+    for i in 1..len(raw) {
+        if raw[i-1] == 59 && raw[i] == 59 { empty = empty + 1; }
+    }
+    for i in 1..len(raw) {
+        if raw[i-1] == 10 && raw[i] == 10 { blank = blank + 1; }
+    }
+    print(crlf);
+    print(absent);
+    print(empty);
+    print(blank);
+}

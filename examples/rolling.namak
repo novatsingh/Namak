@@ -1,0 +1,13 @@
+// Count 60-sample windows whose mean reaches 40 units.
+fn main() {
+    let data = read(0);
+    var hits = 0;
+    for i in 59..len(data) {
+        var total = 0;
+        for j in 0..60 {
+            total = total + data[i-j];
+        }
+        if total >= 2400 { hits = hits + 1; }
+    }
+    print(hits);
+}

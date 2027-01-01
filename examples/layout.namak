@@ -1,0 +1,8 @@
+fn main() {
+    let n = number(0);
+    let a = array(n, 0);
+    for i in 0..n { a[i] = (i * 23 + 7) & 255; }
+    var total = 0;
+    for x in a { total = total + x; }
+    print(total);
+}

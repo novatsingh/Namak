@@ -1,0 +1,4 @@
+// Read one ASCII decimal without whitespace.
+fn main() {
+    print(parse_f64(read(0)));
+}

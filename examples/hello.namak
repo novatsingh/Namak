@@ -1,0 +1,15 @@
+fn fib(n: u64) -> u64 {
+    var a = 0;
+    var b = 1;
+    for i in 0..n {
+        let next = a + b;
+        a = b;
+        b = next;
+    }
+    return a;
+}
+
+fn main() {
+    print("Hello from Namak!");
+    print(fib(20));
+}

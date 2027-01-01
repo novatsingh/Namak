@@ -1,0 +1,6 @@
+// Fixed-point third field in the UCI power dataset.
+struct Totals { valid: u64, missing: u64, watts: u64, peak: u64 }
+fn summarize_meter(d: bytes) -> Totals {
+    let a = column_stats(d, 59, 2, 3);
+    return Totals(a[0], a[1], a[2], a[3]);
+}

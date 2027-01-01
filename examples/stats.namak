@@ -1,0 +1,12 @@
+// Print length, sum, then the count at or above the supplied cutoff.
+fn main() {
+    let data = read(0);
+    let cutoff = number(1);
+    var total = 0;
+    for byte in data {
+        total = total + byte;
+    }
+    print(len(data));
+    print(total);
+    print(count(data, x => x >= cutoff));
+}

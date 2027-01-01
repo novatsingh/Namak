@@ -1,0 +1,62 @@
+// Dataset keys and attribution in RETAIL-NOTICE.txt
+fn show(name: str, amounts: array, key: u64) -> bool {
+    print(name);
+    print_fixed(amounts[key], 3);
+    print_fixed(amounts[key + 128], 3);
+    return true;
+}
+// Each exported record stores the country/sign key, unsigned quantity
+// and thousandths of one pound. Positive and negative totals stay separate.
+fn main() {
+    let data = read(0);
+    let amounts = array(256, 0);
+    if len(data) % 8 != 0 {
+        print("invalid record size");
+    } else {
+        for i in 0..len(data) / 8 {
+            let key = data[i * 8];
+            let qty = data[i * 8 + 1] + 256 * data[i * 8 + 2] + 65536 * data[i * 8 + 3];
+            let price = data[i * 8 + 4] + 256 * data[i * 8 + 5] + 65536 * data[i * 8 + 6] + 16777216 * data[i * 8 + 7];
+            amounts[key] = amounts[key] + qty * price;
+        }
+        print("Country / positive GBP / magnitude of negative GBP");
+        let line0 = show("United Kingdom", amounts, 0);
+        let line1 = show("France", amounts, 1);
+        let line2 = show("Australia", amounts, 2);
+        let line3 = show("Netherlands", amounts, 3);
+        let line4 = show("Germany", amounts, 4);
+        let line5 = show("Norway", amounts, 5);
+        let line6 = show("EIRE", amounts, 6);
+        let line7 = show("Switzerland", amounts, 7);
+        let line8 = show("Spain", amounts, 8);
+        let line9 = show("Poland", amounts, 9);
+        let line10 = show("Portugal", amounts, 10);
+        let line11 = show("Italy", amounts, 11);
+        let line12 = show("Belgium", amounts, 12);
+        let line13 = show("Lithuania", amounts, 13);
+        let line14 = show("Japan", amounts, 14);
+        let line15 = show("Iceland", amounts, 15);
+        let line16 = show("Channel Islands", amounts, 16);
+        let line17 = show("Denmark", amounts, 17);
+        let line18 = show("Cyprus", amounts, 18);
+        let line19 = show("Sweden", amounts, 19);
+        let line20 = show("Austria", amounts, 20);
+        let line21 = show("Israel", amounts, 21);
+        let line22 = show("Finland", amounts, 22);
+        let line23 = show("Bahrain", amounts, 23);
+        let line24 = show("Greece", amounts, 24);
+        let line25 = show("Hong Kong", amounts, 25);
+        let line26 = show("Singapore", amounts, 26);
+        let line27 = show("Lebanon", amounts, 27);
+        let line28 = show("United Arab Emirates", amounts, 28);
+        let line29 = show("Saudi Arabia", amounts, 29);
+        let line30 = show("Czech Republic", amounts, 30);
+        let line31 = show("Canada", amounts, 31);
+        let line32 = show("Unspecified", amounts, 32);
+        let line33 = show("Brazil", amounts, 33);
+        let line34 = show("USA", amounts, 34);
+        let line35 = show("European Community", amounts, 35);
+        let line36 = show("Malta", amounts, 36);
+        let line37 = show("RSA", amounts, 37);
+    }
+}

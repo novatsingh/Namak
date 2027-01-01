@@ -1,0 +1,14 @@
+Source and attribution for retail.bin and the country keys in retail.namak
+
+Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository.
+https://doi.org/10.24432/C5BW33
+Distributed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Adapted for NAMAK. The original spreadsheet is converted to a packed table
+of 541,909 rows. Kept fields are country, quantity and unit price.
+The country key uses first appearance order. A high bit records whether
+quantity times price is negative. The remaining fields are the absolute
+quantity and absolute unit price rounded to thousandths of a pound.
+No customer ID, invoice identifier, timestamps or item descriptions are included.
+This adaptation is also available under CC BY 4.0.

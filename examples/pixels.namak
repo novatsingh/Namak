@@ -1,0 +1,8 @@
+fn main() {
+    let data = read(0);
+    var bright = 0;
+    for ch in data {
+        if min(255, max(61, 2 * ch) - 61) >= 140 { bright = bright + 1; }
+    }
+    print(bright);
+}

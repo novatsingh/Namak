@@ -1,0 +1,9 @@
+// Independent f64 elements allow SIMD and automatic worker selection.
+fn main(){
+    let a=farray(524291,1.5);
+    let b=farray(524291,2.0);
+    for i in 0..len(a) { a[i]=a[i]*b[i]; }
+    var sum=0.0;
+    for x in a { sum=sum+x; }
+    print_real(sum,1);
+}

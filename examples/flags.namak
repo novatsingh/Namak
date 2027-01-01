@@ -1,0 +1,8 @@
+struct Reading { valid: bool, at: u64, missing: bool, value: u64 }
+fn main() {
+    let r = Reading(true, 21, false, 83);
+    print(r.valid);
+    print(r.at);
+    print(r.missing);
+    print(r.value);
+}

@@ -1,0 +1,11 @@
+fn main() {
+    let data = read(0);
+    var sum = 0;
+    var squares = 0;
+    for x in data { sum = sum + x; }
+    for v in data {
+        squares = squares + v * v;
+    }
+    print(sum);
+    print(squares);
+}

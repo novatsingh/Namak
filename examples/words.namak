@@ -1,0 +1,19 @@
+// ASCII whitespace, binary-safe. Count LF, words and bytes.
+fn space(ch: u64) -> bool {
+    return (ch >= 9 && ch <= 13) || ch == 32;
+}
+fn main() {
+    let data = read(0);
+    var lines = 0;
+    var words = 0;
+    var gap = true;
+    for c in data {
+        if c == 10 { lines = lines + 1; }
+        let ws = space(c);
+        if !ws && gap { words = words + 1; }
+        gap = ws;
+    }
+    print(lines);
+    print(words);
+    print(len(data));
+}

@@ -1,0 +1,11 @@
+fn main() {
+    let n = number(0);
+    let width = number(1);
+    var total = 0;
+    for i in 0..n {
+        let bins = array(width, 0);
+        bins[i % width] = i;
+        total = total + bins[i % width] + bins[(i+1)%width];
+    }
+    print(total);
+}

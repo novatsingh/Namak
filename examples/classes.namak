@@ -1,0 +1,4 @@
+fn main() {
+    let text = read(0);
+    print(count(text, c => (c >= 65 && c <= 90) || (c >= 97 && c <= 122)));
+}

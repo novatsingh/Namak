@@ -1,0 +1,22 @@
+fn prime(n: u64) -> bool {
+    var d = 2;
+    var ok = n >= 2;
+    while ok && d <= n / d {
+        if n % d == 0 {
+            ok = false;
+        }
+        d = d + 1;
+    }
+    return ok;
+}
+
+fn main() {
+    let end = number(0);
+    var found = 0;
+    for i in 0..end {
+        if prime(i) {
+            found = found + 1;
+        }
+    }
+    print(found);
+}

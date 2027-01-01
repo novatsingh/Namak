@@ -1,0 +1,8 @@
+import meterlib;
+fn main() {
+    let t = summarize_meter(read(0));
+    print(t.valid);
+    print(t.missing);
+    print(t.watts);
+    print(t.peak);
+}

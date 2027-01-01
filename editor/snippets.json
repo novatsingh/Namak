@@ -1,0 +1,6 @@
+{
+ "Entry":{"prefix":"main","body":["fn main() {","    $0","}"]},
+ "Iterate":{"prefix":"each","body":["for ${1:x} in ${2:data} {","    $0","}"]},
+ "Borrow bytes":{"prefix":"span","body":["let ${1:view} = span(${2:data}, ${3:0}, ${4:8});"]},
+ "Release pair nodes":{"prefix":"pairmark","body":["let ${1:base} = mark();","let ${2:node} = pair(${3:0}, ${4:0});","$0","rewind($1);"]}
+}

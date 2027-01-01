@@ -1,0 +1,4 @@
+fn main() {
+    let input = read(0);
+    print(count(input, c => c == 10));
+}

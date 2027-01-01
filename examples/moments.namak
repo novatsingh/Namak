@@ -1,0 +1,8 @@
+fn main() {
+    let data = read(0);
+    var squares = 0;
+    for v in data {
+        squares = squares + v * v;
+    }
+    print(squares);
+}

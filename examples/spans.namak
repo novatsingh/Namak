@@ -1,0 +1,12 @@
+// Only the middle two slots can be updated through the scoped view.
+fn main() {
+    let a = array(4, 7);
+    borrow_mut(a, cells, 1, 2) {
+        cells[0] = 40;
+        cells[1] = cells[0] + 2;
+    }
+    borrow(a, tail, 2, 2) {
+        for x in tail { print(x); }
+    }
+    drop(a);
+}

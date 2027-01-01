@@ -1,0 +1,17 @@
+// Each exported record stores the country/sign key, unsigned quantity
+// and thousandths of one pound. Positive and negative totals stay separate.
+fn main() {
+    let data = read(0);
+    let amounts = array(256, 0);
+    if len(data) % 8 != 0 {
+        print("invalid record size");
+    } else {
+        for i in 0..len(data) / 8 {
+            let key = data[i * 8];
+            let qty = data[i * 8 + 1] + 256 * data[i * 8 + 2] + 65536 * data[i * 8 + 3];
+            let price = data[i * 8 + 4] + 256 * data[i * 8 + 5] + 65536 * data[i * 8 + 6] + 16777216 * data[i * 8 + 7];
+            amounts[key] = amounts[key] + qty * price;
+        }
+        for amount in amounts { print(amount); }
+    }
+}

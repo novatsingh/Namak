@@ -1,0 +1,17 @@
+fn cost(qty: u64, price: u64) -> u64 {
+    return qty * price;
+}
+fn total(qty: u64, price: u64) -> u64 {
+    var charge = cost(qty, price);
+    if qty > 100 { charge = cost(qty, price) - price; }
+    return charge;
+}
+fn main() {
+    let stock = array(2, 0);
+    borrow_mut(stock, edit) {
+        edit[0] = total(120, 4);
+        edit[1] = total(30, 8);
+    }
+    print(stock[0] + stock[1]);
+    drop(stock);
+}

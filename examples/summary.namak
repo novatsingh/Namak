@@ -1,0 +1,16 @@
+struct Reading { label: str, samples: u64, mean: f64 }
+fn average(label: str, samples: array) -> Reading {
+    var total = 0;
+    for v in samples { total = total + v; }
+    return Reading(label, len(samples), float(total) / float(len(samples)));
+}
+fn main() {
+    let items = array(4, 10);
+    items[2] = 15;
+    let daily = average("Daily average", items);
+    if starts_with(daily.label, "Daily") {
+        print(daily.label);
+        print(daily.samples);
+        print(daily.mean);
+    }
+}

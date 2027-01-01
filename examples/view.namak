@@ -1,0 +1,4 @@
+fn main() {
+    let header = read_view(0, 0, 3);
+    for b in header { print(b); }
+}

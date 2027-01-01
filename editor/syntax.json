@@ -1,0 +1,7 @@
+{"scopeName":"source.namak","patterns":[
+{"name":"comment.line.double-slash.namak","match":"//.*$"},
+{"name":"string.quoted.double.namak","begin":"\"","end":"\"","patterns":[{"name":"constant.character.escape.namak","match":"\\\\."}]},
+{"name":"keyword.control.namak","match":"\\b(fn|struct|let|var|if|else|return|serve|http|archive|lookup|json|async_http|borrow|borrow_mut|range_report|drop|for|in|while|import)\\b"},
+{"name":"storage.type.namak","match":"\\b(u64|str|f64|bool|bytes|array|bytebuf|farray)\\b"},
+{"name":"support.function.namak","match":"\\b(print|load16le|load24le|print_fixed|read|read_view|count|len|max|min|slice|starts_with|number|float|parse_f64|column_stats|bits64|real64|sqrt64|textview|span|pair|first|second|mark|rewind|print_real|write_bytes|write)\\b"},
+{"name":"constant.numeric.namak","match":"\\b(0[xX][0-9a-fA-F]+|[0-9]+(\\.[0-9]+)?|true|false)\\b"}]}

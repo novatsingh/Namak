@@ -1,0 +1,8 @@
+fn contrast(pixel: u64) -> u64 {
+    return min(255, max(61, 2 * pixel) - 61);
+}
+
+fn main() {
+    let pixels = read(0);
+    print(count(pixels, x => contrast(x) >= 140));
+}

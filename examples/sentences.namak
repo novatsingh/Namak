@@ -1,0 +1,12 @@
+// Count potential sentence breaks followed by space, LF or CR.
+fn main() {
+    let data = read(0);
+    var total = 0;
+    for i in 1..len(data) {
+        if (data[i-1] == 33 || data[i-1] == 46 || data[i-1] == 63) &&
+           (data[i] == 32 || data[i] == 10 || data[i] == 13) {
+            total = total + 1;
+        }
+    }
+    print(total);
+}

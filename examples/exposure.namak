@@ -1,0 +1,26 @@
+// Grayscale quality report. Read raw bytes and print sample count,
+// endpoint frequencies, 5th, median, 95th percentile and intensity sum.
+fn rank(bins: array, target: u64) -> u64 {
+    var n = 0;
+    var i = 0;
+    while i < 255 && n + bins[i] < target {
+        n = n + bins[i];
+        i = i + 1;
+    }
+    return i;
+}
+fn main() {
+    let image = read(0);
+    let bins = array(256, 0);
+    for v in image { bins[v] = bins[v] + 1; }
+    let n = len(image);
+    var sum = 0;
+    for i in 0..256 { sum = sum + i * bins[i]; }
+    print(n);
+    print(bins[0]);
+    print(bins[255]);
+    print(rank(bins, (n + 19) / 20));
+    print(rank(bins, (n + 1) / 2));
+    print(rank(bins, n - n / 20));
+    print(sum);
+}

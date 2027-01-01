@@ -1,0 +1,11 @@
+struct Metric { name: str, total: u64, active: bool, ratio: f64 }
+fn main() {
+    let counts = array(4, 10);
+    var total = 0;
+    borrow(counts, view) {
+        for n in view { total = total + n; }
+    }
+    counts[0] = 1;
+    drop(counts);
+    json(Metric("lines\nprocessed", total, true, 0.75));
+}
