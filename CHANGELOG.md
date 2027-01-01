@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.0
+
+Add portable, fuel-metered WebAssembly isolation for Linux, Windows and macOS and a matched Rust benchmark.
+
 ## 0.30.0
 
 Require exactly one await per task and check worker effects across helper calls in strict mode.

@@ -25,11 +25,11 @@ Expected output is 9 and 1350. Set the sold quantity to 13 to see an underflow e
 Install the GitHub CLI and download the compiler archive or VSIX from [releases](https://github.com/novatsingh/Namak/releases). Match the exact filename and version you downloaded.
 
 ```sh
-gh attestation verify Namak-0.30.0.zip --repo novatsingh/Namak
-gh attestation verify Namak-0.30.0.vsix --repo novatsingh/Namak
+gh attestation verify Namak-0.31.0.zip --repo novatsingh/Namak
+gh attestation verify Namak-0.31.0.vsix --repo novatsingh/Namak
 ```
 
-Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow only publishes from main after tests pass. The 0.30 release includes individually attested Folio previews. The earlier 0.25 previews used a separate release process.
+Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow only publishes from main after tests pass. The 0.31 release includes individually attested Folio previews. The earlier 0.25 previews used a separate release process.
 
 ## Trust boundaries
 
@@ -54,7 +54,7 @@ python3 namak.py isolate examples/hello.namak --seconds 3 --memory-mib 128
 
 The parent reads a regular source file of up to 64 KiB. The isolated Python interpreter starts with an empty temporary working directory and a minimal environment. It applies CPU and address-space limits, loads a default-deny seccomp policy and parses the source in the restricted process. It allows basic arithmetic, control flow, pure helpers, bounded array operations and up to 32 KiB of printed output. The worker disallows imports, file operations, network requests, native builds and hosted services. A CPU limit between 1 and 30 seconds is available with one additional second of wall time for startup. Address space is configurable from 64 to 1024 MiB.
 
-Failure to set the limits or load the filter stops execution. There is no automatic fallback to normal execution. On Windows and macOS use a Linux VM for this mode. Other commands do not install this policy. This feature is for local testing. Running untrusted programs for multiple users requires independent isolation, review and monitoring.
+Failure to set the limits or load the filter stops execution. There is no automatic fallback to normal execution. Select this engine explicitly with `--engine linux`. For Windows, macOS and Linux see [portable isolation](isolation.md). Other commands do not install this policy. This feature is for local testing. Running untrusted programs for multiple users requires independent isolation, review and monitoring.
 
 ## Strict permissions in 0.28
 

@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const projects={
   code:{
-    name:'Namak',version:'0.30.0',color:'#96efb9',title:'Code to <br>Wasm.',
+    name:'Namak',version:'0.31.0',color:'#96efb9',title:'Code to <br>Wasm.',
     desc:'Edit a Namak program and run it in this browser. Change the loop limit to see the next Fibonacci number.',
     metric:'64 MiB, line by line.',
     scope:'Elapsed time and peak resident memory for a newline count. Nine warm-cache runs per tool on AMD EPYC 9V74. Namak maps the file. C and Python read chunks, using less memory.',

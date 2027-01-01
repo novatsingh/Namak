@@ -1,15 +1,18 @@
-# Testing Namak 0.28.0
+# Testing Namak 0.31.0
 
-Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, binutils, libseccomp2, Node and development libraries for zlib and SQLite. Run `python3 tests/rust_agreement.py` with Rust installed to check 960 arithmetic outcomes against both engines. See [performance](performance.md) and [the current matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml).
+[Install the pinned Wasmtime package in a virtual environment](isolation.md) first. Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, binutils, libseccomp2, Node and development libraries for zlib and SQLite. Run `python3 tests/rust_agreement.py` with Rust installed to check 960 arithmetic outcomes against both engines. See [performance](performance.md) and [the current matrix](https://github.com/novatsingh/Namak/actions/workflows/test.yml).
 
 - `tests/test26.py` checks unsigned overflow, wrapping, short-circuit behavior, JSON errors, archives, Wasm, C and C++ generation.
-- `tests/test27.py` checks ownership restrictions and the Linux execution policy. On other systems the limited runner must reject the command.
+- `tests/test27.py` checks ownership restrictions and the Linux execution policy. On other systems an explicit `--engine linux` request must fail.
 - `tests/test28.py` checks module locks, permission groups, ELF properties and conservative counter optimization.
 - The release workflow gates publication on Linux, Windows and macOS tests, browser behavior, native app launches, an Android emulator and an iOS simulator. The compiler and previews use GitHub build provenance. Separate checks exercise the public playground and speech service.
 
 ## New compiler checks
 
-Run `python3 tests/test29.py` to exercise [ownership rules](guarantees.md).
+- `python3 tests/test29.py` checks [ownership and lifetime rules](guarantees.md).
+- `python3 tests/test30.py` checks worker restrictions, joins and repeated task outputs.
+- `python3 tests/test31.py` exercises the portable console worker, including fuel exhaustion, output limits and denied host calls.
+- [Compare to Rust](rust-bench.md) on Linux x86-64 using the included harness.
 
 ## Earlier 0.25 release evidence
 

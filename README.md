@@ -1,4 +1,4 @@
-<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.30.0 · Build apps with a typed language."></a>
+<a href="https://novatsingh.github.io/Namak/#code"><img src="docs/banner.svg" width="100%" alt="Namak 0.31.0 · Build apps with a typed language."></a>
 
 <p align="center">
   <a href="https://github.com/novatsingh/Namak/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/novatsingh/Namak?style=flat-square&amp;labelColor=213b32&amp;color=287754"></a>
@@ -15,11 +15,13 @@ Write a command-line tool, a web app or a native interface in Namak. The [playgr
 
 ## Safety and diagnostics
 
-**0.30.0** · Require exactly one await per task and check worker effects across helper calls in strict mode. [Examples and limits](docs/guarantees.md)
+| Version | What you can try |
+| --- | --- |
+| **0.31** | [Run a console program in WebAssembly isolation](docs/isolation.md) on Windows, macOS or Linux. |
+| **0.30** | [Spawn workers and join each task once](docs/guarantees.md#thread-safety-and-task-lifetimes--030). Strict mode checks effects across helper calls. |
+| **0.29** | [Move an array, borrow a view or clone a JSON subtree](docs/guarantees.md). Strict mode tracks ownership and arena lifetimes. |
 
-**0.30.0** · Track JSON moves, scoped loans, array transfers and arena handle lifetimes in strict mode. [Examples and limits](docs/guarantees.md)
-
-Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review program limits and verify compiler downloads. The [0.30 release](https://github.com/novatsingh/Namak/releases/tag/v0.30.0) includes a compiler archive, VS Code extension and tested Folio previews.
+Use [the safety guide](docs/safety.md) to choose arithmetic behavior, review program limits and verify compiler downloads. The [0.31 release](https://github.com/novatsingh/Namak/releases/tag/v0.31.0) includes a compiler archive, VS Code extension and tested Folio previews.
 
 ```sh
 python3 namak.py check --json examples/inventory_checked.namak
@@ -27,7 +29,7 @@ python3 namak.py run --checked examples/inventory_checked.namak
 python3 namak.py check --strict examples/borrow.namak
 ```
 
-Choose `--strict` for new programs. It checks arithmetic, mutable array access, imported module locks and declared host permissions. A file reader needs `--allow read`. The [playground](https://novatsingh.github.io/Namak/#code) runs in strict mode. On Linux, try `python3 namak.py isolate examples/hello.namak` for a separate restricted interpreter. These protections have different scopes.
+Choose `--strict` for new programs. It checks arithmetic, mutable array access, imported module locks and declared host permissions. A file reader needs `--allow read`. The [playground](https://novatsingh.github.io/Namak/#code) runs in strict mode. For a separate console worker, [install the isolation runtime](docs/isolation.md) and run `python namak.py isolate --engine wasm examples/hello.namak`.
 
 [See the 0.25 through 0.28 speed comparison](docs/performance.md) · [Read the 960-case Rust arithmetic test](tests/rust_agreement.py)
 
@@ -35,15 +37,15 @@ Choose `--strict` for new programs. It checks arithmetic, mutable array access, 
 
 <p align="center"><a href="https://novatsingh.github.io/Namak/folio/"><img src="https://novatsingh.github.io/Namak/android.png" width="220" alt="Folio on Android"> &nbsp; <img src="https://novatsingh.github.io/Namak/ios.png" width="220" alt="Folio in iOS Simulator"></a></p>
 
-[Shared UI tutorial](docs/ui.md) · [Open the release](https://github.com/novatsingh/Namak/releases/tag/v0.30.0) · [Download Folio.html](https://github.com/novatsingh/Namak/releases/download/v0.30.0/Folio.html)
+[Shared UI tutorial](docs/ui.md) · [Open the release](https://github.com/novatsingh/Namak/releases/tag/v0.31.0) · [Download Folio.html](https://github.com/novatsingh/Namak/releases/download/v0.31.0/Folio.html)
 
-[**Download Folio.apk**](https://github.com/novatsingh/Namak/releases/download/v0.30.0/Folio.apk) · [Android guide](docs/android.md) · [Read the Namak source](examples/ui/folio.namak)
+[**Download Folio.apk**](https://github.com/novatsingh/Namak/releases/download/v0.31.0/Folio.apk) · [Android guide](docs/android.md) · [Read the Namak source](examples/ui/folio.namak)
 
 Track pages as you read, undo a tap and pick up where you left off. Folio uses native Android controls and local storage. The preview supports Android 8+ on ARM64 and x86-64.
 
-[Windows x64](https://github.com/novatsingh/Namak/releases/download/v0.30.0/Folio-Windows-x64.zip) · [macOS Universal](https://github.com/novatsingh/Namak/releases/download/v0.30.0/Folio-macOS-Universal.zip) · [iOS Simulator and build guide](docs/platforms.md)
+[Windows x64](https://github.com/novatsingh/Namak/releases/download/v0.31.0/Folio-Windows-x64.zip) · [macOS Universal](https://github.com/novatsingh/Namak/releases/download/v0.31.0/Folio-macOS-Universal.zip) · [iOS Simulator and build guide](docs/platforms.md)
 
-[Android screenshot](https://github.com/novatsingh/Namak/releases/download/v0.30.0/Folio-Android.png) · [iOS Simulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.30.0/Folio-iOS.png) · [Release checks](https://github.com/novatsingh/Namak/actions/workflows/test.yml)
+[Android screenshot](https://github.com/novatsingh/Namak/releases/download/v0.31.0/Folio-Android.png) · [iOS Simulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.31.0/Folio-iOS.png) · [Release checks](https://github.com/novatsingh/Namak/actions/workflows/test.yml)
 
 These are development previews. Windows is unsigned, the Mac app is ad hoc signed and the iOS ZIP is for Simulator only.
 
@@ -131,6 +133,20 @@ The interpreter checks floating-point arithmetic. Unsigned operations wrap by de
 
 ## Measurements
 
+### Namak 0.31 and Rust
+
+Median wall time over 24 runs on one AMD EPYC core. Both file programs map the same 64 MiB input. Lower is better.
+
+| Workload | 0.28 strict | 0.31 strict | Rust release | Rust checked |
+| --- | ---: | ---: | ---: | ---: |
+| Newlines | 17.81 ms | **17.63 ms** | 31.61 ms | 36.06 ms |
+| Lines, words and bytes | 88.08 ms | 87.85 ms | **58.01 ms** | 66.99 ms |
+| Primes below 200,000 | 16.49 ms | **16.49 ms** | 26.63 ms | 26.65 ms |
+
+Strict Namak emitted the same machine-code sections across versions on these examples. Rust led on word counting. [Method, raw timings and reproduction steps](docs/rust-bench.md)
+
+### Earlier streaming comparison
+
 ![Newline count on 64 MiB, median elapsed time in milliseconds](docs/measurements.svg)
 
 | Program | Median wall time | Median peak resident memory |
@@ -159,6 +175,9 @@ See [shared UI](docs/ui.md), [local services](docs/services.md) and [the lab bui
 ## Test the compiler
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --only-binary=:all: --require-hashes -r requirements-isolate.txt
 make test
 make full-test
 ```
@@ -170,7 +189,7 @@ The quick test covers native output, applications, local services and browser co
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.30.0/Namak-0.30.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.31.0/Namak-0.31.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

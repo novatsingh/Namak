@@ -41,5 +41,5 @@ with tempfile.TemporaryDirectory() as tmp:
         assert '64 KiB' in run('isolate',src,ok=False)
         assert '64..1024' in run('isolate','--memory-mib','0',src,ok=False)
     else:
-        assert 'requires Linux' in run('isolate',src,ok=False)
+        assert 'requires Linux' in run('isolate','--engine','linux',src,ok=False)
 print('Strict ownership and platform-specific isolation policy passed.')

@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.30.0"
+NAME, VERSION = "Namak", "0.31.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -1298,8 +1298,10 @@ def main():
     p.add_argument('--version',action='version',version=f'{NAME} {VERSION}')
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('tensor',help='emit native tensor kernels for x86 or SM89')
-    iso=sub.add_parser('isolate',help='run a restricted single-file console program on Linux')
+    iso=sub.add_parser('isolate',help='run a restricted single-file console program')
     iso.add_argument('file',type=Path)
+    iso.add_argument('--engine',choices=('linux','wasm'),default='linux' if sys.platform=='linux' else 'wasm')
+    iso.add_argument('--fuel',type=int,help='Wasm instruction budget (default 20000000)')
     iso.add_argument('--seconds',type=int,default=3)
     iso.add_argument('--memory-mib',type=int,default=128)
     add=sub.add_parser('add')
@@ -1370,6 +1372,12 @@ def main():
     ns=p.parse_args()
     try:
         if ns.cmd=='isolate':
+            if ns.engine=='wasm':
+                import portable
+                return portable.launch(ns.file,ns.seconds,ns.memory_mib,
+                                       20000000 if ns.fuel is None else ns.fuel)
+            if ns.fuel is not None:
+                raise ValueError('--fuel requires --engine wasm')
             import limited
             return limited.launch(ns.file,ns.seconds,ns.memory_mib)
         strict=getattr(ns,'strict',False)
