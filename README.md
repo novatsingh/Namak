@@ -13,6 +13,8 @@ Track pages as you read, undo a tap and pick up where you left off. Folio uses n
 
 [Windows x64](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-Windows-x64.zip) · [macOS Universal](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-macOS-Universal.zip) · [iOS Simulator and build guide](docs/platforms.md)
 
+[Android screenshot](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-Android.png) · [iOS Simulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-iOS.png) · [Release checks](https://github.com/novatsingh/Namak/actions/runs/53114786573)
+
 These are development previews. Windows is unsigned, the Mac app is ad hoc signed and the iOS ZIP is for Simulator only.
 
 ## Try Namak in a browser
@@ -58,7 +60,7 @@ Hello from Namak!
 6765
 ```
 
-The [0.22 application test matrix](https://github.com/novatsingh/namak/actions/runs/53112327332) covers Windows, macOS and Ubuntu with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
+The [0.25 application test matrix](https://github.com/novatsingh/namak/actions/runs/53114786625) covers Windows, macOS and Ubuntu with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
 
 ## Read a file in four lines
 

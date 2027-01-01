@@ -1,4 +1,24 @@
-# Testing Namak 0.22.0
+# Testing Namak 0.25.0
+
+## Shared UI and packaging
+
+The [0.25 release jobs](https://github.com/novatsingh/Namak/actions/runs/53114786573) build the same [Folio source](../examples/ui/folio.namak) for each host. The [compiler checks](https://github.com/novatsingh/Namak/actions/runs/53114786625) cover the interpreter and browser backend on Windows, macOS and Ubuntu.
+
+| Target | Release check | Scope |
+| --- | --- | --- |
+| Android | Install the signed APK, launch the Activity, tap controls, restart, change goal, cancel and confirm reset | API 35 x86-64 emulator. ARM64 library built and packaged |
+| Web | Open the generated HTML in Chrome, exercise Wasm callbacks and reload | Browser storage in a local test profile |
+| Windows | Launch the packaged x64 executable and invoke the first native button | Win32, unsigned |
+| macOS | Verify arm64 and x86_64 slices, launch the app and trigger the first native button | Universal binary, ad hoc signed |
+| iOS | Install in iPhone 17 Simulator, launch, invoke the first button and verify state | Device ARM64 bundle compiled separately, no physical-device run |
+
+The mobile checks do not measure performance or prove compatibility on a specific phone. Android previews use an independent ID and test certificate for each milestone. Only install the newest app for everyday testing.
+
+Run `make test` for the quick checks. A C++17 compiler exercises the generated control model. Node runs WebAssembly fixtures. For platform packaging, follow the [native build guide](platforms.md). Earlier release checks cover [Android 0.23](https://github.com/novatsingh/Namak/actions/runs/53113049539) and [shared UI 0.24](https://github.com/novatsingh/Namak/actions/runs/53113263068).
+
+The [Android emulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-Android.png) and [iOS Simulator screenshot](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio-iOS.png) come from the release jobs. The Android APK is 266,847 bytes. Its signing certificate SHA-256 fingerprint is `84aaafb3235d642a4a57fb875e7222726ad8caec195cc12374b5bdc3429550f8`. For the hash of the APK itself, see [SHA256SUMS.txt](https://github.com/novatsingh/Namak/releases/download/v0.25.0/SHA256SUMS.txt).
+
+## Native compiler regression checks
 
 The compiler ran on Debian 13, Python 3.12.16 and GCC 14.2.0. The following results cover different checks and should be read separately.
 

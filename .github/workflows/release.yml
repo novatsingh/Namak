@@ -1,9 +1,5 @@
 name: Publish release
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['VERSION', '.github/workflows/release.yml', 'tests/apple.py']
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
