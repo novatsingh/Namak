@@ -20,4 +20,4 @@ gcc -I"$dir" -march=native -O2 tensor/test.c -lm -o "$dir/test"
 "$dir/test"
 ```
 
-The x86 test passed FP16, FP32 and signed INT8 comparisons plus AVX-512 VNNI tiles on the release host. No GPU or Windows result is claimed. The optional `cuda/test.py` requires a CUDA driver and a locally built `cuda/count.cubin` from the included PTX.
+The x86 test passed FP16, FP32 and signed INT8 comparisons plus AVX-512 VNNI tiles on the release host. The [Windows and macOS checks](https://github.com/novatsingh/namak/actions/runs/53109199512) cover the Python interpreter only. The GPU backend was not tested. The optional `cuda/test.py` requires a CUDA driver and a locally built `cuda/count.cubin` from the included PTX.

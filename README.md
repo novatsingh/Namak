@@ -1,7 +1,7 @@
 ![Namak](docs/banner.svg)
 
 <p align="center"><strong>A typed language for working with bytes, records and numerical loops.</strong></p>
-<p align="center"><a href="https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb"><b>Open in Colab</b></a> · <a href="#quick-start">Quick start</a> · <a href="LANGUAGE.md">Language guide</a> · <a href="editor/README.md">VS Code</a> · <a href="LICENSE">License</a></p>
+<p align="center"><a href="https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb"><b>Open in Colab</b></a> · <a href="#quick-start">Quick start</a> · <a href="LANGUAGE.md">Language guide</a> · <a href="editor/README.md">VS Code</a> · <a href="https://github.com/novatsingh/namak/releases">Downloads</a> · <a href="LICENSE">License</a></p>
 
 ## Quick start
 
@@ -23,7 +23,7 @@ Hello from Namak!
 6765
 ```
 
-The Python commands run the interpreter. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
+The [interpreter example passed on Windows, macOS and Ubuntu](https://github.com/novatsingh/namak/actions/runs/53109199512) with Python 3.12. Native compilation needs a C toolchain. The full compiler suite was tested on Debian x86-64 with GCC. See [test coverage](docs/testing.md) and the [latest checks](https://github.com/novatsingh/namak/actions).
 
 ## Read a file in four lines
 
