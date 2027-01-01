@@ -1,0 +1,78 @@
+name: Namak Lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['lab/**', 'compiler/**', 'examples/ui/folio.namak', '.github/workflows/pages.yml']
+permissions:
+  contents: read
+concurrency:
+  group: namak-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: novatsingh/NamakTTS
+          ref: 888c917ee92a4b2a770c15b570b7a8eda6719f26
+          path: inputs/tts
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: novatsingh/NamakSSR
+          ref: 8a145471b1b8fc380b6ed03d0f0d8c7da3f582be
+          path: inputs/ssr
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build playground and Folio
+        run: NAMAKTTS_DIR=inputs/tts NAMAKSSR_DIR=inputs/ssr python lab/build.py
+      - name: Collect screenshots from the published previews
+        run: |
+          fetch() { curl -fsSL --retry 3 "https://github.com/novatsingh/$1/releases/download/$2/$3" -o "dist/lab/$4.png"; }
+          fetch Namak v0.25.0 Folio-Android.png android
+          fetch Namak v0.25.0 Folio-iOS.png ios
+          fetch NamakTTS v0.7.1 preview.png tts
+          fetch NamakSSR v2.2.1 preview.png ssr
+          file dist/lab/*.png
+      - name: Exercise all four programs and check mobile layout
+        run: |
+          python -m pip install -q playwright==1.55.0
+          python lab/check.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/lab
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  live:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test the live playground, speech APIs and Folio
+        run: |
+          python -m pip install -q playwright==1.55.0
+          python lab/check.py --url https://novatsingh.github.io/Namak/ --live
