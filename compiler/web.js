@@ -83,6 +83,7 @@
     dict_new:()=>put(Object.create(null)),list_new:()=>put([]),json_null:()=>put(null),
     json_text:a=>a,json_bool:b=>put(!!b),json_u64:n=>put(safe(Number(unsigned(n)))),
     json_stringify:i=>put(JSON.stringify(get(i))),json_kind:i=>put(kind(get(i))),
+    json_clone:i=>put(JSON.parse(JSON.stringify(get(i)))),
     json_parse:i=>put(JSON.parse(get(i),(_,v)=>{
       if (typeof v==="number") assert(Number.isFinite(v)&&(!Number.isInteger(v)||Number.isSafeInteger(v)));
       return v;

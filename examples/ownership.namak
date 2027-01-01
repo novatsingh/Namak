@@ -1,0 +1,13 @@
+fn main() {
+    let samples = bytebuf(4, 1);
+    move samples as data;
+    borrow_mut(data, middle, 1, 2) {
+        middle[0] = 7;
+    }
+    print(data[1]);
+    drop(data);
+    let checkpoint = mark();
+    let point = pair(20, 22);
+    print(first(point) + second(point));
+    rewind(checkpoint);
+}

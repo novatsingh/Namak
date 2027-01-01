@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.0
+
+Track JSON moves, scoped loans, array transfers and arena handle lifetimes in strict mode.
+
 ## 0.28.0
 
 Add a locked build policy for reviewed dependencies, stronger native build settings, and reproducible Rust agreement and performance checks.

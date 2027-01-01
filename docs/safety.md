@@ -25,11 +25,11 @@ Expected output is 9 and 1350. Set the sold quantity to 13 to see an underflow e
 Install the GitHub CLI and download the compiler archive or VSIX from [releases](https://github.com/novatsingh/Namak/releases). Match the exact filename and version you downloaded.
 
 ```sh
-gh attestation verify Namak-0.28.0.zip --repo novatsingh/Namak
-gh attestation verify Namak-0.28.0.vsix --repo novatsingh/Namak
+gh attestation verify Namak-0.29.0.zip --repo novatsingh/Namak
+gh attestation verify Namak-0.29.0.vsix --repo novatsingh/Namak
 ```
 
-Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow only publishes from main after tests pass. The 0.28 release includes individually attested Folio previews. The earlier 0.25 previews used a separate release process.
+Verify the included checksums as well. Attestations connect an artifact to a build identity. They do not certify the safety of its code. The automatic compiler workflow only publishes from main after tests pass. The 0.29 release includes individually attested Folio previews. The earlier 0.25 previews used a separate release process.
 
 ## Trust boundaries
 
@@ -42,7 +42,7 @@ Use `python3 namak.py check --strict examples/borrow.namak`. Apply the same flag
 - A mutable array, byte buffer or floating-point array has one binding. Use `borrow` or `borrow_mut` for a scoped view of a u64 array.
 - A single call cannot pass the same mutable binding twice. A for-each loop holds its input read-only until its body finishes.
 - Strict mode rejects recursive functions. Replace them with loops.
-- The interpreter and native compiler still depend on their respective runtimes. This conservative policy covers specific array constructs. It does not establish general memory or thread safety. JSON object identity and native extensions are outside the ownership analysis.
+- The interpreter and native compiler still depend on their respective runtimes. This conservative policy covers specific array constructs. It does not establish general memory or thread safety. From 0.29 strict mode also tracks JSON moves and loans. Native extensions are outside this analysis.
 
 ## Restricted local execution
 
@@ -83,4 +83,4 @@ On Linux strict native builds use dynamic linking, stack protection, fortified l
 
 ### Remaining limits
 
-Ownership restrictions cover specific mutable array bindings. They do not implement Rust lifetimes, borrowing for arbitrary containers, general data-race prevention or a verified native memory model. Application-specific limits on amounts, balances and user actions remain the developer's responsibility. Review crash handling before deployment. No independent security audit has been completed.
+See [ownership and lifetime rules](guarantees.md) for managed arrays, JSON and arena checkpoints. The implementation does not prove general data-race freedom or native memory safety. Application-specific limits on amounts, balances and user actions remain the developer's responsibility. Review crash handling before deployment. No independent security audit has been completed.

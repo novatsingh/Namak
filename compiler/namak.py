@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.28.0"
+NAME, VERSION = "Namak", "0.29.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -221,6 +221,22 @@ class Parser:
         while self.tok[0] not in ('}','return'):
             pos=self.tok[1:]
             op=self.take()
+            if op=='move' and op not in self.env and self.tok[0]!='(':
+                # An ownership transfer is a lexical rename of the same typed
+                # allocation. No runtime alias, extra allocation or copy.
+                old=self.name()
+                owner=self.env.get(old)
+                if not any(s.op=='let' and s.a[0] is owner and owner.t in (A,FA,BB)
+                           and s.a[1].op=='call' for s in body):
+                    self.error('move requires an array owner in the current block')
+                if any(s.op=='let' and s.a[1] is owner for s in body):
+                    self.error('cannot move an aliased owner')
+                self.take('as')
+                new=self.name()
+                if new in self.env:self.error('move destination is already bound')
+                self.take(';')
+                self.env[new]=self.env.pop(old)
+                continue
             if op in ('let','var'):
                 n=self.name()
                 self.take('=')
@@ -263,10 +279,10 @@ class Parser:
                     count=self.need(self.expr(),U)
                     region=(begin,count)
                 self.take(')')
-                if not any(x.op=='let' and x.a[0] is owner and x.a[1].op=='call' and x.a[1].a[0]=='array' for x in body):
+                if not any(x.op=='let' and x.a[0] is owner and x.a[1].op=='call' and x.a[1].a[0] in ('array',FA,BB) for x in body):
                     self.error('borrow requires an array declared in this block')
                 if any(x.op=='let' and x.a[1] is owner for x in body):self.error('owner already aliased')
-                view=self.bind(alias,A)
+                view=self.bind(alias,owner.t)
                 del self.env[alias]
                 inner=self.block(loop=view)
                 def safe(x):
@@ -1013,9 +1029,14 @@ class Emitter:
                 if len(a)==5:
                     start=self.local(U,self.expr(a[3]))
                     size=self.local(U,self.expr(a[4]))
-                    self.write(f'Array {sym(a[1])}=borrow_region({sym(a[0])},{start},{size});')
+                    if a[0].t==A:
+                        self.write(f'Array {sym(a[1])}=borrow_region({sym(a[0])},{start},{size});')
+                    else:
+                        origin=sym(a[0])
+                        self.write(f'if({start}>{origin}.n || {size}>{origin}.n-{start})fail("borrow out of range");')
+                        self.write(f'{ct(a[0].t)} {sym(a[1])}={{{start}?{origin}.p+{start}:{origin}.p,{size}}};')
                     passes.log(self,'bounded_view',s)
-                else:self.write(f'Array {sym(a[1])}={sym(a[0])};')
+                else:self.write(f'{ct(a[0].t)} {sym(a[1])}={sym(a[0])};')
                 self.block(a[2])
                 self.end()
                 passes.log(self,'exclusive_borrow' if op=='borrow_mut' else 'readonly_borrow',s)

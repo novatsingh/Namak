@@ -13,7 +13,7 @@ SIG = {
     'contains':((S,S),B),'ends_with':((S,S),B),'replace':((S,S,S),S),
     'substr':((S,U,U),S),'split':((S,S),J),'join':((J,S),S),
     'decimal':((U,),S),'parse_u64':((S,),U),'is_u64':((S,),B),
-    'json_parse':((S,),J),'json_stringify':((J,),S),'json_kind':((J,),S),
+    'json_clone':((J,),J),'json_parse':((S,),J),'json_stringify':((J,),S),'json_kind':((J,),S),
     'dict_new':((),J),'list_new':((),J),'json_null':((),J),
     'json_text':((S,),J),'json_u64':((U,),J),'json_bool':((B,),J),'json_real':((F,),J),
     'as_str':((J,),S),'as_u64':((J,),U),'as_bool':((J,),B),'as_real':((J,),F),
@@ -88,6 +88,7 @@ def invoke(vm,name,*args):
     if name=='parse_u64':
         if not digits(a):raise ValueError('invalid unsigned integer')
         return int(a.lstrip('0') or '0')
+    if name=='json_clone':return parsed(encode(a))
     if name=='json_parse':return parsed(a)
     if name=='json_stringify':return encode(a)
     if name=='json_kind':

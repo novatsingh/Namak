@@ -7,6 +7,10 @@ Run `make full-test` on x86-64 Linux with Python 3.11+, GCC, a C++17 compiler, b
 - `tests/test28.py` checks module locks, permission groups, ELF properties and conservative counter optimization.
 - The release workflow gates publication on Linux, Windows and macOS tests, browser behavior, native app launches, an Android emulator and an iOS simulator. The compiler and previews use GitHub build provenance. Separate checks exercise the public playground and speech service.
 
+## New compiler checks
+
+Run `python3 tests/test29.py` to exercise [ownership rules](guarantees.md).
+
 ## Earlier 0.25 release evidence
 
 
