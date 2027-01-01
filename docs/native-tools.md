@@ -30,3 +30,9 @@ The 0.34 CLI also adds `bytes_equal(a,b)`, `exit_with(status)` for a silent exit
 The [byte scan](../examples/bytes35.namak) counts up to 64 positions at a time. `byte_mask(data,start,value)` returns a u64 whose bit i means the byte at start+i equals value. Missing lanes are zero, including at EOF. `trailing_zeros(0)` is 64. `popcount64(x)` counts set bits. `prefix_len(a,i,b,j,n)` compares two complete n-byte spans and returns their shared prefix length. `load32le` and `load64le` read unaligned integers with explicit byte order. All inputs are bounds checked. These operations can be called in parallel workers.
 
 Native code selects SSE2, AVX2 or AVX-512BW masks according to the build target. Prefix comparison uses SSE2 or AVX2 where enabled. Other targets use portable code. Use the portable CPU target for distribution. Native tuning may require instructions unavailable on another machine.
+
+## 0.36.0
+
+Define a generic function with a bracketed list of type parameters, as in `fn smaller[T](a:T,b:T) -> T`. Supply the types explicitly at a call, as in `smaller[u32](a,b)`. See [generic36.namak](../examples/generic36.namak). The compiler generates one ordinary function for each used combination of types. Nested calls can pass through type parameters. Each specialization goes through the normal type, ownership and permission checks selected for the program.
+
+Define templates before use. Choose distinct type parameter names and reserve them for types and casts throughout the function body. Generic bodies are checked when instantiated. Primitive types and previously declared records are supported within the existing argument and return restrictions. There is no generic recursion, type inference, generic record declaration or runtime type dispatch. The compiler limits expansion to 512 instances, depth 64 and 500,000 instantiated tokens per program.

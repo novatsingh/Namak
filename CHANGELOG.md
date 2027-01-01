@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0
+
+Specialize explicitly typed generic functions before the normal type and permission checks.
+
 ## 0.35.0
 
 Add bounded SIMD byte masks, common-prefix length, bit counting and unaligned little-endian loads.

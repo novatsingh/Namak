@@ -17,6 +17,7 @@ test:
 	python3 tests/test33.py
 	python3 tests/test34.py
 	python3 tests/test35.py
+	python3 tests/test36.py
 full-test: test
 	python3 tests/tests.py
 	python3 tests/test17.py

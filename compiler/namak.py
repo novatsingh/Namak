@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """NAMAK prototype. Standard-library front end, interpreter and C11 emitter."""
-import streams, profiles, apps, native32, num33, parallel34
+import streams, profiles, apps, native32, num33, parallel34, generic36
 import math
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.35.0"
+NAME, VERSION = "Namak", "0.36.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -77,7 +77,7 @@ def lex(s):
 class Parser:
     def __init__(self, s, checked=False):
         self.checked=checked
-        self.it = lex(s)
+        self.it = generic36.expand(lex(s),Error,RESERVED) if "[" in s else lex(s)
         self.tok = next(self.it)
         self.env, self.funcs = {}, Program()
         self.uid = 0
