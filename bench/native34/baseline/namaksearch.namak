@@ -1,0 +1,1630 @@
+// Byte-exact, case-sensitive search. The CLI rejects empty and multiline queries.
+// Seek is generated for all byte values, to use 0.31's bounded memchr pass.
+fn seek(data: bytes, start: u64, ch: u64) -> u64 {
+    let n = len(data);
+    var i = start;
+    if ch <= 127 {
+        if ch <= 63 {
+            if ch <= 31 {
+                if ch <= 15 {
+                    if ch <= 7 {
+                        if ch <= 3 {
+                            if ch <= 1 {
+                                if ch <= 0 {
+                                    while i < n && data[i] != 0 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 1 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 2 {
+                                    while i < n && data[i] != 2 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 3 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 5 {
+                                if ch <= 4 {
+                                    while i < n && data[i] != 4 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 5 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 6 {
+                                    while i < n && data[i] != 6 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 7 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 11 {
+                            if ch <= 9 {
+                                if ch <= 8 {
+                                    while i < n && data[i] != 8 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 9 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 10 {
+                                    while i < n && data[i] != 10 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 11 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 13 {
+                                if ch <= 12 {
+                                    while i < n && data[i] != 12 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 13 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 14 {
+                                    while i < n && data[i] != 14 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 15 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 23 {
+                        if ch <= 19 {
+                            if ch <= 17 {
+                                if ch <= 16 {
+                                    while i < n && data[i] != 16 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 17 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 18 {
+                                    while i < n && data[i] != 18 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 19 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 21 {
+                                if ch <= 20 {
+                                    while i < n && data[i] != 20 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 21 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 22 {
+                                    while i < n && data[i] != 22 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 23 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 27 {
+                            if ch <= 25 {
+                                if ch <= 24 {
+                                    while i < n && data[i] != 24 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 25 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 26 {
+                                    while i < n && data[i] != 26 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 27 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 29 {
+                                if ch <= 28 {
+                                    while i < n && data[i] != 28 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 29 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 30 {
+                                    while i < n && data[i] != 30 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 31 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if ch <= 47 {
+                    if ch <= 39 {
+                        if ch <= 35 {
+                            if ch <= 33 {
+                                if ch <= 32 {
+                                    while i < n && data[i] != 32 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 33 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 34 {
+                                    while i < n && data[i] != 34 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 35 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 37 {
+                                if ch <= 36 {
+                                    while i < n && data[i] != 36 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 37 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 38 {
+                                    while i < n && data[i] != 38 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 39 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 43 {
+                            if ch <= 41 {
+                                if ch <= 40 {
+                                    while i < n && data[i] != 40 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 41 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 42 {
+                                    while i < n && data[i] != 42 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 43 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 45 {
+                                if ch <= 44 {
+                                    while i < n && data[i] != 44 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 45 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 46 {
+                                    while i < n && data[i] != 46 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 47 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 55 {
+                        if ch <= 51 {
+                            if ch <= 49 {
+                                if ch <= 48 {
+                                    while i < n && data[i] != 48 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 49 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 50 {
+                                    while i < n && data[i] != 50 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 51 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 53 {
+                                if ch <= 52 {
+                                    while i < n && data[i] != 52 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 53 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 54 {
+                                    while i < n && data[i] != 54 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 55 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 59 {
+                            if ch <= 57 {
+                                if ch <= 56 {
+                                    while i < n && data[i] != 56 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 57 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 58 {
+                                    while i < n && data[i] != 58 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 59 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 61 {
+                                if ch <= 60 {
+                                    while i < n && data[i] != 60 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 61 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 62 {
+                                    while i < n && data[i] != 62 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 63 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if ch <= 95 {
+                if ch <= 79 {
+                    if ch <= 71 {
+                        if ch <= 67 {
+                            if ch <= 65 {
+                                if ch <= 64 {
+                                    while i < n && data[i] != 64 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 65 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 66 {
+                                    while i < n && data[i] != 66 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 67 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 69 {
+                                if ch <= 68 {
+                                    while i < n && data[i] != 68 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 69 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 70 {
+                                    while i < n && data[i] != 70 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 71 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 75 {
+                            if ch <= 73 {
+                                if ch <= 72 {
+                                    while i < n && data[i] != 72 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 73 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 74 {
+                                    while i < n && data[i] != 74 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 75 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 77 {
+                                if ch <= 76 {
+                                    while i < n && data[i] != 76 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 77 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 78 {
+                                    while i < n && data[i] != 78 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 79 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 87 {
+                        if ch <= 83 {
+                            if ch <= 81 {
+                                if ch <= 80 {
+                                    while i < n && data[i] != 80 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 81 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 82 {
+                                    while i < n && data[i] != 82 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 83 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 85 {
+                                if ch <= 84 {
+                                    while i < n && data[i] != 84 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 85 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 86 {
+                                    while i < n && data[i] != 86 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 87 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 91 {
+                            if ch <= 89 {
+                                if ch <= 88 {
+                                    while i < n && data[i] != 88 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 89 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 90 {
+                                    while i < n && data[i] != 90 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 91 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 93 {
+                                if ch <= 92 {
+                                    while i < n && data[i] != 92 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 93 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 94 {
+                                    while i < n && data[i] != 94 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 95 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if ch <= 111 {
+                    if ch <= 103 {
+                        if ch <= 99 {
+                            if ch <= 97 {
+                                if ch <= 96 {
+                                    while i < n && data[i] != 96 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 97 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 98 {
+                                    while i < n && data[i] != 98 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 99 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 101 {
+                                if ch <= 100 {
+                                    while i < n && data[i] != 100 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 101 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 102 {
+                                    while i < n && data[i] != 102 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 103 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 107 {
+                            if ch <= 105 {
+                                if ch <= 104 {
+                                    while i < n && data[i] != 104 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 105 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 106 {
+                                    while i < n && data[i] != 106 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 107 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 109 {
+                                if ch <= 108 {
+                                    while i < n && data[i] != 108 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 109 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 110 {
+                                    while i < n && data[i] != 110 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 111 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 119 {
+                        if ch <= 115 {
+                            if ch <= 113 {
+                                if ch <= 112 {
+                                    while i < n && data[i] != 112 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 113 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 114 {
+                                    while i < n && data[i] != 114 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 115 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 117 {
+                                if ch <= 116 {
+                                    while i < n && data[i] != 116 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 117 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 118 {
+                                    while i < n && data[i] != 118 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 119 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 123 {
+                            if ch <= 121 {
+                                if ch <= 120 {
+                                    while i < n && data[i] != 120 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 121 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 122 {
+                                    while i < n && data[i] != 122 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 123 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 125 {
+                                if ch <= 124 {
+                                    while i < n && data[i] != 124 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 125 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 126 {
+                                    while i < n && data[i] != 126 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 127 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        if ch <= 191 {
+            if ch <= 159 {
+                if ch <= 143 {
+                    if ch <= 135 {
+                        if ch <= 131 {
+                            if ch <= 129 {
+                                if ch <= 128 {
+                                    while i < n && data[i] != 128 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 129 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 130 {
+                                    while i < n && data[i] != 130 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 131 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 133 {
+                                if ch <= 132 {
+                                    while i < n && data[i] != 132 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 133 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 134 {
+                                    while i < n && data[i] != 134 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 135 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 139 {
+                            if ch <= 137 {
+                                if ch <= 136 {
+                                    while i < n && data[i] != 136 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 137 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 138 {
+                                    while i < n && data[i] != 138 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 139 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 141 {
+                                if ch <= 140 {
+                                    while i < n && data[i] != 140 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 141 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 142 {
+                                    while i < n && data[i] != 142 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 143 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 151 {
+                        if ch <= 147 {
+                            if ch <= 145 {
+                                if ch <= 144 {
+                                    while i < n && data[i] != 144 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 145 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 146 {
+                                    while i < n && data[i] != 146 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 147 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 149 {
+                                if ch <= 148 {
+                                    while i < n && data[i] != 148 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 149 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 150 {
+                                    while i < n && data[i] != 150 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 151 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 155 {
+                            if ch <= 153 {
+                                if ch <= 152 {
+                                    while i < n && data[i] != 152 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 153 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 154 {
+                                    while i < n && data[i] != 154 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 155 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 157 {
+                                if ch <= 156 {
+                                    while i < n && data[i] != 156 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 157 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 158 {
+                                    while i < n && data[i] != 158 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 159 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if ch <= 175 {
+                    if ch <= 167 {
+                        if ch <= 163 {
+                            if ch <= 161 {
+                                if ch <= 160 {
+                                    while i < n && data[i] != 160 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 161 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 162 {
+                                    while i < n && data[i] != 162 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 163 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 165 {
+                                if ch <= 164 {
+                                    while i < n && data[i] != 164 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 165 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 166 {
+                                    while i < n && data[i] != 166 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 167 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 171 {
+                            if ch <= 169 {
+                                if ch <= 168 {
+                                    while i < n && data[i] != 168 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 169 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 170 {
+                                    while i < n && data[i] != 170 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 171 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 173 {
+                                if ch <= 172 {
+                                    while i < n && data[i] != 172 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 173 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 174 {
+                                    while i < n && data[i] != 174 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 175 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 183 {
+                        if ch <= 179 {
+                            if ch <= 177 {
+                                if ch <= 176 {
+                                    while i < n && data[i] != 176 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 177 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 178 {
+                                    while i < n && data[i] != 178 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 179 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 181 {
+                                if ch <= 180 {
+                                    while i < n && data[i] != 180 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 181 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 182 {
+                                    while i < n && data[i] != 182 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 183 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 187 {
+                            if ch <= 185 {
+                                if ch <= 184 {
+                                    while i < n && data[i] != 184 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 185 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 186 {
+                                    while i < n && data[i] != 186 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 187 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 189 {
+                                if ch <= 188 {
+                                    while i < n && data[i] != 188 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 189 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 190 {
+                                    while i < n && data[i] != 190 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 191 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if ch <= 223 {
+                if ch <= 207 {
+                    if ch <= 199 {
+                        if ch <= 195 {
+                            if ch <= 193 {
+                                if ch <= 192 {
+                                    while i < n && data[i] != 192 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 193 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 194 {
+                                    while i < n && data[i] != 194 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 195 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 197 {
+                                if ch <= 196 {
+                                    while i < n && data[i] != 196 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 197 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 198 {
+                                    while i < n && data[i] != 198 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 199 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 203 {
+                            if ch <= 201 {
+                                if ch <= 200 {
+                                    while i < n && data[i] != 200 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 201 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 202 {
+                                    while i < n && data[i] != 202 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 203 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 205 {
+                                if ch <= 204 {
+                                    while i < n && data[i] != 204 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 205 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 206 {
+                                    while i < n && data[i] != 206 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 207 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 215 {
+                        if ch <= 211 {
+                            if ch <= 209 {
+                                if ch <= 208 {
+                                    while i < n && data[i] != 208 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 209 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 210 {
+                                    while i < n && data[i] != 210 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 211 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 213 {
+                                if ch <= 212 {
+                                    while i < n && data[i] != 212 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 213 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 214 {
+                                    while i < n && data[i] != 214 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 215 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 219 {
+                            if ch <= 217 {
+                                if ch <= 216 {
+                                    while i < n && data[i] != 216 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 217 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 218 {
+                                    while i < n && data[i] != 218 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 219 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 221 {
+                                if ch <= 220 {
+                                    while i < n && data[i] != 220 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 221 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 222 {
+                                    while i < n && data[i] != 222 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 223 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if ch <= 239 {
+                    if ch <= 231 {
+                        if ch <= 227 {
+                            if ch <= 225 {
+                                if ch <= 224 {
+                                    while i < n && data[i] != 224 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 225 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 226 {
+                                    while i < n && data[i] != 226 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 227 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 229 {
+                                if ch <= 228 {
+                                    while i < n && data[i] != 228 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 229 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 230 {
+                                    while i < n && data[i] != 230 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 231 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 235 {
+                            if ch <= 233 {
+                                if ch <= 232 {
+                                    while i < n && data[i] != 232 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 233 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 234 {
+                                    while i < n && data[i] != 234 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 235 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 237 {
+                                if ch <= 236 {
+                                    while i < n && data[i] != 236 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 237 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 238 {
+                                    while i < n && data[i] != 238 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 239 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if ch <= 247 {
+                        if ch <= 243 {
+                            if ch <= 241 {
+                                if ch <= 240 {
+                                    while i < n && data[i] != 240 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 241 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 242 {
+                                    while i < n && data[i] != 242 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 243 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 245 {
+                                if ch <= 244 {
+                                    while i < n && data[i] != 244 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 245 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 246 {
+                                    while i < n && data[i] != 246 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 247 { i = i + 1; }
+                                }
+                            }
+                        }
+                    } else {
+                        if ch <= 251 {
+                            if ch <= 249 {
+                                if ch <= 248 {
+                                    while i < n && data[i] != 248 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 249 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 250 {
+                                    while i < n && data[i] != 250 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 251 { i = i + 1; }
+                                }
+                            }
+                        } else {
+                            if ch <= 253 {
+                                if ch <= 252 {
+                                    while i < n && data[i] != 252 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 253 { i = i + 1; }
+                                }
+                            } else {
+                                if ch <= 254 {
+                                    while i < n && data[i] != 254 { i = i + 1; }
+                                } else {
+                                    while i < n && data[i] != 255 { i = i + 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return i;
+}
+
+fn anchor(data: bytes, key: bytes) -> u64 {
+    let freq = array(256, 0);
+    let limit = min(8192, len(data));
+    for i in 0..limit {
+        let ch = data[i];
+        freq[ch] = freq[ch] + 1;
+    }
+    var best = 0;
+    for j in 1..len(key) {
+        if freq[key[j]] < freq[key[best]] { best = j; }
+    }
+    return best;
+}
+fn nextlf(data: bytes, start: u64) -> u64 {
+    let n = len(data);
+    var i = start;
+    while i < n && data[i] != 10 { i = i + 1; }
+    return i;
+}
+// Recognized by Namak's little-endian load pass.
+fn word(data: bytes, i: u64) -> u64 {
+    return data[i] + 256 * data[i+1] + 65536 * data[i+2] + 16777216 * data[i+3];
+}
+fn matches(data: bytes, key: bytes, pos: u64) -> bool {
+    let m = len(key);
+    var same = true;
+    if m >= 4 {
+        same = word(data,pos) == word(key,0);
+        if same && m > 4 {
+            if m <= 8 {
+                same = word(data,pos+m-4) == word(key,m-4);
+            } else {
+                var i = 4;
+                while same && i < m {
+                    same = data[pos+i] == key[i];
+                    i = i+1;
+                }
+            }
+        }
+    } else {
+        if m > 1 {
+            same = data[pos] == key[0] && data[pos+m-1] == key[m-1];
+            if same && m == 3 { same = data[pos+1] == key[1]; }
+        }
+    }
+    return same;
+}
+fn locate(data: bytes, key: bytes, start: u64, pivot: u64) -> u64 {
+    let n = len(data);
+    let m = len(key);
+    var found = n;
+    if start <= n && m > 0 && m <= n-start {
+        let stop = n-m+pivot;
+        let ch = key[pivot];
+        var at = start+pivot;
+        while at <= stop && found == n {
+            at = seek(data, at, ch);
+            if at <= stop && matches(data,key,at-pivot) { found = at-pivot; }
+            at = at+1;
+        }
+    }
+    return found;
+}
+fn linestart(data: bytes, at: u64) -> u64 {
+    var i = at;
+    while i > 0 && data[i-1] != 10 { i = i-1; }
+    return i;
+}
+fn breaks(data: bytes) -> u64 {
+    return count(data, x => x == 10);
+}
+// Fast lane for fixed-format fields. The candidate must lie inside the row.
+fn total(d: bytes, k: bytes, pivot: u64) -> u64 {
+    var pos = 0;
+    let n = len(d);
+    let m = len(k);
+    var hits = 0;
+    while pos < n {
+        let at = locate(d,k,pos,pivot);
+        if at == n { pos = n; } else {
+            hits = hits+1;
+            let end = nextlf(d,at+m);
+            // On a sparse hit the offset may span many lines. Never use
+            // that as a column prediction for a distant row.
+            let col = at-pos;
+            pos = end+1;
+            var again = col <= 512;
+            if m == 4 && again {
+                let packed = word(k,0);
+                while again && pos < n && col+4 <= n-pos {
+                    let target = pos+col;
+                    var fits = word(d,target) == packed;
+                    var edge = target+4;
+                    if !fits && edge < n {
+                        fits = word(d,target+1) == packed;
+                        edge = edge+1;
+                    }
+                    if !fits && col > 0 {
+                        fits = word(d,target-1) == packed;
+                        edge = target+3;
+                    }
+                    if fits {
+                        let lf = nextlf(d,pos);
+                        if lf >= edge { hits = hits+1; pos = lf+1; } else { again = false; }
+                    } else { again = false; }
+                }
+            } else {
+                if m == 1 && again {
+                    let ch = k[0];
+                    while again && pos < n && col < n-pos {
+                        let target = pos+col;
+                        let lf = nextlf(d,pos);
+                        if (d[target] == ch && target < lf) ||
+                           (target+1 < lf && d[target+1] == ch) ||
+                           (col > 0 && target <= lf && d[target-1] == ch) {
+                            hits = hits+1;
+                            pos = lf+1;
+                        } else { again = false; }
+                    }
+                } else {
+                    while again && pos < n && col+m <= n-pos {
+                        let target = pos+col;
+                        if matches(d,k,target) {
+                            let lf = nextlf(d,pos);
+                            if lf >= target+m { hits = hits+1; pos = lf+1; } else { again = false; }
+                        } else { again = false; }
+                    }
+                }
+            }
+        }
+    }
+    return hits;
+}
+fn emit(d: bytes, lo: u64, hi: u64) -> u64 {
+    var start = lo;
+    while start < hi {
+        let size = min(65536,hi-start);
+        let buf = bytebuf(size,0);
+        for j in 0..size { buf[j] = d[start+j]; }
+        write_bytes(buf);
+        start = start+size;
+    }
+    return 0;
+}
+fn prefix(names: bytes, a: u64, b: u64) -> u64 {
+    if b > a { let unused = emit(names,a,b); write(":"); }
+    return 0;
+}
+fn show(d: bytes, lo: u64, hi: u64, line: u64, names: bytes, a: u64, b: u64) -> u64 {
+    let pre = prefix(names,a,b);
+    if line > 0 { write(line); write(":"); }
+    let bytesout = emit(d,lo,hi);
+    write("\n");
+    return 0;
+}
+fn literal(d: bytes, k: bytes, mode: u64, names: bytes, a: u64, b: u64) -> u64 {
+    let pivot = anchor(d,k);
+    let n = len(d);
+    var hits = 0;
+    if mode == 1 { hits = total(d,k,pivot); } else {
+        var pos = 0;
+        var line = 0;
+        while pos < n {
+            let at = locate(d,k,pos,pivot);
+            if at == n { pos = n; } else {
+                hits = hits+1;
+                if mode == 3 { pos = n; } else {
+                    let start = linestart(d,at);
+                    let end = nextlf(d,at+len(k));
+                    if mode == 2 { line = line+1+breaks(slice(d,pos,start)); }
+                    let output = show(d,start,end,line,names,a,b);
+                    pos = end+1;
+                }
+            }
+        }
+    }
+    return hits;
+}
+
+// Byte regex. An iterative Thompson machine uses node zero as a null edge.
+// Node opcodes: epsilon 0, start 1, end 2, accept 3, byte class >= 4.
+// Every class is a 256-byte lookup table, shared by bounded repetitions.
+struct Unit { code: u64, after: u64 }
+fn unit(k: bytes, i: u64) -> Unit {
+    var x = k[i];
+    var pos = i+1;
+    if x == 92 {
+        if pos == len(k) { x = 1000; } else {
+            x = k[pos];
+            pos = pos+1;
+            if x == 100 || x == 119 || x == 115 || x == 68 || x == 87 || x == 83 {
+                x = x+256;
+            } else {
+                if x == 110 { x = 10; } else {
+                    if x == 116 { x = 9; } else {
+                        if x == 114 { x = 13; } else {
+                            if (x >= 48 && x <= 57) || (x >= 65 && x <= 90) || (x >= 97 && x <= 122) { x = 1000; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return Unit(x,pos);
+}
+fn member(x: u64, c: u64) -> bool {
+    var ok = x == c;
+    if x >= 256 {
+        let digit = c >= 48 && c <= 57;
+        let key = x | 32;
+        if key == 356 { ok = digit; }
+        if key == 375 { ok = digit || c == 95 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
+        if key == 371 { ok = c == 32 || (c >= 9 && c <= 13); }
+        if x != key { ok = !ok; }
+    }
+    return ok;
+}
+fn charset(k: bytes, i: u64, tab: bytebuf, base: u64) -> u64 {
+    let n = len(k);
+    var j = i;
+    var bad = false;
+    if k[i] == 46 {
+        for c in 0..256 { tab[base+c] = 1; }
+        j = j+1;
+    } else {
+        if k[i] == 91 {
+            j = j+1;
+            let neg = j < n && k[j] == 94;
+            if neg { j = j+1; }
+            let firstpos = j;
+            while j < n && k[j] != 93 && !bad {
+                let left = unit(k,j);
+                j = left.after;
+                if left.code == 1000 { bad = true; }
+                if j+1 < n && k[j] == 45 && k[j+1] != 93 {
+                    let right = unit(k,j+1);
+                    j = right.after;
+                    if right.code > 255 || right.code < left.code { bad = true; } else {
+                        for b in left.code..right.code+1 { tab[base+b] = 1; }
+                    }
+                } else {
+                    for b in 0..256 { if member(left.code,b) { tab[base+b] = 1; } }
+                }
+            }
+            if j == firstpos || j >= n { bad = true; }
+            if neg { for c in 0..256 { tab[base+c] = 1-tab[base+c]; } }
+            j = j+1;
+        } else {
+            let v = unit(k,j);
+            if v.code == 1000 { bad = true; }
+            for c in 0..256 { if member(v.code,c) { tab[base+c] = 1; } }
+            j = v.after;
+        }
+    }
+    if bad { j = 0; }
+    return j;
+}
+fn digits(k: bytes, i: u64) -> Unit {
+    var j = i;
+    var v = 0;
+    while j < len(k) && k[j] >= 48 && k[j] <= 57 && v <= 512 {
+        v = v*10+(k[j]-48);
+        j = j+1;
+    }
+    return Unit(v,j);
+}
+// Groups have a pair of entry/exit nodes and a chain of alternative splits.
+fn compilepattern(k: bytes, op: array, go: array, alt: array, tab: bytebuf) -> u64 {
+    let groups = array(2048,0);
+    let splits = array(2048,0);
+    let n = len(k);
+    var depth = 0;
+    groups[0] = 1;
+    splits[0] = 3;
+    go[1] = 3;
+    var prev = 3;
+    var freeid = 4;
+    var j = 0;
+    var ok = n > 0 && n <= 4096;
+    while j < n && ok && freeid < 2040 {
+        let c = k[j];
+        var begin = 0;
+        var last = 0;
+        var atom = 0;
+        if c == 40 {
+            depth = depth+1;
+            groups[depth] = freeid;
+            splits[depth] = freeid+2;
+            go[prev] = freeid;
+            go[freeid] = freeid+2;
+            prev = freeid+2;
+            freeid = freeid+3;
+            j = j+1;
+        } else {
+            if c == 124 {
+                if prev == splits[depth] { ok = false; }
+                go[prev] = groups[depth]+1;
+                alt[splits[depth]] = freeid;
+                splits[depth] = freeid;
+                prev = freeid;
+                freeid = freeid+1;
+                j = j+1;
+            } else {
+                if c == 41 {
+                    if depth == 0 || prev == splits[depth] { ok = false; } else {
+                        begin = groups[depth];
+                        last = begin+1;
+                        go[prev] = last;
+                        depth = depth-1;
+                    }
+                    j = j+1;
+                } else {
+                    if c == 42 || c == 43 || c == 63 || c == 123 || c == 125 { ok = false; }
+                    begin = freeid;
+                    last = freeid+2;
+                    go[prev] = begin;
+                    go[begin] = begin+1;
+                    go[begin+1] = last;
+                    freeid = freeid+3;
+                    if c == 94 || c == 36 {
+                        atom = 1;
+                        if c == 36 { atom = 2; }
+                        j = j+1;
+                    } else {
+                        atom = begin+4;
+                        j = charset(k,j,tab,begin*256);
+                        if j == 0 { ok = false; }
+                    }
+                    op[begin+1] = atom;
+                }
+            }
+        }
+        if begin > 0 && ok {
+            prev = last;
+            if j < n {
+                let q = k[j];
+                if q == 42 || q == 43 || q == 63 {
+                    if atom == 1 || atom == 2 { ok = false; }
+                    if q != 43 { alt[begin] = last; }
+                    if q != 63 { alt[last] = begin; }
+                    j = j+1;
+                } else {
+                    if q == 123 {
+                        let lo = digits(k,j+1);
+                        if atom < 4 || lo.after == j+1 { ok = false; }
+                        j = lo.after;
+                        var hi = lo.code;
+                        var unbounded = false;
+                        if j < n && k[j] == 44 {
+                            let top = digits(k,j+1);
+                            if top.after == j+1 { unbounded = true; hi = max(1,lo.code); } else { hi = top.code; }
+                            j = top.after;
+                        }
+                        if j >= n || k[j] != 125 || hi < lo.code || hi > 512 || freeid+hi*3 >= 2040 { ok = false; }
+                        if ok {
+                            if lo.code == 0 { alt[begin] = last; }
+                            if hi == 0 { go[begin] = last; }
+                            for t in 1..hi {
+                                go[prev] = freeid;
+                                go[freeid] = freeid+1;
+                                op[freeid+1] = atom;
+                                go[freeid+1] = freeid+2;
+                                if t >= lo.code { alt[freeid] = freeid+2; }
+                                prev = freeid+2;
+                                freeid = freeid+3;
+                            }
+                            if unbounded { alt[prev] = prev-2; }
+                        }
+                        j = j+1;
+                    }
+                }
+            }
+        }
+    }
+    if j != n || depth != 0 || prev == splits[0] { ok = false; }
+    go[prev] = 2;
+    op[2] = 3;
+    var size = freeid;
+    if !ok { size = 0; }
+    return size;
+}
+// A state enters the work list at most once at each input position.
+fn enqueue(queue: array, seen: array, end: u64, id: u64, stamp: u64) -> u64 {
+    var tail = end;
+    if id > 0 && seen[id] != stamp {
+        queue[tail] = id;
+        seen[id] = stamp;
+        tail = tail+1;
+    }
+    return tail;
+}
+fn testline(d: bytes, start: u64, end: u64, op: array, go: array, alt: array, tab: bytebuf, queue: array, seen: array) -> bool {
+    var i = start;
+    var seeds = 0;
+    var found = false;
+    while i <= end && !found {
+        let stamp = i+1;
+        var tail = enqueue(queue,seen,0,1,stamp);
+        for j in 0..seeds { tail = enqueue(queue,seen,tail,queue[2048+j],stamp); }
+        seeds = 0;
+        var cur = 0;
+        while cur < tail && !found {
+            let id = queue[cur];
+            cur = cur+1;
+            let tag = op[id];
+            if tag == 3 { found = true; } else {
+                if tag >= 4 {
+                    if i < end && tab[(tag-4)*256+d[i]] == 1 {
+                        queue[2048+seeds] = go[id];
+                        seeds = seeds+1;
+                    }
+                } else {
+                    if tag == 0 || (tag == 1 && i == start) || (tag == 2 && i == end) {
+                        tail = enqueue(queue,seen,tail,go[id],stamp);
+                        tail = enqueue(queue,seen,tail,alt[id],stamp);
+                    }
+                }
+            }
+        }
+        i = i+1;
+    }
+    return found;
+}
+// Cache the ordered sets of consuming states for unanchored searches.
+// Id 0 is a missing transition, cap+1 accepts, cap+2 falls back to the NFA.
+fn makestate(op: array, go: array, alt: array, queue: array, seen: array, seeds: u64, stamp: u64, states: array, width: u64, cap: u64) -> u64 {
+    var tail = enqueue(queue,seen,0,1,stamp);
+    for j in 0..seeds { tail = enqueue(queue,seen,tail,queue[2048+j],stamp); }
+    var cur = 0;
+    var size = 0;
+    var hash = 0;
+    var result = 0;
+    while cur < tail && result == 0 {
+        let id = queue[cur];
+        cur = cur+1;
+        if op[id] == 3 { result = cap+1; } else {
+            if op[id] >= 4 {
+                queue[2048+size] = id;
+                size = size+1;
+                hash = (hash*131+id)%cap;
+            } else {
+                tail = enqueue(queue,seen,tail,go[id],stamp);
+                tail = enqueue(queue,seen,tail,alt[id],stamp);
+            }
+        }
+    }
+    var probe = 0;
+    while result == 0 && probe < cap {
+        let slot = (hash+probe)%cap+1;
+        let base = slot*width;
+        if states[base] == 0 {
+            states[base] = size+1;
+            for j in 0..size { states[base+1+j] = queue[2048+j]; }
+            result = slot;
+        } else {
+            if states[base] == size+1 {
+                var same = true;
+                var j = 0;
+                while j < size && same {
+                    same = states[base+1+j] == queue[2048+j];
+                    j = j+1;
+                }
+                if same { result = slot; }
+            }
+        }
+        probe = probe+1;
+    }
+    if result == 0 { result = cap+2; }
+    return result;
+}
+fn fastregex(d: bytes, mode: u64, names: bytes, a: u64, b: u64, op: array, go: array, alt: array, tab: bytebuf, width: u64) -> u64 {
+    let cap = min(256,max(32,width*3));
+    let states = array((cap+1)*width,0);
+    let edges = array((cap+1)*256,0);
+    let queue = array(4096,0);
+    let seen = array(2048,0);
+    let backup = array(2048,0);
+    let initial = makestate(op,go,alt,queue,seen,0,1,states,width,cap);
+    let n = len(d);
+    var pos = 0;
+    var hits = 0;
+    var line = 0;
+    var enabled = true;
+    while pos < n {
+        let end = nextlf(d,pos);
+        if mode == 2 { line = line+1; }
+        var state = initial;
+        var i = pos;
+        while enabled && i < end && state <= cap {
+            let c = d[i];
+            let edge = state*256+c;
+            var dest = edges[edge];
+            if dest == 0 {
+                let base = state*width;
+                let size = states[base];
+                var seeds = 0;
+                for j in 1..size {
+                    let id = states[base+j];
+                    if tab[(op[id]-4)*256+c] == 1 {
+                        queue[2048+seeds] = go[id];
+                        seeds = seeds+1;
+                    }
+                }
+                dest = makestate(op,go,alt,queue,seen,seeds,i+2,states,width,cap);
+                edges[edge] = dest;
+                if dest > cap+1 { enabled = false; }
+            }
+            state = dest;
+            i = i+1;
+        }
+        var ok = state == cap+1;
+        if !enabled { ok = testline(d,pos,end,op,go,alt,tab,queue,backup); }
+        if ok {
+            hits = hits+1;
+            if mode == 0 || mode == 2 { let output = show(d,pos,end,line,names,a,b); }
+        }
+        pos = end+1;
+        if ok && mode == 3 { pos = n; }
+    }
+    return hits;
+}
+fn slowregex(d: bytes, mode: u64, names: bytes, a: u64, b: u64, op: array, go: array, alt: array, tab: bytebuf) -> u64 {
+    let queue = array(4096,0);
+    let seen = array(2048,0);
+    var pos = 0;
+    var line = 0;
+    var hits = 0;
+    let n = len(d);
+    while pos < n {
+        let end = nextlf(d,pos);
+        if mode == 2 { line = line+1; }
+        let ok = testline(d,pos,end,op,go,alt,tab,queue,seen);
+        if ok {
+            hits = hits+1;
+            if mode == 0 || mode == 2 { let output = show(d,pos,end,line,names,a,b); }
+        }
+        pos = end+1;
+        if ok && mode == 3 { pos = n; }
+    }
+    return hits;
+}
+fn regexlines(d: bytes, mode: u64, names: bytes, a: u64, b: u64, op: array, go: array, alt: array, tab: bytebuf, width: u64) -> u64 {
+    var anchored = false;
+    for i in 1..width { if op[i] == 1 || op[i] == 2 { anchored = true; } }
+    var hits = 0;
+    if anchored { hits = slowregex(d,mode,names,a,b,op,go,alt,tab); }
+    else { hits = fastregex(d,mode,names,a,b,op,go,alt,tab,width); }
+    return hits;
+}
+fn report(hits: u64, mode: u64, names: bytes, a: u64, b: u64) -> u64 {
+    if hits > 0 && (mode == 1 || mode == 3) {
+        let pre = prefix(names,a,b);
+        print(hits);
+    }
+    return hits;
+}
+// Single file mode uses QUERYFILE MODE FILE. Multi-file mode adds 8 to
+// MODE and takes a NUL-separated names file, file count, then input paths.
+fn main() {
+    let k = read(0);
+    let code = number(1);
+    let mode = code%4;
+    let regex = (code & 4) != 0;
+    let batch = (code & 8) != 0;
+    var ok = len(k) > 0 && nextlf(k,0) == len(k) && code < 16;
+    if ok && !regex && !batch {
+        let n = literal(read(2),k,mode,k,0,0);
+        let saved = report(n,mode,k,0,0);
+    } else {
+        let op = array(2048,0);
+        let go = array(2048,0);
+        let alt = array(2048,0);
+        let tab = bytebuf(524288,0);
+        var width = 0;
+        if ok && regex { width = compilepattern(k,op,go,alt,tab); ok = width > 0; }
+        if ok {
+            if batch {
+                let names = read(2);
+                let files = number(3);
+                var a = 0;
+                var i = 0;
+                while i < files && ok {
+                    let b = seek(names,a,0);
+                    if b == len(names) || b == a { ok = false; } else {
+                        let d = read(4+i);
+                        var hits = 0;
+                        if regex { hits = regexlines(d,mode,names,a,b,op,go,alt,tab,width); }
+                        else { hits = literal(d,k,mode,names,a,b); }
+                        let saved = report(hits,mode,names,a,b);
+                    }
+                    a = b+1;
+                    i = i+1;
+                }
+            } else {
+                let hits = regexlines(read(2),mode,k,0,0,op,go,alt,tab,width);
+                let saved = report(hits,mode,k,0,0);
+            }
+        }
+    }
+    if !ok { print("NamakSearch: invalid pattern, mode or manifest"); }
+}

@@ -1,0 +1,1413 @@
+// NamakZip 0.2 | little-endian ZIP32 records and IEEE CRC-32
+fn word(d: bytes, i: u64) -> u64 {
+    return load16le(d,i) + load16le(d,i+2)*65536;
+}
+fn put(o: bytebuf, i: u64, value: u64, width: u64) -> u64 {
+    var v=value;
+    for j in i..i+width { o[j]=v&255; v=v/256; }
+    return i+width;
+}
+fn crcTable(t: array) -> u64 {
+    for i in 0..256 {
+        var z=i;
+        for j in 0..8 { z=(z/2)^((z&1)*0xedb88320); }
+        t[i]=z;
+    }
+    for i in 256..2048 {
+        let z=t[i-256];
+        t[i]=(z/256)^t[z&255];
+    }
+    return 0;
+}
+fn updateCrc(d:bytes, prior:u64, t:array) -> u64 {
+    var x=prior^0xffffffff;
+    var i=0;
+    while i+8<=len(d) {
+        let lo=x^word(d,i);
+        let hi=word(d,i+4);
+        x=t[1792+(lo&255)]^t[1536+((lo/256)&255)]^t[1280+((lo/65536)&255)]^t[1024+lo/16777216]
+         ^t[768+(hi&255)]^t[512+((hi/256)&255)]^t[256+((hi/65536)&255)]^t[hi/16777216];
+        i=i+8;
+    }
+    while i<len(d) { x=(x/256)^t[(x^d[i])&255]; i=i+1; }
+    return x^0xffffffff;
+}
+fn crc(d:bytes) -> u64 {
+    let t=array(2048,0);
+    let init=crcTable(t);
+    return updateCrc(d,0,t);
+}
+struct Entry { start:u64, size:u64, packed:u64, method:u64, sum:u64, stamp:u64, folder:bool }
+fn header(o:bytebuf, name:bytes, e:Entry, central:bool) -> u64 {
+    var pos=0;
+    if central {
+        pos=put(o,0,0x02014b50,4);
+        pos=put(o,pos,20,2);
+    } else { pos=put(o,0,0x04034b50,4); }
+    var version=20; var flags=2048;
+    if e.method!=0 { flags=2056; }
+    if e.method==14 { version=63; flags=2058; }
+    pos=put(o,pos,version,2);
+    pos=put(o,pos,flags,2);
+    pos=put(o,pos,e.method,2);
+    pos=put(o,pos,e.stamp,4);
+    pos=put(o,pos,e.sum,4);
+    pos=put(o,pos,e.packed,4);
+    pos=put(o,pos,e.size,4);
+    pos=put(o,pos,len(name),2);
+    pos=put(o,pos,0,2);
+    if central {
+        pos=put(o,pos,0,6);
+        var attr=32;
+        if e.folder { attr=16; }
+        pos=put(o,pos,attr,4);
+        pos=put(o,pos,e.start,4);
+    }
+    for k in 0..len(name) { o[pos+k]=name[k]; }
+    return pos+len(name);
+}
+fn finish(o:bytebuf, entries:u64, size:u64, offset:u64) -> u64 {
+    var p=put(o,0,0x06054b50,4);
+    p=put(o,p,0,4);
+    p=put(o,p,entries,2);
+    p=put(o,p,entries,2);
+    p=put(o,p,size,4);
+    p=put(o,p,offset,4);
+    return put(o,p,0,2);
+}
+struct Directory { valid:bool, total:u64, pos:u64, end:u64 }
+fn directory(d:bytes) -> Directory {
+    var p=len(d);
+    var valid=false;
+    var entries=0;
+    var pos=0;
+    if p>=22 {
+        p=p-22;
+        var seek=true;
+        while seek {
+            if word(d,p)==0x06054b50 && p+22+load16le(d,p+20)==len(d) && word(d,p+4)==0 {
+                entries=load16le(d,p+10);
+                pos=word(d,p+16);
+                valid=entries<65535 && load16le(d,p+8)==entries && pos+word(d,p+12)==p && entries*46<=p-pos;
+            }
+            if valid || p==0 || len(d)-p>=65557 { seek=false; } else { p=p-1; }
+        }
+    }
+    return Directory(valid,entries,pos,p);
+}
+struct Member { valid:bool, next:u64, nameAt:u64, nameSize:u64, dataAt:u64, packed:u64, size:u64, method:u64, sum:u64, attr:u64 }
+fn member(d:bytes, p:u64, end:u64, limit:u64) -> Member {
+    var valid=false;
+    var a=0; var b=0; var c=0; var next=0; var size=0;
+    var packed=0; var method=0; var sum=0; var attr=0;
+    if end<=len(d) && p+46<=end && word(d,p)==0x02014b50 {
+        let flags=load16le(d,p+8);
+        method=load16le(d,p+10);
+        sum=word(d,p+16); packed=word(d,p+20); size=word(d,p+24);
+        a=p+46; b=load16le(d,p+28);
+        next=a+b+load16le(d,p+30)+load16le(d,p+32);
+        let h=word(d,p+42);
+        attr=word(d,p+38);
+        if next<=end && b>0 && h+30<=limit && limit<=end && load16le(d,p+34)==0 &&
+           (flags&0xf7f1)==0 && (method==8 || method==14 || (method==0 && packed==size)) && size<0xffffffff &&
+           word(d,h)==0x04034b50 && load16le(d,h+6)==flags && load16le(d,h+8)==method && load16le(d,h+26)==b {
+            c=h+30+b+load16le(d,h+28);
+            valid=c+packed<=limit && ((flags&8)!=0 || (word(d,h+14)==sum && word(d,h+18)==packed && word(d,h+22)==size));
+            if valid && (flags&8)!=0 {
+                var offset=c+packed;
+                if offset+16<=limit && word(d,offset)==0x08074b50 { offset=offset+4; }
+                valid=offset+12<=limit && word(d,offset)==sum && word(d,offset+4)==packed && word(d,offset+8)==size;
+            }
+            var j=0;
+            while valid && j<b { valid=d[h+30+j]==d[a+j]; j=j+1; }
+        }
+    }
+    return Member(valid,next,a,b,c,packed,size,method,sum,attr);
+}
+// Write a bounded piece using only the native 0.31 write_bytes operation.
+fn sendPart(o:bytebuf, pos:u64, n:u64) -> u64 {
+    if pos==0 && n==len(o) { write_bytes(o); }
+    else {
+        let part=bytebuf(n,0);
+        for k in 0..n { part[k]=o[pos+k]; }
+        write_bytes(part);
+    }
+    return n;
+}
+fn updateBuffer(d:bytebuf, start:u64, end:u64, prior:u64,t:array) -> u64 {
+    var x=prior^0xffffffff; var i=start;
+    while i+8<=end {
+        x=t[1792+((x^d[i])&255)]^t[1536+(((x/256)^d[i+1])&255)]^t[1280+(((x/65536)^d[i+2])&255)]^t[1024+((x/16777216)^d[i+3])]
+         ^t[768+d[i+4]]^t[512+d[i+5]]^t[256+d[i+6]]^t[d[i+7]];
+        i=i+8;
+    }
+    while i<end { x=(x/256)^t[(x^d[i])&255]; i=i+1; }
+    return x^0xffffffff;
+}
+fn pipeRaw(d:bytes) -> u64 {
+    var i=0;
+    while i<len(d) {
+        let n=min(131072,len(d)-i);
+        let b=bytebuf(n,0);
+        for k in 0..n { b[k]=d[i+k]; }
+        write_bytes(b); i=i+n;
+    }
+    return i;
+}
+
+// RFC 1951 tables. Index 0..287 holds literal/length codes. 288..319 holds distances.
+fn tables(pow:array, base:array, extra:array, order:array) -> u64 {
+    pow[0]=1;
+    for i in 1..32 { pow[i]=pow[i-1]*2; }
+    var v=3;
+    for i in 257..285 {
+        let n=(max(261,i)-261)/4;
+        extra[i]=n; base[i]=v; v=v+pow[n];
+    }
+    base[285]=258;
+    v=1;
+    for i in 288..318 {
+        let n=(max(290,i)-290)/2;
+        extra[i]=n; base[i]=v; v=v+pow[n];
+    }
+    order[0]=16; order[1]=17; order[2]=18; order[3]=0; order[4]=8;
+    for i in 1..8 { order[3+2*i]=8-i; order[4+2*i]=8+i; }
+    return 0;
+}
+fn fixed(lens:array) -> u64 {
+    for i in 0..144 { lens[i]=8; }
+    for i in 144..256 { lens[i]=9; }
+    for i in 256..280 { lens[i]=7; }
+    for i in 280..288 { lens[i]=8; }
+    for i in 288..320 { lens[i]=5; }
+    return 0;
+}
+fn reverse(x:u64, n:u64) -> u64 {
+    var r=0; var k=x;
+    for i in 0..n { r=r*2+(k&1); k=k/2; }
+    return r;
+}
+
+// Length-limited Huffman construction. Heap key = frequency * 1024 + node.
+// When a tree is too tall, scale frequencies and rebuild. All live leaves stay live.
+fn sift(heap:array, root:u64, n:u64, key:u64) -> u64 {
+    var r=root;
+    var j=r*2;
+    while j<=n {
+        if j<n && heap[j+1]<heap[j] { j=j+1; }
+        if heap[j]<key { heap[r]=heap[j]; r=j; j=r*2; } else { j=n+1; }
+    }
+    heap[r]=key;
+    return 0;
+}
+fn lengths(freq:array, lens:array, lo:u64, hi:u64, limit:u64) -> u64 {
+    let heap=array(290,0); let parent=array(580,0);
+    var scale=1; var longest=limit+1;
+    var last=lo+1;
+    while longest>limit {
+        var n=0;
+        for k in lo..hi {
+            lens[k]=0;
+            if freq[k]!=0 {
+                n=n+1;
+                heap[n]=((freq[k]+scale-1)/scale)*1024+k-lo;
+                last=k+1;
+            }
+        }
+        if n<2 {
+            var dummy=0;
+            while n<2 {
+                if freq[lo+dummy]==0 {
+                    n=n+1; heap[n]=1024+dummy; last=max(last,lo+dummy+1);
+                }
+                dummy=dummy+1;
+            }
+        }
+        var a=n/2;
+        while a>0 { let it=sift(heap,a,n,heap[a]); a=a-1; }
+        var node=hi-lo;
+        while n>1 {
+            let x=heap[1];
+            let it=sift(heap,1,n-1,heap[n]); n=n-1;
+            let y=heap[1];
+            parent[x&1023]=node; parent[y&1023]=node;
+            let jt=sift(heap,1,n,(x&0xfffffffffffffc00)+(y&0xfffffffffffffc00)+node);
+            node=node+1;
+        }
+        node=node-1; parent[node]=0; longest=0;
+        while node>0 {
+            node=node-1;
+            if node>=hi-lo || parent[node]!=0 {
+                let depth=parent[parent[node]]+1;
+                parent[node]=depth;
+                if node<hi-lo { lens[lo+node]=depth; longest=max(longest,depth); }
+            }
+        }
+        scale=scale*2;
+    }
+    return last;
+}
+fn codes(lens:array, code:array, lo:u64, hi:u64) -> u64 {
+    let hist=array(16,0);
+    for j in lo..hi { hist[lens[j]]=hist[lens[j]]+1; }
+    var x=0;
+    for i in 1..16 {
+        let n=hist[i]; hist[i]=x; x=(x+n)*2;
+    }
+    for i in lo..hi {
+        let n=lens[i];
+        if n>0 {
+            code[i]=reverse(hist[n],n)*32+n;
+            hist[n]=hist[n]+1;
+        }
+    }
+    return 0;
+}
+// Packed prefix = LSB-first bits * 32 + width. Append exactly at the bit cursor.
+fn push(o:bytebuf, atBit:u64, val:u64, pow:array) -> u64 {
+    var p=atBit/8;
+    let shift=atBit&7;
+    let end=atBit+(val&31);
+    var w=(val/32)*pow[shift];
+    if shift!=0 { w=w+(o[p]&(pow[shift]-1)); }
+    while p*8<end { o[p]=w&255; p=p+1; w=w/256; }
+    return end;
+}
+fn huffmanHeader(o:bytebuf, pow:array, lens:array, nl:u64, nd:u64, finalBit:u64) -> u64 {
+    let rle=array(320,0); let hist=array(19,0);
+    let cl=array(19,0); let enc=array(19,0);
+    let order=array(19,0); let base=array(320,0); let extra=array(320,0);
+    let init=tables(pow,base,extra,order);
+    let seq=array(320,0);
+    for i in 0..nl { seq[i]=lens[i]; }
+    for i in 0..nd { seq[nl+i]=lens[288+i]; }
+    var p=0; var nr=0;
+    while p<nl+nd {
+        let v=seq[p];
+        var k=p+1;
+        while k<nl+nd && seq[k]==v { k=k+1; }
+        var left=k-p;
+        if v!=0 { rle[nr]=v; nr=nr+1; left=left-1; }
+        while left>=3 {
+            var run=min(6,left); var val=16+32*(2+32*(run-3));
+            if v==0 {
+                run=min(138,left);
+                if run<11 { val=17+32*(3+32*(run-3)); }
+                else { val=18+32*(7+32*(run-11)); }
+            }
+            rle[nr]=val; nr=nr+1; left=left-run;
+        }
+        for j in 0..left { rle[nr]=v; nr=nr+1; }
+        p=k;
+    }
+    for i in 0..nr { let symbol=rle[i]&31; hist[symbol]=hist[symbol]+1; }
+    let nc=lengths(hist,cl,0,19,7);
+    let tree=codes(cl,enc,0,19);
+    var last=19;
+    while last>4 && cl[order[last-1]]==0 { last=last-1; }
+    var bit=push(o,0,17+32*(finalBit+4+(nl-257)*8+(nd-1)*256+(last-4)*8192),pow);
+    for i in 0..last { bit=push(o,bit,3+32*cl[order[i]],pow); }
+    for i in 0..nr {
+        let r=rle[i];
+        bit=push(o,bit,enc[r&31],pow);
+        if r>=32 { bit=push(o,bit,r/32,pow); }
+    }
+    return bit;
+}
+// Lookup via 9 high bits for a far distance, exact index for the first 256.
+fn distanceCode(dc:array, v:u64) -> u64 {
+    var i=v-1;
+    if i>=256 { i=256+i/128; }
+    return dc[i];
+}
+fn hashKey(d:bytes, p:u64, mask:u64, fast:bool) -> u64 {
+    var v=load24le(d,p);
+    if fast { v=v+d[p+3]*16777216; }
+    return (((v*2654435761)&0xffffffff)/65536)&mask;
+}
+fn matchLen(d:bytes, a:u64, b:u64, cap:u64) -> u64 {
+    var n=0;
+    while n+8<=cap && word(d,a+n)==word(d,b+n) && word(d,a+n+4)==word(d,b+n+4) { n=n+8; }
+    while n<cap && d[a+n]==d[b+n] { n=n+1; }
+    return n;
+}
+struct Match { length:u64, dist:u64 }
+fn searchMatch(d:bytes, p:u64, seed:u64, prev:array, depth:u64, stop:u64, best:u64) -> Match {
+    let cap=min(258,stop-p);
+    var l=best; var delta=0; var candidate=seed; var tries=depth;
+    while candidate>0 && candidate+32767>=p && tries!=0 && l<cap {
+        let q=candidate-1;
+        if d[q+l]==d[p+l] && load24le(d,p)==load24le(d,q) {
+            let n=matchLen(d,p,q,cap);
+            if n>l && (n>=4 || p-q<=4096) { l=n; delta=p-q; }
+        }
+        if tries>1 { candidate=prev[q&32767]; }
+        tries=tries-1;
+    }
+    return Match(l,delta);
+}
+// Modes 0 auto, 1 turbo, 2 balanced, 3 ultra, 4 eco.
+fn parseBlock(d:bytes, start:u64, stop:u64, mode:u64, lc:array, dc:array,
+              toks:array, freq:array) -> u64 {
+    let fast=mode==1 || mode==4;
+    var mask=65535; var depth=10;
+    if fast { mask=16383; depth=1; }
+    if mode==4 { mask=4095; }
+    if mode==3 { depth=192; }
+    let head=array(mask+1,0);
+    var slots=32768;
+    if fast { slots=1; }
+    let prev=array(slots,0);
+    var p=start; var nt=0;
+    if !fast && start>0 {
+        var from=0;
+        if start>32768 { from=start-32768; }
+        while from<start && from+3<=stop {
+            let k=hashKey(d,from,mask,false);
+            prev[from&32767]=head[k]; head[k]=from+1; from=from+1;
+        }
+    }
+    while p+4<=stop {
+        let key=hashKey(d,p,mask,fast);
+        let seed=head[key]; head[key]=p+1;
+        var run=0; var delta=0;
+        if fast {
+            if seed>0 && seed+32767>=p && word(d,p)==word(d,seed-1) {
+                run=matchLen(d,p,seed-1,min(258,stop-p)); delta=p+1-seed;
+            }
+        } else {
+            prev[p&32767]=seed;
+            let m=searchMatch(d,p,seed,prev,depth,stop,2);
+            if m.dist!=0 {
+                run=m.length; delta=m.dist;
+                if run<64 && p+run<stop {
+                    let alt=searchMatch(d,p+1,head[hashKey(d,p+1,mask,false)],prev,depth,stop,run);
+                    if alt.dist!=0 && (alt.length>run+1 || alt.dist<=delta*4) { run=0; }
+                }
+            }
+        }
+        if run==0 {
+            let v=d[p]; freq[v]=freq[v]+1; toks[nt]=v; p=p+1;
+        } else {
+            let s=lc[run]; let ds=distanceCode(dc,delta);
+            freq[s]=freq[s]+1; freq[ds]=freq[ds]+1;
+            toks[nt]=s+512*run+262144*delta+17179869184*ds;
+            let end=p+run;
+            if fast {
+                if end+2<=stop { head[hashKey(d,end-2,mask,true)]=end-1; }
+            } else {
+                var j=p+1;
+                while j<end && j+3<=stop {
+                    let h=hashKey(d,j,mask,false); prev[j&32767]=head[h]; head[h]=j+1; j=j+1;
+                }
+            }
+            p=end;
+        }
+        nt=nt+1;
+    }
+    while p<stop {
+        let v=d[p]; toks[nt]=v; freq[v]=freq[v]+1;
+        nt=nt+1; p=p+1;
+    }
+    toks[nt]=256; freq[256]=1;
+    return nt+1;
+}
+fn emitTokens(o:bytebuf, pos:u64, toks:array, nt:u64, code:array, base:array, extra:array, pow:array) -> u64 {
+    var p=pos/8; var bits=pos&7; var acc=o[p]&(pow[bits]-1);
+    for i in 0..nt {
+        let tok=toks[i];
+        let s=tok&511; let c=code[s];
+        acc=acc+pow[bits]*(c/32); bits=bits+(c&31);
+        if tok>256 {
+            let ds=tok/17179869184;
+            let ex=((tok/512)&511)-base[s];
+            let ext=((tok/262144)&65535)-base[ds];
+            let cd=code[ds];
+            acc=acc+pow[bits]*(ex+pow[extra[s]]*((cd/32)+pow[cd&31]*ext));
+            bits=bits+extra[s]+(cd&31)+extra[ds];
+        }
+        while bits>=8 { o[p]=acc&255; p=p+1; acc=acc/256; bits=bits-8; }
+    }
+    o[p]=acc;
+    return 8*p+bits;
+}
+fn rawBlock(d:bytes,start:u64,stop:u64,o:bytebuf,fin:u64) -> u64 {
+    var a=start; var p=0;
+    while a<stop {
+        let n=min(65535,stop-a);
+        var f=0;
+        if a+n==stop { f=fin; }
+        o[p]=f;
+        p=put(o,p+1,n,2);
+        p=put(o,p,65535-n,2);
+        for i in 0..n { o[p+i]=d[a+i]; }
+        p=p+n; a=a+n;
+    }
+    return p;
+}
+// Estimate whether the block merits a match search using collision and byte statistics.
+fn choose(d:bytes, start:u64, stop:u64, mode:u64) -> u64 {
+    var m=mode;
+    if m==0 { m=2; }
+    if stop-start>=8192 && mode!=3 {
+        let seen=array(4096,0);
+        let hist=array(256,0);
+        var hits=0; var sum=0;
+        for k in 0..4 {
+            let at=start+k*((stop-start)/4);
+            for j in at..at+1024 {
+                let b=d[j]; let h=hashKey(d,j,4095,true); let v=word(d,j)+1;
+                if seen[h]==v { hits=hits+1; }
+                seen[h]=v;
+                sum=sum+hist[b]; hist[b]=hist[b]+1;
+            }
+        }
+        if hits<4 && sum<34200 { m=5; }
+        if mode==0 && hits>2950 { m=1; }
+    }
+    return m;
+}
+// Ultra's second parse uses costs from the first tree. An edge represents one
+// literal or one match. Keep cheaper paths to each reachable byte boundary.
+fn refine(d:bytes, start:u64, stop:u64, lc:array, dc:array, toks:array,
+          freq:array, lens:array, extra:array) -> u64 {
+    let n=stop-start;
+    let head=array(65536,0); let near=array(65536,0); let prev=array(32768,0);
+    let score=array(n+1,0x7fffffff); let back=array(n+1,0);
+    let cost=array(320,0);
+    for k in 0..320 {
+        var v=lens[k];
+        if v==0 { v=14; if k>=257 { v=10; } }
+        cost[k]=v+extra[k]; freq[k]=0;
+    }
+    score[0]=0;
+    var p=max(start,32768)-32768;
+    var skip=start;
+    while p<stop {
+        var seed=0; var shortSeed=0;
+        if p+4<=stop {
+            let h=hashKey(d,p,65535,true); let h3=hashKey(d,p,65535,false);
+            seed=head[h]; shortSeed=near[h3];
+            head[h]=p+1; near[h3]=p+1; prev[p&32767]=seed;
+        }
+        if p>=skip {
+            let idx=p-start;
+            let c=score[idx];
+            let lit=c+cost[d[p]];
+            if lit<score[idx+1] { score[idx+1]=lit; back[idx+1]=1; }
+            let cap=min(258,stop-p);
+            if shortSeed!=0 && shortSeed+32767>=p && load24le(d,p)==load24le(d,shortSeed-1) {
+                let small=p+1-shortSeed;
+                let v=c+cost[257]+cost[distanceCode(dc,small)];
+                if v<score[idx+3] { score[idx+3]=v; back[idx+3]=3+512*small; }
+            }
+            var found=3; var depth=96;
+            while seed!=0 && seed+32767>=p && depth>0 && found<cap {
+                let q=seed-1;
+                if d[q+found]==d[p+found] && word(d,p)==word(d,q) {
+                    let run=matchLen(d,p,q,cap);
+                    if run>found {
+                        let delta=p-q;
+                        let price=c+cost[distanceCode(dc,delta)];
+                        var k=found+1;
+                        while k<=run {
+                            let v=price+cost[lc[k]];
+                            if v<score[idx+k] { score[idx+k]=v; back[idx+k]=k+512*delta; }
+                            k=k+1;
+                            if k>24 && k+3<run { k=run-3; }
+                        }
+                        found=run;
+                    }
+                }
+                seed=prev[q&32767]; depth=depth-1;
+            }
+            if found==258 { skip=p+258; }
+        }
+        p=p+1;
+    }
+    var cursor=n; var nt=0;
+    while cursor!=0 {
+        let path=back[cursor]; let run=path&511; let dist=path/512;
+        cursor=cursor-run;
+        if run==1 {
+            let b=d[start+cursor]; toks[nt]=b; freq[b]=freq[b]+1;
+        } else {
+            let s=lc[run]; let ds=distanceCode(dc,dist);
+            toks[nt]=s+512*run+262144*dist+17179869184*ds;
+            freq[s]=freq[s]+1; freq[ds]=freq[ds]+1;
+        }
+        nt=nt+1;
+    }
+    for i in 0..nt/2 {
+        let temp=toks[i]; toks[i]=toks[nt-i-1]; toks[nt-i-1]=temp;
+    }
+    toks[nt]=256; freq[256]=1;
+    return nt+1;
+}
+
+fn packTokens(o:bytebuf,pow:array,lens:array,code:array,toks:array,nt:u64,
+              freq:array,base:array,extra:array,fin:u64) -> u64 {
+    var result=0;
+    let fx=fixed(lens);
+    var fixedCost=3;
+    for i in 0..318 { fixedCost=fixedCost+freq[i]*lens[i]; }
+    var bit=3;
+    if nt>24 {
+        lens[286]=0; lens[287]=0; lens[318]=0; lens[319]=0;
+        let nl=lengths(freq,lens,0,286,15);
+        let nd=lengths(freq,lens,288,318,15)-288;
+        bit=huffmanHeader(o,pow,lens,nl,nd,fin);
+        var dynamicCost=bit;
+        for i in 0..318 { dynamicCost=dynamicCost+freq[i]*lens[i]; }
+        if fixedCost<=dynamicCost { bit=3; let restore=fixed(lens); }
+    }
+    if bit==3 { o[0]=fin+2; }
+    let lit=codes(lens,code,0,288);
+    let dist=codes(lens,code,288,320);
+    bit=emitTokens(o,bit,toks,nt,code,base,extra,pow);
+    result=(bit+7)/8;
+    if fin==0 && (bit&7)!=0 {
+        bit=push(o,bit,3,pow);
+        result=put(o,(bit+7)/8,0xffff0000,4);
+    }
+    return result;
+}
+fn encode(d:bytes,start:u64,stop:u64,mode:u64,o:bytebuf,fin:u64) -> u64 {
+    let m=choose(d,start,stop,mode);
+    var result=0;
+    if m!=5 && stop>start {
+        let pow=array(32,0); let base=array(320,0); let extra=array(320,0); let order=array(19,0);
+        let setup=tables(pow,base,extra,order);
+        let lc=array(259,0); let dc=array(512,0);
+        for i in 257..286 {
+            for k in base[i]..min(259,base[i]+pow[extra[i]]) { lc[k]=i; }
+        }
+        for i in 288..318 {
+            if base[i]<=256 { for k in base[i]..base[i]+pow[extra[i]] { dc[k-1]=i; } }
+            else { for k in 256+(base[i]-1)/128..256+(base[i]-1+pow[extra[i]])/128 { dc[k]=i; } }
+        }
+        let toks=array(stop-start+1,0); let freq=array(320,0);
+        let nt=parseBlock(d,start,stop,m,lc,dc,toks,freq);
+        let lens=array(320,0); let code=array(320,0);
+        result=packTokens(o,pow,lens,code,toks,nt,freq,base,extra,fin);
+        if m==3 && nt>32 {
+            let improved=refine(d,start,stop,lc,dc,toks,freq,lens,extra);
+            let trial=bytebuf((stop-start)*4+4096,0);
+            let alt=packTokens(trial,pow,lens,code,toks,improved,freq,base,extra,fin);
+            if alt<result {
+                for i in 0..alt { o[i]=trial[i]; }
+                result=alt;
+            }
+        }
+    }
+    if result==0 || result>=stop-start { result=rawBlock(d,start,stop,o,fin); }
+    return result;
+}
+
+// A padded lookahead may inspect up to two bytes past the logical end.
+// Every consuming path validates the final bit count and the output size.
+fn peek(d:bytes, bit:u64, pow:array) -> u64 {
+    let i=bit/8;
+    var v=0;
+    if i+3<=len(d) { v=load24le(d,i); }
+    else {
+        if i<len(d) { v=d[i]; }
+        if i+1<len(d) { v=v+d[i+1]*256; }
+    }
+    return v*pow[8-(bit&7)]/256;
+}
+// Build a replicated direct lookup table. Zero means an invalid tree.
+fn decodeTree(lens:array, lo:u64, hi:u64, table:array, pow:array, allowSingle:bool) -> u64 {
+    let hist=array(16,0);
+    var width=0;
+    for i in lo..hi {
+        let n=lens[i]; hist[n]=hist[n]+1;
+        width=max(width,n);
+    }
+    var x=0;
+    for i in 1..width+1 {
+        let n=hist[i]; hist[i]=x; x=(x+n)*2;
+    }
+    var size=pow[width];
+    if x!=2*size {
+        if allowSingle && width<=1 && x<=2 {
+            table[0]=0; table[1]=0;
+            size=2;
+        } else { size=0; }
+    }
+    if size>0 {
+        for i in lo..hi {
+            let n=lens[i];
+            if n!=0 {
+                var r=reverse(hist[n],n); hist[n]=hist[n]+1;
+                let code=i*16+n;
+                while r<size { table[r]=code; r=r+pow[n]; }
+            }
+        }
+    }
+    return size;
+}
+fn readTrees(d:bytes, pos:u64, lens:array, pow:array, order:array) -> u64 {
+    var bit=pos;
+    let prefix=peek(d,bit,pow); bit=bit+14;
+    let nl=(prefix&31)+257; let nd=((prefix/32)&31)+1; let nc=((prefix/1024)&15)+4;
+    let cl=array(19,0);
+    for j in 0..nc { cl[order[j]]=peek(d,bit,pow)&7; bit=bit+3; }
+    let ct=array(128,0);
+    let sz=decodeTree(cl,0,19,ct,pow,false);
+    var ok=nl<=286 && nd<=32 && sz!=0;
+    var i=0; var last=0;
+    while i<nl+nd && ok {
+        let c=ct[peek(d,bit,pow)&(sz-1)];
+        let s=c/16; bit=bit+(c&15);
+        var rep=1;
+        if s<=15 { last=s; }
+        else {
+            if s==16 {
+                if i==0 { ok=false; }
+                rep=3+(peek(d,bit,pow)&3); bit=bit+2;
+            } else {
+                last=0;
+                if s==17 { rep=3+(peek(d,bit,pow)&7); bit=bit+3; }
+                else { rep=11+(peek(d,bit,pow)&127); bit=bit+7; }
+            }
+        }
+        if i+rep>nl+nd || bit>len(d)*8 { ok=false; }
+        if ok {
+            for j in i..i+rep {
+                if j<nl { lens[j]=last; } else { lens[288+j-nl]=last; }
+            }
+            i=i+rep;
+        }
+    }
+    for j in nl..288 { lens[j]=0; }
+    for j in 288+nd..320 { lens[j]=0; }
+    if !ok || lens[256]==0 { bit=0; }
+    return bit;
+}
+// Stop only at token boundaries. The caller preserves at most 32 KiB of output
+// history and the lookup tables when a stream spans more than one window.
+struct Window { ok:bool, finished:bool, pending:bool, finalBlock:bool, fixedTree:bool,
+                bit:u64, produced:u64, litSize:u64, distSize:u64 }
+fn firstWindow() -> Window { return Window(true,false,false,false,false,0,0,0,0); }
+fn inflateWindow(d:bytes, out:bytebuf, history:u64, target:u64, state:Window, lt:array, dt:array) -> Window {
+    let pow=array(32,0); let base=array(320,0); let extra=array(320,0); let order=array(19,0);
+    let init=tables(pow,base,extra,order);
+    let lens=array(320,0);
+    var bit=state.bit; var p=history; var last=state.finalBlock; var ok=true;
+    var haveFixed=state.fixedTree; var lsize=state.litSize; var dsize=state.distSize;
+    var pending=state.pending;
+    while ok && (!last || pending) && p<target {
+        var kind=1;
+        if !pending {
+            let h=peek(d,bit,pow); last=(h&1)==1;
+            kind=(h/2)&3; bit=bit+3;
+        }
+        if kind==0 {
+            let a=(bit+7)/8;
+            if a+4>len(d) { ok=false; }
+            else {
+                let n=load16le(d,a);
+                if load16le(d,a+2)+n!=65535 || a+4+n>len(d) || p+n>len(out) { ok=false; }
+                else {
+                    for i in 0..n { out[p+i]=d[a+4+i]; }
+                    p=p+n; bit=8*(a+4+n);
+                }
+            }
+        } else {
+            if kind==3 { ok=false; }
+            if !pending && (kind==2 || !haveFixed) {
+                if kind==1 { let fx=fixed(lens); haveFixed=true; }
+                else { bit=readTrees(d,bit,lens,pow,order); ok=ok && bit>0; haveFixed=false; }
+                if ok {
+                    lsize=decodeTree(lens,0,288,lt,pow,true);
+                    dsize=decodeTree(lens,288,320,dt,pow,true);
+                    ok=lsize>0 && dsize>0;
+                }
+            }
+            var done=false;
+            while ok && !done && bit<len(d)*8 && p<target {
+                let item=lt[peek(d,bit,pow)&(lsize-1)];
+                let s=item/16; bit=bit+(item&15);
+                if item==0 || s>285 { ok=false; }
+                else {
+                    if s<256 {
+                        if p>=len(out) { ok=false; }
+                        else { out[p]=s; p=p+1; }
+                    } else {
+                        if s==256 { done=true; }
+                        else {
+                            let run=base[s]+(peek(d,bit,pow)&(pow[extra[s]]-1)); bit=bit+extra[s];
+                            let t=dt[peek(d,bit,pow)&(dsize-1)]; bit=bit+(t&15);
+                            let ds=t/16;
+                            if t==0 || ds>317 { ok=false; }
+                            else {
+                                let delta=base[ds]+(peek(d,bit,pow)&(pow[extra[ds]]-1)); bit=bit+extra[ds];
+                                if delta>p || p+run>len(out) { ok=false; }
+                                else {
+                                    let stop=p+run;
+                                    if delta==1 {
+                                        let b=out[p-1];
+                                        for j in p..stop { out[j]=b; }
+                                    } else {
+                                        for j in p..stop { out[j]=out[j-delta]; }
+                                    }
+                                    p=stop;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            pending=!done;
+            ok=ok && (done || p>=target);
+        }
+        ok=ok && bit<=len(d)*8;
+    }
+    let complete=last && !pending;
+    ok=ok && (!complete || (bit+7)/8==len(d));
+    return Window(ok,complete,pending,last,haveFixed,bit,p-history,lsize,dsize);
+}
+
+// ZIP method 14. LZMA1 with lc=3, lp=0, pb=2, 8 MiB dictionary and explicit EOS.
+// Probability table layout, shared by encoder and decoder:
+// 0 match, 48 rep, 60/72/84 rep index, 96 short rep, 160/500 lengths,
+// 850 position slots, 1150 special positions, 1300 alignment, 1400 literals.
+fn literalNext(s:u64) -> u64 {
+    var next=0;
+    if s>=4 { next=s-3; if s>=10 { next=s-6; } }
+    return next;
+}
+fn matchNext(s:u64,rep:bool,shorter:bool) -> u64 {
+    var next=7;
+    if rep { next=8; if shorter { next=9; } }
+    if s>=7 { next=10; if rep { next=11; } }
+    return next;
+}
+fn roll(r:array, k:u64, distance:u64) -> u64 {
+    var i=min(k,3);
+    while i!=0 { r[i]=r[i-1]; i=i-1; }
+    r[0]=distance;
+    return distance;
+}
+// Range encoder state: low (33 bits), range, deferred byte, pending count,
+// current output offset and number of bytes flushed.
+fn shiftLow(st:array, buf:bytebuf) -> u64 {
+    let lo=st[0]&0xffffffff; let carry=st[0]/4294967296;
+    if lo<0xff000000 || carry!=0 {
+        var v=st[2]; var n=st[3]; var p=st[4];
+        while n>0 {
+            buf[p]=(v+carry)&255; p=p+1; v=255; n=n-1;
+            if p==len(buf) { write_bytes(buf); st[5]=st[5]+p; p=0; }
+        }
+        st[4]=p; st[2]=lo/16777216; st[3]=0;
+    }
+    st[3]=st[3]+1; st[0]=(lo*256)&0xffffffff;
+    return 0;
+}
+fn encBit(st:array, pr:array, buf:bytebuf, ix:u64, b:u64) -> u64 {
+    let p=pr[ix]; let split=(st[1]/2048)*p;
+    if b==0 { st[1]=split; pr[ix]=p+(2048-p)/32; }
+    else { st[1]=st[1]-split; st[0]=st[0]+split; pr[ix]=p-p/32; }
+    if st[1]<16777216 { st[1]=st[1]*256; let q=shiftLow(st,buf); }
+    return b;
+}
+fn encTree(st:array, pr:array, buf:bytebuf, base:u64, top:u64, val:u64) -> u64 {
+    var node=1; var x=top;
+    while x!=0 {
+        var bit=0; if (val&x)!=0 { bit=1; }
+        node=node*2+encBit(st,pr,buf,base+node,bit);
+        x=x/2;
+    }
+    return 0;
+}
+fn encReverse(st:array, pr:array, buf:bytebuf, base:u64, bits:u64, val:u64) -> u64 {
+    var node=1; var x=val;
+    for i in 0..bits { node=node*2+encBit(st,pr,buf,base+node,x&1); x=x/2; }
+    return 0;
+}
+fn encLength(st:array, pr:array, buf:bytebuf, base:u64, ps:u64, n:u64) -> u64 {
+    if n<10 {
+        let a=encBit(st,pr,buf,base,0);
+        let b=encTree(st,pr,buf,base+2+8*ps,4,n-2);
+    } else {
+        let a=encBit(st,pr,buf,base,1);
+        if n<18 {
+            let b=encBit(st,pr,buf,base+1,0);
+            let c=encTree(st,pr,buf,base+34+8*ps,4,n-10);
+        } else {
+            let b=encBit(st,pr,buf,base+1,1);
+            let c=encTree(st,pr,buf,base+66,128,n-18);
+        }
+    }
+    return 0;
+}
+fn encDistance(st:array,pr:array,buf:bytebuf,n:u64,v:u64) -> u64 {
+    var slot=v; var bits=0; var unit=1;
+    if v>=4 {
+        var h=v;
+        while h>=4 { h=h/2; bits=bits+1; unit=unit*2; }
+        slot=bits*2+h;
+    }
+    let a=encTree(st,pr,buf,850+min(n-2,3)*64,32,slot);
+    if slot>=4 {
+        let base=(2+(slot&1))*unit;
+        if slot<14 {
+            let z=encReverse(st,pr,buf,1150+base-slot-1,bits,v-base);
+        } else {
+            var mask=unit/2;
+            while mask>=16 {
+                st[1]=st[1]/2;
+                if (v&mask)!=0 { st[0]=st[0]+st[1]; }
+                if st[1]<16777216 { st[1]=st[1]*256; let q=shiftLow(st,buf); }
+                mask=mask/2;
+            }
+            let z=encReverse(st,pr,buf,1300,4,v);
+        }
+    }
+    return 0;
+}
+fn encLiteral(st:array,pr:array,buf:bytebuf,d:bytes,p:u64,state:u64,dist:u64) -> u64 {
+    var base=1400;
+    if p>0 { base=base+(d[p-1]/32)*768; }
+    var match=0; var guided=state>=7;
+    if guided { match=d[p-dist]; }
+    let v=d[p]; var node=1; var mask=128;
+    while mask>0 {
+        var offset=0;
+        if guided {
+            offset=256; if (match&mask)!=0 { offset=512; }
+            if ((v^match)&mask)!=0 { guided=false; }
+        }
+        var b=0; if (v&mask)!=0 { b=1; }
+        node=node*2+encBit(st,pr,buf,base+offset+node,b);
+        mask=mask/2;
+    }
+    return 0;
+}
+fn key4(d:bytes,p:u64) -> u64 { return ((word(d,p)*2654435761)&0xffffffff)/16384; }
+struct Pick { n:u64, dist:u64, kind:u64, price:u64 }
+fn pick(d:bytes,p:u64,reps:array,hash:array,near:array,links:array,depth:u64) -> Pick {
+    let cap=min(273,len(d)-p);
+    var best=Pick(0,0,4,0);
+    var j=0;
+    while j<4 && best.n<cap {
+        let delta=reps[j];
+        if delta<=p && d[p-delta]==d[p] {
+            let n=matchLen(d,p,p-delta,cap);
+            if n>best.n && (n>=2 || j==0) {
+                var rate=6*n+6;
+                if j==0 { rate=rate+2; }
+                if n==1 { rate=3; }
+                best=Pick(n,delta,j,rate);
+            }
+        }
+        j=j+1;
+    }
+    if cap>=3 && best.n<3 {
+        let idx=near[hashKey(d,p,65535,false)];
+        if idx!=0 && p+1-idx<=4096 && load24le(d,idx-1)==load24le(d,p) {
+            let delta=p+1-idx;
+            if best.n<2 { var w=8;
+                if delta<256 { w=12; }
+                if w>best.price { best=Pick(3,delta,4,w); } }
+        }
+    }
+    if cap>=4 {
+        var idx=hash[key4(d,p)]; var budget=depth;
+        while idx!=0 && idx+8388607>=p && budget>0 && best.n<cap && best.n<96 {
+            let q=idx-1; let delta=p-q;
+            if d[p+best.n]==d[q+best.n] && word(d,q)==word(d,p) {
+                let n=matchLen(d,p,q,cap);
+                var penalty=4;
+                if delta>64 { penalty=7; }
+                if delta>2048 { penalty=12; }
+                if delta>65536 { penalty=18; }
+                if delta>1048576 { penalty=22; }
+                let price=n*6-penalty;
+                if price>best.price && (n>4 || delta<65536) { best=Pick(n,delta,4,price); }
+            }
+            if delta>=len(links) { budget=0; }
+            else { idx=links[q%len(links)]; budget=budget-1; }
+        }
+    }
+    return best;
+}
+fn remember(d:bytes,p:u64,hash:array,near:array,links:array) -> u64 {
+    if p+3<=len(d) { near[hashKey(d,p,65535,false)]=p+1; }
+    if p+4<=len(d) {
+        let h=key4(d,p); links[p%len(links)]=hash[h]; hash[h]=p+1;
+    }
+    return 0;
+}
+// Dense mode uses an approximate shortest path over a 2 KiB horizon.
+// Costs are 1/16 bit units, estimated from the current range probabilities.
+fn prices(tab:array) -> u64 {
+    tab[0]=288;
+    for n in 1..2049 {
+        var x=n; var parts=0;
+        while x<1024 { x=x*2; parts=parts+16; }
+        tab[n]=parts+(2048-x)/64;
+    }
+    return 0;
+}
+fn treePrice(pr:array,t:array,base:u64,limit:u64,val:u64) -> u64 {
+    var p=limit+val; var total=0;
+    while p>1 {
+        let prob=pr[base+p/2];
+        if (p&1)==0 { total=total+t[prob]; }
+        else { total=total+t[2048-prob]; }
+        p=p/2;
+    }
+    return total;
+}
+fn lenPrice(pr:array,t:array,base:u64,ps:u64,n:u64) -> u64 {
+    var z=0;
+    if n<10 { z=t[pr[base]]+treePrice(pr,t,base+2+8*ps,8,n-2); }
+    else {
+        z=t[2048-pr[base]];
+        if n<18 { z=z+t[pr[base+1]]+treePrice(pr,t,base+34+8*ps,8,n-10); }
+        else { z=z+t[2048-pr[base+1]]+treePrice(pr,t,base+66,256,n-18); }
+    }
+    return z;
+}
+fn edge(nodes:array,idx:u64,n:u64,price:u64,s:u64,kind:u64,delta:u64) -> u64 {
+    let pos=idx+n*8;
+    if price<nodes[pos] {
+        nodes[pos]=price; nodes[pos+1]=s; nodes[pos+2]=n; nodes[pos+3]=kind;
+        if kind==5 { nodes[pos+4]=nodes[idx+4]; } else { nodes[pos+4]=delta; }
+        var top=min(kind,3); if kind==5 { top=0; }
+        for i in 1..4 {
+            if i<=top { nodes[pos+4+i]=nodes[idx+3+i]; } else { nodes[pos+4+i]=nodes[idx+4+i]; }
+        }
+    }
+    return 0;
+}
+fn plan(d:bytes,start:u64,st0:u64,reps:array,hash:array,near:array,links:array,
+        pr:array,t:array,path:array) -> u64 {
+    let n=min(2048,len(d)-start);
+    let graph=array(8*(n+1),0x7fffffff);
+    graph[0]=0; graph[1]=st0;
+    for k in 0..4 { graph[4+k]=reps[k]; }
+    let lp=array(8*274,0);
+    for i in 0..8 {
+        var base=160; if i>=4 { base=500; }
+        for j in 2..26 { lp[i*274+j]=lenPrice(pr,t,base,i&3,j); }
+    }
+    let dp=array(256,0);
+    for i in 0..256 { dp[i]=treePrice(pr,t,850+(i/64)*64,64,i&63); }
+    var cursor=0;
+    while cursor<n {
+        let p=start+cursor; let idx=cursor*8;
+        let state=graph[idx+1]; let ps=p&3; let ix=state*4+ps;
+        let cost=graph[idx]; let cap=min(273,n-cursor);
+        var prev=0; if p>0 { prev=d[p-1]; }
+        let base=1400+768*(prev/32);
+        var z=cost+t[pr[ix]]; var v=1; var guided=state>=7;
+        var reference=0;
+        if guided { reference=d[p-graph[idx+4]]; }
+        var mask=128;
+        while mask>0 {
+            var off=0;
+            if guided {
+                off=256; if (reference&mask)!=0 { off=512; }
+                if ((reference^d[p])&mask)!=0 { guided=false; }
+            }
+            let prob=pr[base+off+v];
+            if (d[p]&mask)==0 { z=z+t[prob]; v=v*2; }
+            else { z=z+t[2048-prob]; v=v*2+1; }
+            mask=mask/2;
+        }
+        let lit=edge(graph,idx,1,z,literalNext(state),5,0);
+        let matchCost=cost+t[2048-pr[ix]];
+        let repCost=matchCost+t[2048-pr[48+state]];
+        var longest=1;
+        for k in 0..4 {
+            let delta=graph[idx+4+k];
+            if p>=delta && d[p]==d[p-delta] {
+                let run=matchLen(d,p,p-delta,cap);
+                var c=repCost;
+                if k==0 {
+                    c=c+t[pr[60+state]];
+                    let small=edge(graph,idx,1,c+t[pr[96+ix]],matchNext(state,true,true),0,delta);
+                    c=c+t[2048-pr[96+ix]];
+                } else {
+                    c=c+t[2048-pr[60+state]];
+                    if k==1 { c=c+t[pr[72+state]]; }
+                    else {
+                        c=c+t[2048-pr[72+state]];
+                        if k==2 { c=c+t[pr[84+state]]; }
+                        else { c=c+t[2048-pr[84+state]]; }
+                    }
+                }
+                var j=2;
+                while j<=run {
+                    var l=0;
+                    if j<26 { l=lp[(ps+4)*274+j]; }
+                    else { l=lenPrice(pr,t,500,ps,j); }
+                    let e=edge(graph,idx,j,c+l,matchNext(state,true,false),k,delta);
+                    j=j+1;
+                    if j>=26 && j+2<run { j=run-2; }
+                }
+                longest=max(longest,run);
+            }
+        }
+        var shortSeed=0; var seed=0;
+        if cap>=3 { shortSeed=near[hashKey(d,p,65535,false)]; }
+        if cap>=4 { seed=hash[key4(d,p)]; }
+        var depth=40; var best=2;
+        while (shortSeed>0 || seed>0) && depth!=0 && best<cap && longest<96 {
+            var cand=seed;
+            if shortSeed!=0 {
+                cand=shortSeed; shortSeed=0;
+                if cand==seed { cand=0; }
+            } else {
+                if p+1-cand>=len(links) { seed=0; } else { seed=links[(cand-1)%len(links)]; }
+            }
+            depth=depth-1;
+            if cand!=0 && cand+8388607>=p && d[p+best]==d[cand-1+best] && load24le(d,p)==load24le(d,cand-1) {
+                let run=matchLen(d,p,cand-1,cap);
+                if run>best {
+                    let delta=p+1-cand;
+                    var h=delta-1; var bits=0;
+                    while h>=4 { h=h/2; bits=bits+1; }
+                    let slot=bits*2+h;
+                    let c=matchCost+t[pr[48+state]]+bits*16;
+                    var j=best+1;
+                    while j<=run {
+                        var l=0;
+                        if j<26 { l=lp[ps*274+j]; } else { l=lenPrice(pr,t,160,ps,j); }
+                        let e=edge(graph,idx,j,c+l+dp[min(j-2,3)*64+slot],matchNext(state,false,false),4,delta);
+                        j=j+1;
+                        if j>=26 && j+2<run { j=run-2; }
+                    }
+                    best=run; longest=max(longest,run);
+                }
+            }
+        }
+        var step=1;
+        if longest>=96 { step=longest; }
+        for j in 0..step { let a=remember(d,p+j,hash,near,links); }
+        cursor=cursor+step;
+    }
+    while cursor>0 {
+        let i=cursor*8; let run=graph[i+2]; let k=graph[i+3];
+        cursor=cursor-run;
+        var token=0;
+        if k!=5 { token=graph[i+4]*4096+k*512+run; }
+        path[cursor]=token;
+    }
+    return start+n;
+}
+
+fn packLz(d:bytes,dense:bool) -> u64 {
+    let st=array(6,0); st[1]=0xffffffff; st[3]=1;
+    let buf=bytebuf(65536,0); let pr=array(7600,1024);
+    let hash=array(262144,0); let near=array(65536,0);
+    let links=array(524288,0); let r=array(4,1);
+    let props=bytebuf(9,0); props[0]=9; props[1]=20; props[2]=5; props[4]=93; props[7]=128;
+    write_bytes(props);
+    var p=0; var state=0; var origin=0; var posEnd=0;
+    let path=array(2048,0); let costs=array(2049,0); let initPrices=prices(costs);
+    while p<len(d) {
+        let ps=p&3;
+        var hit=Pick(0,0,4,0);
+        if dense {
+            if p==posEnd { origin=p; posEnd=plan(d,p,state,r,hash,near,links,pr,costs,path); }
+            let token=path[p-origin]; hit=Pick(token&511,token/4096,(token/512)&7,0);
+        } else {
+            hit=pick(d,p,r,hash,near,links,40);
+            let z=remember(d,p,hash,near,links);
+            if hit.n>=2 && hit.n<48 && p+hit.n<len(d) {
+                let alt=pick(d,p+1,r,hash,near,links,20);
+                if alt.price>hit.price+4 { hit=Pick(0,0,4,0); }
+            }
+        }
+        let n=hit.n;
+        let ix=state*4+ps;
+        if n==0 {
+            let a=encBit(st,pr,buf,ix,0);
+            let b=encLiteral(st,pr,buf,d,p,state,r[0]);
+            state=literalNext(state); p=p+1;
+        } else {
+            let a=encBit(st,pr,buf,ix,1); let k=hit.kind;
+            if k==4 {
+                let b=encBit(st,pr,buf,48+state,0);
+                let c=encLength(st,pr,buf,160,ps,n);
+                let e=encDistance(st,pr,buf,n,hit.dist-1);
+            } else {
+                let b=encBit(st,pr,buf,48+state,1);
+                if k==0 {
+                    let c=encBit(st,pr,buf,60+state,0);
+                    let e=encBit(st,pr,buf,96+ix,min(n-1,1));
+                } else {
+                    let c=encBit(st,pr,buf,60+state,1);
+                    let e=encBit(st,pr,buf,72+state,min(k-1,1));
+                    if k>1 { let f=encBit(st,pr,buf,84+state,k-2); }
+                }
+                if n>1 { let e=encLength(st,pr,buf,500,ps,n); }
+            }
+            let update=roll(r,k,hit.dist);
+            state=matchNext(state,k!=4,n==1);
+            if !dense { for i in p+1..p+n { let u=remember(d,i,hash,near,links); } }
+            p=p+n;
+        }
+    }
+    let markMatch=encBit(st,pr,buf,state*4+(p&3),1);
+    let markNew=encBit(st,pr,buf,48+state,0);
+    let markLen=encLength(st,pr,buf,160,p&3,2);
+    let markDist=encDistance(st,pr,buf,2,0xffffffff);
+    for i in 0..5 { let q=shiftLow(st,buf); }
+    let rem=sendPart(buf,0,st[4]);
+    return 9+st[5]+rem;
+}
+// Range decoder. st[3] is a sticky failure flag, and st[2] is the read cursor.
+fn norm(st:array,d:bytes) -> u64 {
+    if st[1]<16777216 {
+        st[1]=st[1]*256;
+        if st[2]<len(d) { st[0]=(st[0]*256+d[st[2]])&0xffffffff; st[2]=st[2]+1; }
+        else { st[3]=1; }
+    }
+    return 0;
+}
+fn decBit(st:array,pr:array,d:bytes,ix:u64) -> u64 {
+    let p=pr[ix]; let split=(st[1]/2048)*p;
+    var bit=0;
+    if st[0]<split { st[1]=split; pr[ix]=p+(2048-p)/32; }
+    else { bit=1; st[0]=st[0]-split; st[1]=st[1]-split; pr[ix]=p-p/32; }
+    let a=norm(st,d);
+    return bit;
+}
+fn decTree(st:array,pr:array,d:bytes,base:u64,limit:u64) -> u64 {
+    var node=1;
+    while node<limit { node=node*2+decBit(st,pr,d,base+node); }
+    return node-limit;
+}
+fn decReverse(st:array,pr:array,d:bytes,base:u64,bits:u64) -> u64 {
+    var node=1; var x=0; var step=1;
+    for i in 0..bits {
+        let b=decBit(st,pr,d,base+node);
+        node=node*2+b; x=x+b*step; step=step*2;
+    }
+    return x;
+}
+fn decLength(st:array,pr:array,d:bytes,base:u64,ps:u64) -> u64 {
+    var n=0;
+    if decBit(st,pr,d,base)==0 { n=2+decTree(st,pr,d,base+2+ps*8,8); }
+    else {
+        if decBit(st,pr,d,base+1)==0 { n=10+decTree(st,pr,d,base+34+ps*8,8); }
+        else { n=18+decTree(st,pr,d,base+66,256); }
+    }
+    return n;
+}
+fn decDistance(st:array,pr:array,d:bytes,n:u64) -> u64 {
+    let slot=decTree(st,pr,d,850+64*min(n-2,3),64);
+    var v=slot;
+    if slot>=4 {
+        let bits=slot/2-1; v=2+(slot&1);
+        if slot<14 {
+            for i in 0..bits { v=2*v; }
+            v=v+decReverse(st,pr,d,1150+v-slot-1,bits);
+        } else {
+            for i in 4..bits {
+                st[1]=st[1]/2; v=v*2;
+                if st[0]>=st[1] { v=v+1; st[0]=st[0]-st[1]; }
+                let ok=norm(st,d);
+            }
+            v=v*16+decReverse(st,pr,d,1300,4);
+        }
+    }
+    return v+1;
+}
+fn decLiteral(st:array,pr:array,d:bytes,prev:u64,guided:bool,match:u64) -> u64 {
+    let base=1400+768*(prev/32);
+    var node=1; var mask=128; var active=guided;
+    while node<256 {
+        var offset=0; var expected=0;
+        if active {
+            if (match&mask)!=0 { expected=1; }
+            offset=256*(expected+1);
+        }
+        let b=decBit(st,pr,d,base+offset+node);
+        if b!=expected { active=false; }
+        node=node*2+b; mask=mask/2;
+    }
+    return node-256;
+}
+fn unpackLz(d:bytes,size:u64,sum:u64,test:bool) -> bool {
+    var ok=len(d)>=14 && load16le(d,2)==5 && d[4]==93 && word(d,5)<=8388608 && d[9]==0;
+    if ok {
+        let st=array(4,0); let pr=array(7600,1024); let reps=array(4,1);
+        st[1]=0xffffffff; st[2]=14;
+        for j in 10..14 { st[0]=st[0]*256+d[j]; }
+        let capacity=max(1,min(size,8388608));
+        let out=bytebuf(capacity,0); let t=array(2048,0); let init=crcTable(t);
+        var p=0; var at=0; var prev=0; var state=0; var eos=false; var hash=0;
+        while !eos && ok && st[3]==0 {
+            let ps=p&3; let ix=state*4+ps;
+            if decBit(st,pr,d,ix)==0 {
+                var match=0;
+                if state>=7 { match=out[(at+capacity-reps[0])%capacity]; }
+                prev=decLiteral(st,pr,d,prev,state>=7,match);
+                if p>=size { ok=false; } else { out[at]=prev; at=at+1; p=p+1; }
+                state=literalNext(state);
+            } else {
+                var n=0; var delta=0; var k=4;
+                if decBit(st,pr,d,48+state)==0 {
+                    n=decLength(st,pr,d,160,ps);
+                    delta=decDistance(st,pr,d,n);
+                    if delta==4294967296 { eos=true; ok=n==2; }
+                } else {
+                    k=0;
+                    if decBit(st,pr,d,60+state)==0 {
+                        if decBit(st,pr,d,96+ix)==0 { n=1; }
+                    } else {
+                        k=1;
+                        if decBit(st,pr,d,72+state)!=0 { k=2+decBit(st,pr,d,84+state); }
+                    }
+                    if n!=1 { n=decLength(st,pr,d,500,ps); }
+                    delta=reps[k];
+                }
+                if !eos {
+                    ok=delta<=p && delta<=capacity && n+p<=size;
+                    if ok {
+                        let update=roll(reps,k,delta);
+                        state=matchNext(state,k!=4,n==1);
+                        var q=(at+capacity-delta)%capacity;
+                        for j in 0..n {
+                            prev=out[q]; q=q+1;
+                            if q==capacity { q=0; }
+                            out[at]=prev; at=at+1; p=p+1;
+                            if at==capacity && p<size {
+                                hash=updateBuffer(out,0,at,hash,t);
+                                if !test { write_bytes(out); }
+                                at=0;
+                            }
+                        }
+                    }
+                }
+            }
+            if at==capacity && p<size {
+                hash=updateBuffer(out,0,at,hash,t);
+                if !test { write_bytes(out); }
+                at=0;
+            }
+        }
+        ok=ok && eos && st[3]==0 && st[2]==len(d) && st[0]==0 && p==size && updateBuffer(out,0,at,hash,t)==sum;
+        if ok && !test { let sent=sendPart(out,0,at); }
+    }
+    return ok;
+}
+
+// Single-file filter. No host library. A data descriptor permits ZIP output in one pass.
+fn packDeflate(d:bytes,m:u64) -> u64 {
+    var block=131072;
+    if m==4 { block=16384; }
+    if m==1 || m==3 { block=65536; }
+    let scratch=bytebuf(block*4+4096,0);
+    var p=0; var total=0;
+    while p<len(d) {
+        let end=min(p+block,len(d));
+        var fin=0;
+        if end==len(d) { fin=1; }
+        let used=encode(d,p,end,m,scratch,fin);
+        total=total+sendPart(scratch,0,used);
+        p=end;
+    }
+    return total;
+}
+fn unpackDeflate(body:bytes,size:u64,sum:u64,test:bool) -> bool {
+    let lut=array(32768,0); let dst=array(32768,0);
+    let buf=bytebuf(229376,0);
+    let ct=array(2048,0); let make=crcTable(ct);
+    var w=firstWindow(); var hist=0; var n=0; var crcval=0; var ok=true;
+    while ok && !w.finished {
+        w=inflateWindow(body,buf,hist,hist+131072,w,lut,dst);
+        let k=w.produced;
+        ok=w.ok && n+k<=size && (k>0 || w.finished);
+        if ok {
+            crcval=updateBuffer(buf,hist,hist+k,crcval,ct);
+            n=n+k;
+            if w.finished { ok=n==size && crcval==sum; }
+            if ok && !test { let send=sendPart(buf,hist,k); }
+            if !w.finished {
+                let keep=min(32768,hist+k);
+                for j in 0..keep { buf[j]=buf[hist+k-keep+j]; }
+                hist=keep;
+            }
+        }
+    }
+    return ok && w.finished;
+}
+fn pack(d:bytes, m:u64, name:bytes) -> u64 {
+    var method=8;
+    if m==5 || m==7 { method=14; }
+    if len(d)==0 || m==6 { method=0; }
+    let hash=crc(d);
+    var initial=Entry(0,len(d),len(d),0,hash,0x00210000,false);
+    if method!=0 { initial=Entry(0,0,0,method,0,0x00210000,false); }
+    let l=bytebuf(30+len(name),0); let c=bytebuf(46+len(name),0); let end=bytebuf(22,0);
+    let ll=header(l,name,initial,false);
+    write_bytes(l);
+    var n=0; var extraSize=0;
+    if method==0 { n=pipeRaw(d); }
+    else {
+        if method==14 { n=packLz(d,m==7); } else { n=packDeflate(d,m); }
+        let desc=bytebuf(16,0);
+        let sig=put(desc,0,0x08074b50,4);
+        let h=put(desc,4,hash,4); let z=put(desc,8,n,4); let s=put(desc,12,len(d),4);
+        write_bytes(desc); extraSize=16;
+    }
+    let e=Entry(0,len(d),n,method,hash,0x00210000,false);
+    let cl=header(c,name,e,true); let tail=finish(end,1,cl,ll+n+extraSize);
+    write_bytes(c); write_bytes(end);
+    return ll+n+extraSize+cl+tail;
+}
+fn validLeaf(name:bytes) -> bool {
+    var ok=len(name)>0 && len(name)<=255;
+    for c in name {
+        if c<32 || c==127 || c==47 || c==92 || c==58 || c==42 || c==63 || c==34 || c==60 || c==62 || c==124 { ok=false; }
+    }
+    return ok && name[len(name)-1]!=46 && name[len(name)-1]!=32;
+}
+fn unpack(d:bytes,f:Member,test:bool) -> bool {
+    var ok=false;
+    if f.valid && f.size<=536870912 {
+        let body=slice(d,f.dataAt,f.dataAt+f.packed);
+        if f.method==0 {
+            ok=crc(body)==f.sum;
+            if ok && !test { let raw=pipeRaw(body); }
+        }
+        if f.method==8 { ok=unpackDeflate(body,f.size,f.sum,test); }
+        if f.method==14 { ok=unpackLz(body,f.size,f.sum,test); }
+    }
+    return ok;
+}
+fn main() {
+    let d=read(0); let m=number(1);
+    var ok=false;
+    if m<=7 && len(d)<=536870912 {
+        ok=pack(d,m,textview("data.bin"))>0;
+    }
+    if m>=10 && m<=17 && len(d)<=536870912 {
+        let name=read(2);
+        if validLeaf(name) { ok=pack(d,m-10,name)>0; }
+    }
+    if m==8 || m==9 || m==19 {
+        let dir=directory(d);
+        var choice=0;
+        if m==19 { choice=number(2); }
+        ok=dir.valid && (m==8 || choice<dir.total) && (m!=9 || dir.total==1);
+        var i=0; var pos=dir.pos; var total=0;
+        while ok && i<dir.total {
+            let f=member(d,pos,dir.end,dir.pos);
+            total=total+f.size;
+            ok=f.valid && total<=2147483648;
+            if ok && (m==8 || i==choice) { ok=unpack(d,f,m==8); }
+            i=i+1; pos=f.next;
+        }
+        ok=ok && pos==dir.end;
+    }
+    // Use a checked trap to signal failure without adding text to the binary stream.
+    if !ok { let reject=checked_sub(0,1); print(reject); }
+}
