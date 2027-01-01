@@ -1,5 +1,6 @@
 """Direct binary Wasm emitter. Strings and JSON use host handles, u64 uses i64."""
 import base64
+from html import escape
 import json
 from pathlib import Path
 import apps
@@ -148,12 +149,17 @@ class Module:
         return (b'\0asm\x01\0\0\0'+section(1,types)+section(2,imports)+section(3,funcs)
                 +section(7,exports)+section(10,codes))
 
-def build(funcs,out,template):
+def build(funcs,out,template,title="Namak"):
     module=Module(funcs)
     wasm=module.binary()
     shell=template.read_text(encoding='utf8') if template else DEFAULT
     if '</body>' not in shell:raise ValueError('template needs </body>')
     host=Path(__file__).with_name('web.js').read_text(encoding='utf8')
+    if getattr(funcs,'ui',False):
+        if template:raise ValueError('ui_* programs supply their own layout')
+        base=Path(__file__).with_name('ui')
+        shell=(base/'view.html').read_text(encoding='utf8').replace('__TITLE__',escape(title))
+        host=host.replace('  const bytes=Uint8Array', (base/'view.js').read_text(encoding='utf8')+'  const bytes=Uint8Array')
     literals=json.dumps(list(module.pool)).replace('<','\\u003c')
     script=host.replace('__BINARY__',base64.b64encode(wasm).decode()).replace('__LITERALS__',literals)
     head,tail=shell.rsplit('</body>',1)

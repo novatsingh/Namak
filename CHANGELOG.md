@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.0
+
+Share UI code across Android and the browser. Folio gains adjustable goals, session settings and a confirmation screen.
+
 ## 0.23.0
 
 Generate signed Android preview APKs with ARM64 and x86-64 native libraries. Introduce typed UI actions, persisted state and the Folio reading tracker.

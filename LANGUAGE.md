@@ -94,3 +94,5 @@ See [local web services](docs/services.md) for callbacks, tasks, HTTP and SQLite
 See [browser applications](docs/web.md) for WebAssembly, events and storage.
 
 See [native Android development](docs/android.md) for UI controls and APK generation.
+
+See [Namak UI](docs/ui.md) for shared screens, state and callbacks.

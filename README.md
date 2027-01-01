@@ -4,8 +4,10 @@
 <p align="center"><a href="https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb"><b>Open in Colab</b></a> · <a href="#quick-start">Quick start</a> · <a href="LANGUAGE.md">Language guide</a> · <a href="editor/README.md">VS Code</a> · <a href="https://github.com/novatsingh/namak/releases">Downloads</a> · <a href="LICENSE">License</a></p>
 
 ## Try a native Android app
+ 
+[One UI for Android and the web](docs/ui.md) · [Download Folio.html](https://github.com/novatsingh/Namak/releases/download/v0.24.0/Folio.html)
 
-[**Download Folio.apk**](https://github.com/novatsingh/Namak/releases/download/v0.23.0/Folio.apk) · [Android guide](docs/android.md) · [Read the Namak source](examples/ui/folio.namak)
+[**Download Folio.apk**](https://github.com/novatsingh/Namak/releases/download/v0.24.0/Folio.apk) · [Android guide](docs/android.md) · [Read the Namak source](examples/ui/folio.namak)
 
 Track pages as you read, undo a tap and pick up where you left off. Folio uses native Android controls and local storage. The preview supports Android 8+ on ARM64 and x86-64.
 
@@ -103,7 +105,7 @@ The quick test covers native output, applications, local services and browser co
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.23.0/Namak-0.23.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.24.0/Namak-0.24.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

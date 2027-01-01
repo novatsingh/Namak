@@ -86,6 +86,8 @@ jobs:
           folder="$RUNNER_TEMP/$name"
           mkdir "$out" "$folder"
           cp dist/Folio.apk dist/Folio-Android.png "$out/"
+          python3 namak.py build examples/ui/folio.namak --web -o "$folder/Folio"
+          cp "$folder/Folio/index.html" "$out/Folio.html"
           git archive HEAD | tar -x -C "$folder"
           cp "editor/Namak-$version.vsix" "$folder/editor/"
           cp "editor/Namak-$version.vsix" "$out/"

@@ -1,34 +1,69 @@
-// Folio • a reading goal that stays on this device.
-fn pages() -> u64 {
+// A single saved integer packs the page count, goal choice and current screen.
+fn saved() -> u64 {
     var n = 0;
-    if is_u64(ui_state()) {
-        n = min(parse_u64(ui_state()), 9999);
-    }
+    if is_u64(ui_state()) { n = parse_u64(ui_state()) % 300000; }
     return n;
 }
 
+fn goal() -> u64 {
+    let choice = saved() / 10000 % 10;
+    var target = 30;
+    if choice == 1 { target = 15; }
+    if choice == 2 { target = 50; }
+    return target;
+}
+
 fn change(step: str) -> str {
-    var n = pages();
+    var n = saved() % 10000;
+    let choice = saved() / 10000 % 10;
     if step == "undo" {
         if n > 0 { n = n - 1; }
     } else {
         n = min(9999, n + parse_u64(step));
     }
-    return decimal(n);
+    return decimal(choice * 10000 + n);
+}
+
+fn settings(action: str) -> str {
+    let base = saved() % 100000;
+    var next = base;
+    if action == "open" { next = base + 100000; }
+    if action == "confirm" { next = base + 200000; }
+    if action == "clear" { next = base - base % 10000; }
+    if is_u64(action) { next = base % 10000 + 10000 * parse_u64(action); }
+    return decimal(next);
 }
 
 fn main() {
-    let n = pages();
-    let goal = 30;
-    ui_title("Reading session");
-    ui_metric(decimal(n), "pages read");
-    ui_progress(n, goal);
-    if n >= goal {
-        ui_text("Goal reached! Keep going or start a new session.");
+    let screen = saved() / 100000;
+    let n = saved() % 10000;
+    if screen == 0 {
+        ui_title("Reading session");
+        ui_metric(decimal(n), "pages read");
+        ui_progress(n, goal());
+        if n >= goal() {
+            ui_text("Goal reached! Keep going or start a new session.");
+        } else {
+            ui_text(decimal(goal() - n) + " pages to your goal of " + decimal(goal()));
+        }
+        ui_action("Add a page", "1", change);
+        ui_button("Add 5 pages", "5", change);
+        ui_button("Undo one page", "undo", change);
+        ui_button("Session settings", "open", settings);
     } else {
-        ui_text(decimal(goal - n) + " pages to your goal of 30");
+        if screen == 1 {
+            ui_title("Session settings");
+            ui_text("Choose a page goal. Your count stays the same.");
+            ui_action("15 pages", "1", settings);
+            ui_button("30 pages", "0", settings);
+            ui_button("50 pages", "2", settings);
+            ui_button("Start a new session", "confirm", settings);
+            ui_button("Back", "back", settings);
+        } else {
+            ui_title("Start over?");
+            ui_text("This will clear your " + decimal(n) + " pages and keep your goal.");
+            ui_action("Keep reading", "back", settings);
+            ui_button("Clear page count", "clear", settings);
+        }
     }
-    ui_action("Add a page", "1", change);
-    ui_button("Add 5 pages", "5", change);
-    ui_button("Undo one page", "undo", change);
 }

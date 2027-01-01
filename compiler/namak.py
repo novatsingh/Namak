@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.23.0"
+NAME, VERSION = "Namak", "0.24.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -1318,12 +1318,12 @@ def main():
             import mobile
             mobile.build(funcs,ns,VERSION)
             return 0
-        if getattr(funcs,'ui',False) and ns.cmd not in ('check','lock'):
-            raise Error('UI programs require build --android')
+        if getattr(funcs,'ui',False) and not getattr(ns,'web',False) and ns.cmd not in ('check','lock'):
+            raise Error('UI programs require build --android or --web')
         if getattr(ns,'web',False):
             import web
             if not ns.o:raise Error('specify a new output directory with -o')
-            web.build(funcs,ns.o,ns.template)
+            web.build(funcs,ns.o,ns.template,ns.title or ns.file.stem.title())
             return 0
         if getattr(ns,'template',None):raise Error('--template needs --web')
         if getattr(funcs,'browser',False) and ns.cmd not in ('check','lock'):raise Error('browser functions require build --web')

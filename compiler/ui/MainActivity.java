@@ -67,6 +67,7 @@ public final class MainActivity extends Activity {
             String kind=text(rows[i]),title=text(rows[i+1]),detail=text(rows[i+2]);
             switch(kind){
             case "title":
+                card=null;
                 append(content,label(title,32,ink,"serif"),28);
                 break;
             case "metric":
