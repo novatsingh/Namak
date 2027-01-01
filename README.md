@@ -1,10 +1,24 @@
 ![Namak](docs/banner.svg)
 
-<p align="center"><strong>A typed language for working with bytes, records and numerical loops.</strong></p>
+<p align="center"><strong>A typed language for native tools, local APIs and browser apps.</strong></p>
 <p align="center"><a href="https://colab.research.google.com/github/novatsingh/namak/blob/main/demo.ipynb"><b>Open in Colab</b></a> · <a href="#quick-start">Quick start</a> · <a href="LANGUAGE.md">Language guide</a> · <a href="editor/README.md">VS Code</a> · <a href="https://github.com/novatsingh/namak/releases">Downloads</a> · <a href="LICENSE">License</a></p>
 
+## Try Namak in a browser
+
+[**Download Inkpad**](https://github.com/novatsingh/namak/releases/download/v0.22.0/Namak-Inkpad.html) · [Read the source](examples/web/notes.namak) · [Build your own app](docs/web.md)
+
+Open the downloaded HTML file in a modern browser. Write a note, save it and refresh. The file includes the compiled WebAssembly and its JavaScript runtime. It works offline. Storage depends on your browser settings.
+
+| What you want to build | How to start | What runs it |
+| --- | --- | --- |
+| An interactive web page | [Inkpad](docs/web.md) · `build --web` | WebAssembly and JavaScript |
+| A JSON API or command-line app | [Notes](docs/services.md) · `run` or `build --app` | Python 3.11+ with SQLite |
+| A native computation tool | [Line counter](examples/lines.namak) · `build` | A compiled executable |
+
+Each target supports a different set of functions. A browser app can run on a phone with a compatible browser. Namak does not currently produce native Android APKs.
+
 ## Build an application
- 
+
 Run the [notes API](examples/notes.namak) with `python3 namak.py run examples/notes.namak 8080`. Open [your local notes](http://127.0.0.1:8080/api/notes) to see the saved JSON. [Add a note from a second terminal](docs/services.md).
 
 Try the [contacts program](examples/contacts.namak) to clean Unicode names and save a JSON file. [Read the application guide](docs/applications.md) for lists, dictionaries, files and portable Python packages.
@@ -82,7 +96,7 @@ The quick test checks interpretation, module imports and native output. The full
 - [Language reference](LANGUAGE.md) covers types, records, imports and memory.
 - [Meter example](examples/meter.namak) reads a CSV column with a locked local module.
 - [Vector arithmetic](examples/features19.namak) exercises a parallel floating-point loop. Set `NAMAK_THREADS` to limit workers.
-- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.21.0/Namak-0.21.0.vsix).
+- [VS Code extension](editor/README.md) adds highlighting, build commands and diagnostics. [Download the extension](https://github.com/novatsingh/namak/releases/download/v0.22.0/Namak-0.22.0.vsix).
 
 Existing SALT programs should move to `.namak` including imported files. Update tool and environment names, then regenerate module locks using `./namak lock path/to/main.namak`. Rebuild any external library bindings using the new `namak_` symbol prefix.
 

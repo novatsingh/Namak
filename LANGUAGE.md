@@ -90,3 +90,5 @@ The service is Linux loopback only, on trusted inputs. One POST /count per conne
 The storage API is deliberately narrow. It imports one gzip member containing LF-terminated CSV with three unsigned 32-bit integer columns for group, units and unit price. Both compressed and expanded data are bounded at 64 MiB. Totals must fit signed 64 bits. Choose a new output path. The bulk report is a JSON array. The lookup statement writes a single JSON object. The backend relies on SQLite and zlib. These services and database operations are Linux native only. The Windows kit is for the core examples.
 
 See [local web services](docs/services.md) for callbacks, tasks, HTTP and SQLite.
+
+See [browser applications](docs/web.md) for WebAssembly, events and storage.

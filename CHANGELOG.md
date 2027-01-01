@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0
+
+Compile a subset of Namak directly to WebAssembly. Build self-contained HTML with typed callbacks, DOM updates, local storage and same-origin requests. Includes Inkpad, a notes app that works offline and with the SQLite API.
+
 ## 0.21.0
 
 Add HTTP clients, loopback JSON routes, background tasks and SQLite queries with positional parameters. Include a notes service and packaged client.

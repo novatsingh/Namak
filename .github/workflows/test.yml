@@ -35,6 +35,8 @@ jobs:
         run: python tests/test20.py
       - name: Check local server and SQLite
         run: python tests/test21.py
+      - name: Execute browser programs with Node
+        run: python tests/test22.py
       - name: Check the example
         run: python namak.py check examples/hello.namak
       - name: Run the interpreter

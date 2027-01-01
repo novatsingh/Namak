@@ -156,3 +156,14 @@ try:
 except (namak.Error, OSError, ValueError, RecursionError) as e:
     sys.exit(str(e))
 """)
+
+# Browser callbacks use the same checked string signature as service handlers.
+WEB={
+    'on_click':((S,'handler'),None),'on_input':((S,'handler'),None),
+    'set_text':((S,S),None),'value':((S,),S),'set_value':((S,S),None),
+    'enabled':((S,B),None),'connected':((),B),
+    'set_list':((S,J),None),
+    'web_get':((S,'handler'),None),'web_post':((S,S,'handler'),None),
+    'recall':((S,),S),'remember':((S,S),None),
+}
+SIG.update(WEB)

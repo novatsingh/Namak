@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.21.0"
+NAME, VERSION = "Namak", "0.22.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -96,6 +96,7 @@ class Parser:
         return x
     def application(self,name,pos):
         self.funcs.hosted=True
+        if name in apps.WEB:self.funcs.browser=True
         types,result=apps.SIG[name]
         args=[]
         for i,tp in enumerate(types):
@@ -1286,7 +1287,10 @@ def main():
             q.add_argument('--batch',action='store_true',help='process one file per argument in order, reusing workers')
         if cmd=='build':
             q.add_argument('-o',type=Path)
-            q.add_argument('--app',action='store_true',help='package a Python 3.11+ application as a .pyz file')
+            target=q.add_mutually_exclusive_group()
+            target.add_argument('--web',action='store_true',help='compile a browser program into a new directory')
+            q.add_argument('--template',type=Path,help='HTML shell for --web')
+            target.add_argument('--app',action='store_true',help='package a Python 3.11+ application as a .pyz file')
             q.add_argument('--train-arg',action='append',help='single argument for a trusted PGO training run')
             q.add_argument('--show-plan',action='store_true')
             q.add_argument('--cc',default=os.getenv('CC','auto'))
@@ -1306,6 +1310,13 @@ def main():
             return 0
         source=sources(ns.file,ns.cmd)
         funcs=Parser(source).parse()
+        if getattr(ns,'web',False):
+            import web
+            if not ns.o:raise Error('specify a new output directory with -o')
+            web.build(funcs,ns.o,ns.template)
+            return 0
+        if getattr(ns,'template',None):raise Error('--template needs --web')
+        if getattr(funcs,'browser',False) and ns.cmd not in ('check','lock'):raise Error('browser functions require build --web')
         if getattr(ns,'app',False):
             if not ns.o:raise Error("specify an output with -o")
             if ns.o.resolve()==ns.file.resolve():raise Error('output must differ from input')

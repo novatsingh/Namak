@@ -1,0 +1,78 @@
+// The same module runs as a downloaded HTML file or with the local notes API.
+fn edit(text: str) -> str {
+    let n = chars(trim(text));
+    set_text("length", decimal(n) + " / 500");
+    enabled("save", n > 0 && n <= 500 && value("busy") == "");
+    return "";
+}
+
+fn render(response: str) -> str {
+    set_value("busy", "");
+    if response != "" {
+        let rows = json_parse(response);
+        let labels = list_new();
+        for i in 0..size(rows) {
+            push(labels, get(item(rows, i), "body"));
+        }
+        set_list("notes", labels);
+        set_text("count", decimal(size(rows)));
+        if size(rows) == 0 {
+            set_text("empty", "Your first note will appear here.");
+        } else {
+            set_text("empty", "");
+        }
+    }
+    return edit(value("draft"));
+}
+
+fn saved(response: str) -> str {
+    if response != "" && value("draft") == value("pending") {
+        set_value("draft", "");
+    }
+    return render(response);
+}
+
+fn save_note(event: str) -> str {
+    let text = trim(value("draft"));
+    set_value("pending", value("draft"));
+    set_value("busy", "yes");
+    enabled("save", false);
+    set_text("error", "");
+    var result = "";
+    if connected() {
+        web_post("/api/notes", text, saved);
+    } else {
+        let note = dict_new();
+        put(note, "body", json_text(text));
+        let rows = list_new();
+        push(rows, note);
+        let old = recall("inkpad.v1");
+        if old != "" {
+            let history = json_parse(old);
+            for i in 0..min(49, size(history)) {
+                push(rows, item(history, i));
+            }
+        }
+        let data = json_stringify(rows);
+        remember("inkpad.v1", data);
+        result = saved(data);
+    }
+    return result;
+}
+
+fn main() {
+    on_input("draft", edit);
+    on_click("save", save_note);
+    if connected() {
+        set_text("mode", "Local SQLite");
+        set_value("busy", "yes");
+        web_get("/api/notes", render);
+    } else {
+        set_text("mode", "Offline");
+        var history = recall("inkpad.v1");
+        if history == "" {
+            history = "[]";
+        }
+        let init = render(history);
+    }
+}

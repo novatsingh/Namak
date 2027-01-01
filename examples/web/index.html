@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkpad · Namak</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f1;color:#232a26;font:16px/1.5 system-ui,sans-serif}
+main,header,footer{width:min(960px,90%);margin:auto}
+header,footer,.row,button,.brand,.mode{display:flex;align-items:center;justify-content:space-between}
+header{padding:26px 0;border-bottom:1px solid #c9cec4}
+.brand{gap:10px;letter-spacing:-1px;font-size:24px;font-weight:750}
+.mode{font-size:14px;gap:8px}
+.mode:before{content:"";width:9px;height:9px;background:#47875c;border-radius:50%}
+main{margin:clamp(40px,9vh,95px) auto;display:grid;grid-template-columns:1.15fr 1fr;gap:8%}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.05em}
+h1{font:normal clamp(42px,5vw,64px)/1.08 Georgia,serif;letter-spacing:-.05em;margin-bottom:32px}
+h1 i{color:#476658}
+.paper{border:1px solid #ced1c5;padding:20px;background:#fff;border-radius:16px;box-shadow:0 4px 0 #e4e6dc}
+.paper:focus-within{border-color:#507a6a}
+textarea{color:inherit;font-family:inherit;font-size:18px;line-height:1.6;width:100%;height:176px;display:block;border:0;outline:0;resize:vertical}
+.paper .row{margin-top:14px;padding-top:16px;border-top:1px solid #e5e8df}
+#length,#empty,footer{font-size:14px;color:#616962}
+button{gap:16px;background:#224c3c;color:white;border:none;border-radius:30px;cursor:pointer;font-size:15px;font-weight:600;padding:12px 20px}
+button:hover{background:#16352b}
+button:disabled{color:#535d50;background:#e3e8db;cursor:default}
+aside{padding-top:8px}
+h2{font-size:23px;font-weight:600}
+#count{font:15px monospace;padding:5px 10px;background:#e4e8db;border-radius:20px}
+ul{list-style:none;padding:0;max-height:54vh;overflow:auto;margin:22px 0 0}
+li{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0edcf;border-radius:4px 18px 4px 4px;padding:20px;margin-bottom:12px;line-height:1.65}
+li:nth-child(3n+2){background:#dfeadf}li:nth-child(3n){background:#e9e6f4}
+#empty:not(:empty){border-block:1px dashed #b4baad;text-align:center;padding:42px 0}
+#error{color:#942914}
+footer{border-top:1px solid #c9cec4;padding:20px 0;gap:12px;flex-wrap:wrap}
+a{color:#28543d;text-underline-offset:4px}
+@media(max-width:680px){header{padding:16px 0}main{display:block}aside{margin-top:38px}textarea{height:122px}h1{margin-bottom:20px}ul{max-height:none}.paper{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+<rect x="1" y="3" width="31" height="31" rx="8" fill="#234c3b"/>
+<path d="M9 24 12 16 24 4Q26 2 28 4L31 7Q33 9 31 11L19 23 9 26Z" fill="#d8ed9c" stroke="#234c3b" stroke-width="2"/>
+<path d="M12 16 19 23M22 6 29 13" stroke="#234c3b" stroke-width="2"/>
+</svg>Inkpad</div>
+<span id="mode" class="mode">Starting</span>
+</header>
+<main>
+<section>
+<h1>Write it <i>down.</i></h1>
+<div class="paper">
+<textarea id="draft" aria-label="New note" placeholder="What’s on your mind?"></textarea>
+<input id="pending" type="hidden"><input id="busy" type="hidden">
+<div class="row"><span id="length">0 / 500</span><button id="save" disabled>Save note <span aria-hidden="true">↗</span></button></div>
+</div>
+<p id="error" role="alert"></p>
+</section>
+<aside aria-live="polite">
+<div class="row"><h2>Recent notes</h2><span id="count">0</span></div>
+<ul id="notes"></ul>
+<div id="empty"></div>
+</aside>
+</main>
+<footer><span>Built with Namak 0.22 · WebAssembly</span><a href="https://github.com/novatsingh/namak/tree/v0.22.0/examples/web">View Namak source ↗</a></footer>
+</body>
+</html>
