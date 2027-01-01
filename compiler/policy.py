@@ -1,8 +1,8 @@
 """Static review of host operations in the expanded, typed program."""
 
 GROUPS = {
-    'read': {'read', 'read_view', 'read_text', 'exists', 'page'},
-    'write': {'write_text', 'append_text'},
+    'read': {'file_open','file_read','walk_open','walk_next','read', 'read_view', 'read_text', 'exists', 'page'},
+    'write': {'file_create','file_write','write_text', 'append_text'},
     'database': {'sql_exec', 'sql_query'},
     'network': {'http_get', 'http_post', 'web_get', 'web_post'},
     'listen': {'route', 'listen', 'page'},

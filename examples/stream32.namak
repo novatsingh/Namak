@@ -1,0 +1,14 @@
+// Count newline bytes using one reusable window, independent of file size.
+fn main() {
+    let f=file_open(cli_arg(0));
+    let buf=bytebuf(65536,0);
+    var n=file_read(f,buf,0,len(buf));
+    var lines=0;
+    while n>0 {
+        let data=buf_view(buf,0,n);
+        lines=lines+count(data, ch => ch==10);
+        n=file_read(f,buf,0,len(buf));
+    }
+    let closed=file_close(f);
+    print(lines);
+}

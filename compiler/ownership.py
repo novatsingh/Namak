@@ -15,6 +15,9 @@ def check(program):
         op, args = node.op, node.a
         if op == 'let' and args[0].t in MANAGED and args[1].op == 'id':
             node.fail('strict ownership: cannot copy a mutable handle, use a scoped borrow')
+        if op == 'call' and args[0] in ('file_read','walk_next','buf_move') and any(
+                a in active for a in args[1:] if a.t=='bytebuf'):
+            node.fail('strict ownership: array is read-only during iteration')
         if op == 'call' and args[0] in program:
             handles = [arg for arg in args[1:] if arg.t in MANAGED]
             if len(set(handles)) != len(handles):

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """NAMAK prototype. Standard-library front end, interpreter and C11 emitter."""
-import streams, profiles, apps
+import streams, profiles, apps, native32
 import math
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.31.0"
+NAME, VERSION = "Namak", "0.32.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -27,10 +27,13 @@ WRAPPING={'wrapping_'+fn[8:]:op for op,fn in CHECKED.items()}
 ARITH=set(CHECKED.values())|set(WRAPPING)
 BUILTINS.update({name:((U,U),U) for name in ARITH})
 
+BUILTINS.update(native32.SIG)
+
 class Program(dict):
     def __init__(self):
         super().__init__()
         self.records={}
+        self.native=set()
         self.hosted=False
 RESERVED = set("struct str f64 fn let var return if else for while in print true false main count u64 bool bytes".split()) | set(BUILTINS)
 # Preserve previously valid field, variable and helper names.
@@ -176,6 +179,8 @@ class Parser:
                     if j: self.take(',')
                     xs.append(self.need(self.expr(),tp))
                 self.take(')')
+                if v in native32.SIG:
+                    self.funcs.native.add(v)
                 if v in ARITH and v not in self.funcs and v not in self.funcs.records:
                     x=node(WRAPPING.get(v,v),tuple(xs),U)
                 else:
@@ -461,11 +466,19 @@ class Parser:
                     self.error('recursive functions cannot allocate arrays or use services')
             self.funcs[name]=(args,ret,body)
         if 'main' not in self.funcs:self.error('missing fn main()')
+        if 'buf_view' in self.funcs.native:
+            for _,_,body in self.funcs.values():
+                for stmt in walk(body):
+                    if stmt.op=='drop' and stmt.a[0].t==BB:
+                        stmt.fail('cannot drop byte buffers in programs borrowing buffers')
+                    if stmt.op=='var' and stmt.a[0].t==D:
+                        stmt.fail('use let for byte views in programs borrowing buffers')
         return self.funcs
 
 class Interpreter:
     def __init__(self,funcs,argv):
         self.funcs,self.argv,self.files=funcs,argv,{}
+        self.handles,self.serial={},0
         self.pairs=[];self.epoch=0
     def eval(self,x,env):
         op,a=x.op,x.a
@@ -493,6 +506,9 @@ class Interpreter:
         if op=='call':
             name=a[0]
             vs=[ev(j) for j in a[1:]]
+            if name in native32.SIG:
+                try:return native32.call(self,name,vs)
+                except (OSError,ValueError,OverflowError) as e:x.fail(f'{name}: {e}')
             if name in ('read','number','read_view'):
                 i=vs[0]
                 if i>=len(self.argv):x.fail('missing argument')
@@ -660,6 +676,7 @@ class Interpreter:
         try:self.execute(self.funcs['main'][2],{})
         finally:
             if hasattr(self,'services'):self.services.close()
+            for _,h in self.handles.values():h.close()
 
 RUNTIME='' if hasattr(__loader__,'archive') else ''.join(Path(__file__).with_name(f).read_text(encoding='utf8') for f in ['runtime.h','fast.h','advanced.h','kernels.h','streams.h','release17.h','release18.h'])
 def ct(t):return {U:'U',D:'D',B:'bool',F:'double',S:'D',A:'Array',FA:'FArray',BB:'ByteBuf',None:'void'}.get(t,'type_'+str(t))
@@ -673,6 +690,9 @@ class Emitter:
         self.funcs,self.opt=funcs,opt
         self.unit_counts=set()
         self.lines=[RUNTIME]
+        self.native=funcs.native
+        if self.native:
+            self.lines[0]='#define NAMAK_UTF8_ARGS 1\n'+RUNTIME+Path(__file__).with_name('native32.h').read_text()
         self.helpers=[]
         self.fixed={}
         self.bits=set()
@@ -1152,6 +1172,7 @@ class Emitter:
                 self.bounded.pop(item,None)
                 self.end()
     def render(self,batch=False):
+        if batch and self.native:raise Error('native CLI functions cannot use --batch')
         if batch and not passes.accepts_file_batch(self.funcs):raise Error("--batch needs a single-file program using only read(0) or read_view(0,...)")
         if self.opt:
             self.funcs=passes.whole(self)
@@ -1175,6 +1196,7 @@ class Emitter:
                 else:
                     self.begin('int main(int argc,char **argv)')
                     self.write('ac=argc-1; av=argv+1;')
+                    if self.native:self.write('n32_init();')
             else:
                 params=', '.join(ct(x.t)+' '+sym(x) for x in args) or 'void'
                 if self.project:
@@ -1401,6 +1423,8 @@ def main():
             import ownership
             ownership.check(funcs)
             policy.review(funcs,set(ns.allow))
+        if funcs.native and (funcs.hosted or any(getattr(ns,k,False) for k in ('web','android','windows','macos','ios','ios_device','app')) or ns.cmd in ('library','llvm','opencl')):
+            raise Error('native CLI operations require a standalone native program')
         if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
         if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):
             import platforms

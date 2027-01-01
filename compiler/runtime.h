@@ -71,6 +71,9 @@ static U num(U i){
     }
     return n;
 }
+#if defined(_WIN32) && defined(NAMAK_UTF8_ARGS)
+static wchar_t *n32_wide(const char *);
+#endif
 static D input(U i){
     const char *path=arg(i);
     static D small[4];
@@ -106,7 +109,13 @@ static D input(U i){
     }
     close(fd);
 #else
+#ifdef NAMAK_UTF8_ARGS
+    wchar_t *wide=n32_wide(path);
+    HANDLE f=CreateFileW(wide,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+    free(wide);
+#else
     HANDLE f=CreateFileA(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+#endif
     LARGE_INTEGER size;
     if(f==INVALID_HANDLE_VALUE || !GetFileSizeEx(f,&size) || size.QuadPart<0 ||
        (uint64_t)size.QuadPart>PTRDIFF_MAX)fail("invalid input file");
