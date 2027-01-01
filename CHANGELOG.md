@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0
+
+Build shared UI programs as Windows executables, universal macOS bundles and iOS Simulator or unprovisioned ARM64 device bundles.
+
 ## 0.24.0
 
 Share UI code across Android and the browser. Folio gains adjustable goals, session settings and a confirmation screen.

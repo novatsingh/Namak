@@ -1,8 +1,8 @@
 # Namak UI
 
-Write one screen in Namak. The Android backend uses Android Views, and the browser backend emits a WebAssembly module and an HTML layout. Each platform stores its own state locally. The sample needs neither a network connection nor an account.
+Write one screen in Namak. See the [platform guide](platforms.md) for Windows, macOS and iOS. The Android backend uses Android Views, and the browser backend emits a WebAssembly module and an HTML layout. Each platform stores its own state locally. The sample needs neither a network connection nor an account.
 
-[Download Android APK](https://github.com/novatsingh/Namak/releases/download/v0.24.0/Folio.apk) · [Download browser app](https://github.com/novatsingh/Namak/releases/download/v0.24.0/Folio.html) · [Folio source](../examples/ui/folio.namak)
+[Download Android APK](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio.apk) · [Download browser app](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio.html) · [Folio source](../examples/ui/folio.namak)
 
 ## First app
 

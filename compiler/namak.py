@@ -6,7 +6,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-NAME, VERSION = "Namak", "0.24.0"
+NAME, VERSION = "Namak", "0.25.0"
 MASK = (1 << 64) - 1
 U, B, D = "u64", "bool", "bytes"
 OPS = {"||":1, "&&":2, "|":3, "^":4, "&":5, "==":6, "!=":6,
@@ -1289,6 +1289,10 @@ def main():
         if cmd=='build':
             q.add_argument('-o',type=Path)
             target=q.add_mutually_exclusive_group()
+            target.add_argument('--windows',action='store_true',help='build a Win32 .exe with MSVC')
+            target.add_argument('--macos',action='store_true',help='build a universal AppKit .app')
+            target.add_argument('--ios',action='store_true',help='build a UIKit app for iOS Simulator')
+            target.add_argument('--ios-device',action='store_true',help='build an unprovisioned ARM64 iOS app')
             target.add_argument('--android',action='store_true',help='build a signed native APK')
             q.add_argument('--app-id',help='reverse domain application ID')
             q.add_argument('--title',help='launcher name')
@@ -1314,12 +1318,17 @@ def main():
             return 0
         source=sources(ns.file,ns.cmd)
         funcs=Parser(source).parse()
+        if ns.cmd=='build' and ns.template and not ns.web:raise Error('--template needs --web')
+        if ns.cmd=='build' and (ns.windows or ns.macos or ns.ios or ns.ios_device):
+            import platforms
+            platforms.build(funcs,ns,VERSION)
+            return 0
         if getattr(ns,'android',False):
             import mobile
             mobile.build(funcs,ns,VERSION)
             return 0
         if getattr(funcs,'ui',False) and not getattr(ns,'web',False) and ns.cmd not in ('check','lock'):
-            raise Error('UI programs require build --android or --web')
+            raise Error('choose --android, --web, --windows, --macos, --ios or --ios-device')
         if getattr(ns,'web',False):
             import web
             if not ns.o:raise Error('specify a new output directory with -o')

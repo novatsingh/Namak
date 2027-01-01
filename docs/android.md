@@ -1,6 +1,6 @@
 # Native Android apps
 
-[Download Folio](https://github.com/novatsingh/Namak/releases/download/v0.24.0/Folio.apk) on a 64-bit ARM or x86 Android device running Android 8.0 or newer. Open the APK to install it. This offline reading tracker requests no permissions. Tap **Add a page**, **Add 5 pages** or **Undo one page**. Close and reopen to resume. Use Session settings to switch between goals of 15, 30 and 50 pages or to reset the count.
+[Download Folio](https://github.com/novatsingh/Namak/releases/download/v0.25.0/Folio.apk) on a 64-bit ARM or x86 Android device running Android 8.0 or newer. Open the APK to install it. This offline reading tracker requests no permissions. Tap **Add a page**, **Add 5 pages** or **Undo one page**. Close and reopen to resume. Use Session settings to switch between goals of 15, 30 and 50 pages or to reset the count.
 
 ## Build your own APK
 
